@@ -54,6 +54,9 @@ public:
 	[[nodiscard]] virtual std::vector<quint64> a11ySelectedChildren()
 		const;
 	virtual bool a11ySelectChild(quint64 id, bool selected);
+
+	// Changes when the same child id may now describe a different item.
+	[[nodiscard]] virtual quint64 a11yRevision() const;
 };
 
 void Init();

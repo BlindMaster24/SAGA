@@ -23,6 +23,8 @@ https://github.com/slpkbt/SleepyGram/blob/dev/LEGAL
 #include <memory>
 #include <optional>
 
+#include <crl/crl_on_main.h>
+
 namespace Test {
 namespace {
 
@@ -367,6 +369,174 @@ public:
 	mutable int childLookups = 0;
 };
 
+class MutableProviderWidget final
+	: public QWidget
+	, public Ui::Accessibility::Provider {
+public:
+	struct Entry {
+		quint64 id = 0;
+		QString name;
+		bool disabled = false;
+		QStringList actions;
+	};
+
+	MutableProviderWidget() {
+		setWindowTitle(u"Mutable accessibility provider"_q);
+		resize(200, 120);
+	}
+	~MutableProviderWidget() override = default;
+
+	void add(quint64 id, const QString &name) {
+		_entries.push_back({
+			.id = id,
+			.name = name,
+			.actions = { QAccessibleActionInterface::pressAction() },
+		});
+	}
+	bool remove(quint64 id) {
+		const auto i = find(id);
+		if (i == _entries.end()) {
+			return false;
+		}
+		_entries.erase(i);
+		return true;
+	}
+	void setDisabled(quint64 id, bool disabled) {
+		if (const auto i = find(id); i != _entries.end()) {
+			i->disabled = disabled;
+		}
+	}
+	void clearActions(quint64 id) {
+		if (const auto i = find(id); i != _entries.end()) {
+			i->actions.clear();
+		}
+	}
+	void replaceName(quint64 id, const QString &name) {
+		if (const auto i = find(id); i != _entries.end()) {
+			i->name = name;
+			++revision;
+		}
+	}
+
+	QAccessible::Role a11yRole() const override {
+		return QAccessible::List;
+	}
+	QString a11yName() const override {
+		return u"Mutable provider"_q;
+	}
+	quint64 a11yRevision() const override {
+		return revision;
+	}
+	int a11yChildCount() const override {
+		return int(_entries.size());
+	}
+	Ui::Accessibility::Child a11yChild(int index) const override {
+		if (index < 0 || index >= int(_entries.size())) {
+			return {};
+		}
+		const auto &entry = _entries[index];
+		auto result = Ui::Accessibility::Child();
+		result.id = entry.id;
+		result.role = QAccessible::Button;
+		result.name = entry.name;
+		result.rect = QRect(0, index * 20, 120, 20);
+		result.state.disabled = entry.disabled;
+		result.actions = entry.actions;
+		return result;
+	}
+	int a11yIndexOfChild(quint64 id) const override {
+		for (auto i = 0; i != int(_entries.size()); ++i) {
+			if (_entries[i].id == id) {
+				return i;
+			}
+		}
+		return -1;
+	}
+	QStringList a11yActions(quint64 id) const override {
+		if (const auto i = find(id); i != _entries.end()) {
+			return i->actions;
+		}
+		return {};
+	}
+	void a11yDoAction(quint64 id, const QString &action) override {
+		if (action == QAccessibleActionInterface::pressAction()) {
+			++activations;
+			lastActivated = id;
+		}
+	}
+
+	std::vector<Entry> _entries;
+	quint64 revision = 1;
+	int activations = 0;
+	quint64 lastActivated = 0;
+
+private:
+	[[nodiscard]] std::vector<Entry>::iterator find(quint64 id) {
+		return std::find_if(
+			_entries.begin(),
+			_entries.end(),
+			[=](const Entry &entry) { return entry.id == id; });
+	}
+	[[nodiscard]] std::vector<Entry>::const_iterator find(
+			quint64 id) const {
+		return std::find_if(
+			_entries.begin(),
+			_entries.end(),
+			[=](const Entry &entry) { return entry.id == id; });
+	}
+};
+
+class ExternalProvider final
+	: public QObject
+	, public Ui::Accessibility::Provider {
+public:
+	explicit ExternalProvider(not_null<QWidget*> widget)
+	: QObject(widget) {
+		Ui::Accessibility::InstallProvider(widget, this);
+	}
+	~ExternalProvider() override {
+		Ui::Accessibility::UninstallProvider(this);
+	}
+
+	QAccessible::Role a11yRole() const override {
+		return QAccessible::List;
+	}
+	QString a11yName() const override {
+		return u"External provider"_q;
+	}
+	int a11yChildCount() const override {
+		return 1;
+	}
+	Ui::Accessibility::Child a11yChild(int index) const override {
+		if (index != 0) {
+			return {};
+		}
+		auto result = Ui::Accessibility::Child();
+		result.id = 1;
+		result.role = QAccessible::Button;
+		result.name = u"External item"_q;
+		result.rect = QRect(0, 0, 100, 24);
+		result.actions = { QAccessibleActionInterface::pressAction() };
+		return result;
+	}
+	int a11yIndexOfChild(quint64 id) const override {
+		return (id == 1) ? 0 : -1;
+	}
+	QStringList a11yActions(quint64 id) const override {
+		if (id == 1) {
+			return { QAccessibleActionInterface::pressAction() };
+		}
+		return {};
+	}
+	void a11yDoAction(quint64 id, const QString &action) override {
+		if (id == 1 && action == QAccessibleActionInterface::pressAction()) {
+			++activations;
+		}
+	}
+
+	int activations = 0;
+};
+
 struct SelfTestState {
 	std::unique_ptr<HarnessWidget> root;
 	std::unique_ptr<HarnessWidget> other;
@@ -386,6 +556,14 @@ struct SelfTestState {
 	rpl::lifetime sliderLifetime;
 	int sliderActivations = 0;
 	int lastSliderSection = -1;
+	std::unique_ptr<MutableProviderWidget> mutableProvider;
+	QAccessibleInterface *mutableInterface = nullptr;
+	std::unique_ptr<QWidget> externalWidget;
+	ExternalProvider *externalAdapter = nullptr;
+	QAccessibleInterface *externalInterface = nullptr;
+	QAccessibleInterface *externalChild = nullptr;
+	bool externalReady = false;
+	bool mutableReady = false;
 };
 
 } // namespace
@@ -403,6 +581,14 @@ void AppendAccessibilitySelfTest(not_null<Runner*> runner) {
 		state->counters.rootInterface = nullptr;
 		state->sliderLifetime.destroy();
 		state->slider.reset();
+		state->externalAdapter = nullptr;
+		state->externalChild = nullptr;
+		state->externalInterface = nullptr;
+		state->externalWidget.reset();
+		state->externalReady = false;
+		state->mutableInterface = nullptr;
+		state->mutableProvider.reset();
+		state->mutableReady = false;
 		state->largeInterface = nullptr;
 		state->large.reset();
 		state->gammaInterface = nullptr;
@@ -1440,6 +1626,195 @@ void AppendAccessibilitySelfTest(not_null<Runner*> runner) {
 					&& state->sliderInterface->child(2)
 					&& state->sliderInterface->child(2)->state().selected,
 				u"last tab reports selected after End/Space"_q);
+		},
+	});
+
+	runner->add({
+		.name = u"accessibility hardening: external provider uninstall is safe"_q,
+		.run = [=] {
+			state->externalWidget = std::make_unique<QWidget>();
+			auto widget = state->externalWidget.get();
+			widget->resize(200, 120);
+			state->externalAdapter = new ExternalProvider(widget);
+			widget->show();
+			state->externalInterface = QAccessible::queryAccessibleInterface(
+				widget);
+			state->externalChild = state->externalInterface
+				? state->externalInterface->child(0)
+				: nullptr;
+			if (auto action = state->externalChild
+				? state->externalChild->actionInterface()
+				: nullptr) {
+				action->doAction(QAccessibleActionInterface::pressAction());
+			}
+			Ui::Accessibility::UninstallProvider(state->externalAdapter);
+			state->externalReady = false;
+			crl::on_main([=] {
+				state->externalReady = true;
+			});
+		},
+		.until = [=] {
+			return state->externalReady;
+		},
+		.then = [=] {
+			const auto adapter = state->externalAdapter;
+			Check(
+				state->externalInterface != nullptr,
+				u"external provider interface was created"_q);
+			Check(
+				state->externalInterface
+					&& !state->externalInterface->isValid()
+					&& state->externalInterface->childCount() == 0,
+				u"uninstalled provider interface becomes invalid"_q);
+			Check(
+				state->externalChild
+					&& !state->externalChild->isValid()
+					&& state->externalChild->role() == QAccessible::NoRole,
+				u"cached virtual child is invalid after uninstall"_q);
+			Check(
+				adapter && adapter->activations == 0,
+				u"queued action is dropped after provider uninstall"_q,
+				u"activations=%1"_q.arg(adapter ? adapter->activations : -1));
+			state->externalAdapter = nullptr;
+			state->externalChild = nullptr;
+			state->externalInterface = nullptr;
+			state->externalWidget.reset();
+		},
+	});
+
+	runner->add({
+		.name = u"accessibility hardening: queued actions revalidate current state"_q,
+		.run = [=] {
+			state->mutableProvider = std::make_unique<MutableProviderWidget>();
+			auto provider = state->mutableProvider.get();
+			provider->add(10, u"Valid"_q);
+			provider->add(11, u"Removed"_q);
+			provider->add(12, u"Disabled"_q);
+			provider->add(13, u"Action gone"_q);
+			provider->show();
+			state->mutableInterface = QAccessible::queryAccessibleInterface(
+				provider);
+			const auto queuePress = [&](quint64 id) {
+				const auto index = provider->a11yIndexOfChild(id);
+				const auto child = (state->mutableInterface && index >= 0)
+					? state->mutableInterface->child(index)
+					: nullptr;
+				auto action = child ? child->actionInterface() : nullptr;
+				if (action) {
+					action->doAction(
+						QAccessibleActionInterface::pressAction());
+				}
+			};
+			queuePress(10);
+			queuePress(11);
+			queuePress(12);
+			queuePress(13);
+			provider->remove(11);
+			provider->setDisabled(12, true);
+			provider->clearActions(13);
+			state->mutableReady = false;
+			crl::on_main([=] {
+				state->mutableReady = true;
+			});
+		},
+		.until = [=] {
+			return state->mutableReady;
+		},
+		.then = [=] {
+			const auto provider = state->mutableProvider.get();
+			Check(
+				provider
+					&& provider->activations == 1
+					&& provider->lastActivated == 10,
+				u"only the still-valid queued child action runs"_q,
+				u"activations=%1 last=%2"_q
+					.arg(provider ? provider->activations : -1)
+					.arg(provider ? provider->lastActivated : 0));
+			state->mutableInterface = nullptr;
+			state->mutableProvider.reset();
+		},
+	});
+
+	runner->add({
+		.name = u"accessibility hardening: child revision revokes queued action"_q,
+		.run = [=] {
+			state->mutableProvider = std::make_unique<MutableProviderWidget>();
+			auto provider = state->mutableProvider.get();
+			provider->add(20, u"Old item"_q);
+			provider->add(21, u"Stable item"_q);
+			provider->show();
+			state->mutableInterface = QAccessible::queryAccessibleInterface(
+				provider);
+			const auto queuePress = [&](quint64 id) {
+				const auto index = provider->a11yIndexOfChild(id);
+				const auto child = (state->mutableInterface && index >= 0)
+					? state->mutableInterface->child(index)
+					: nullptr;
+				auto action = child ? child->actionInterface() : nullptr;
+				if (action) {
+					action->doAction(
+						QAccessibleActionInterface::pressAction());
+				}
+			};
+			queuePress(21);
+			provider->replaceName(20, u"New item"_q);
+			queuePress(20);
+			state->mutableReady = false;
+			crl::on_main([=] {
+				state->mutableReady = true;
+			});
+		},
+		.until = [=] {
+			return state->mutableReady;
+		},
+		.then = [=] {
+			const auto provider = state->mutableProvider.get();
+			Check(
+				provider
+					&& provider->activations == 1
+					&& provider->lastActivated == 20,
+				u"revision rejects old queue but allows new action"_q,
+				u"activations=%1 last=%2"_q
+					.arg(provider ? provider->activations : -1)
+					.arg(provider ? provider->lastActivated : 0));
+			state->mutableInterface = nullptr;
+			state->mutableProvider.reset();
+		},
+	});
+
+	runner->add({
+		.name = u"accessibility hardening: disabled widget drops queued action"_q,
+		.run = [=] {
+			state->mutableProvider = std::make_unique<MutableProviderWidget>();
+			auto provider = state->mutableProvider.get();
+			provider->add(30, u"Item"_q);
+			provider->show();
+			state->mutableInterface = QAccessible::queryAccessibleInterface(
+				provider);
+			const auto child = state->mutableInterface
+				? state->mutableInterface->child(0)
+				: nullptr;
+			auto action = child ? child->actionInterface() : nullptr;
+			if (action) {
+				action->doAction(QAccessibleActionInterface::pressAction());
+			}
+			provider->setEnabled(false);
+			state->mutableReady = false;
+			crl::on_main([=] {
+				state->mutableReady = true;
+			});
+		},
+		.until = [=] {
+			return state->mutableReady;
+		},
+		.then = [=] {
+			const auto provider = state->mutableProvider.get();
+			Check(
+				provider && provider->activations == 0,
+				u"disabling the root widget rejects the queued action"_q,
+				u"activations=%1"_q.arg(provider ? provider->activations : -1));
+			state->mutableInterface = nullptr;
+			state->mutableProvider.reset();
 		},
 	});
 }

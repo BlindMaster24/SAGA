@@ -32,7 +32,14 @@ Key properties:
   avoiding deletion inside a platform query or action call.
 - **Validated, queued actions.** `QAccessibleActionInterface` validates the
   action against the current child and dispatches it through `crl::on_main`,
-  keeping re-entrant assistive-technology callbacks out of Qt/UIA code.
+  keeping re-entrant assistive-technology callbacks out of Qt/UIA code. Before
+  invoking the provider it resolves it again by widget, checks the widget and
+  provider state, rejects a changed `a11yRevision()`, and revalidates that the
+  child id, action list and disabled/invisible state are still current.
+- **No cached provider pointers.** Accessible interfaces keep only a
+  `QPointer<QWidget>` and resolve the provider on each call, so an uninstalled
+  external adapter cannot leave a dangling pointer in cached interfaces or
+  queued actions. Registry entries are also removed when the widget dies.
 - **Events.** `NameChanged`, `DescriptionChanged`, `ValueChanged`,
   `StateChanged`, `SelectionChanged`, `FocusChanged`, `StructureChanged`,
   `Announce`, and `Position` map to Qt accessibility events. Child events target
@@ -50,7 +57,9 @@ Key properties:
   `UninstallProvider(provider)` attach a provider from a separate QObject
   adapter when deriving the widget from `Provider` would change its memory
   layout and force rebuilding every translation unit that includes its header.
-  `PeerListContent` uses this for searchable/forward recipient rows.
+  `PeerListContent` uses this for searchable/forward recipient rows. Providers
+  that can reuse a child id for a different logical item override
+  `a11yRevision()`; a revision change invalidates actions queued earlier.
 - **Geometry.** Virtual child rectangles are widget-local in the provider and
   exposed to Qt in global screen coordinates. Invisible, clipped, and offscreen
   states are derived from the widget visibility and the child rectangle.
@@ -112,14 +121,16 @@ differs from row activation override `rowToggleChecked`.
 ## Automated checks
 
 `test/test_accessibility.cpp` registers a `-testagent` scenario selected by
-`TDESKTOP_ACCESSIBILITY_SELF_TEST=1`. Its 19 stages cover a synthetic
+`TDESKTOP_ACCESSIBILITY_SELF_TEST=1`. Its 23 stages cover a synthetic
 provider with virtual and real children, selection and actions, stable identity
 after a reorder, removed-child staleness and id reuse, foreign/null/invalid
 selection targets, disabled/hidden/offscreen/empty states, isolated event
 routing (including the root-object + child-index shape of child focus events, asserted as `child focus event uses root object and child index`),
-large-provider linear lookup, and the real `Ui::SettingsSlider` tab
-list via selection, keyboard (including RTL and Home/End/Space), disabled
-state, and AT press actions.
+large-provider linear lookup, the real `Ui::SettingsSlider` tab list via
+selection, keyboard (including RTL and Home/End/Space), disabled state, and AT
+press actions, plus queue-time-to-dispatch revalidation (removed child,
+disabled child, removed action, disabled root), provider revision changes,
+and external provider uninstall invalidation.
 
 Last recorded Debug x64 run on December 15, 2026: `SCENARIO_RESULT: PASS
 (failures: 0)` followed by `TEST_COMPLETE`, with `accessibility active=1`.

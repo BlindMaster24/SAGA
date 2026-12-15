@@ -26,19 +26,22 @@ std::unordered_map<QWidget*, Provider*> &InstalledProviders() {
 	return result;
 }
 
-Provider *FindProvider(QObject *object) {
-	if (!object) {
+Provider *ResolveProvider(QWidget *widget) {
+	if (!widget) {
 		return nullptr;
 	}
-	if (auto provider = dynamic_cast<Provider*>(object)) {
+	if (auto provider = dynamic_cast<Provider*>(widget)) {
 		return provider;
 	}
-	if (!object->isWidgetType()) {
-		return nullptr;
-	}
 	auto &providers = InstalledProviders();
-	const auto i = providers.find(static_cast<QWidget*>(object));
+	const auto i = providers.find(widget);
 	return (i != providers.cend()) ? i->second : nullptr;
+}
+
+Provider *FindProvider(QObject *object) {
+	return (object && object->isWidgetType())
+		? ResolveProvider(static_cast<QWidget*>(object))
+		: nullptr;
 }
 
 std::vector<QAccessible::Id> &Retired() {
@@ -68,11 +71,38 @@ void Retire(QAccessible::Id id) {
 // dispatch after returning so handlers never run inside a UIA query.
 void DispatchAction(
 	QPointer<QWidget> widget,
-	Provider *provider,
 	quint64 id,
-	const QString &action) {
-	crl::on_main([widget, provider, id, action] {
-		if (!widget || !provider) {
+	const QString &action,
+	quint64 revision) {
+	crl::on_main([=] {
+		const auto strong = widget.data();
+		if (!strong || !strong->isEnabled() || !strong->isVisible()) {
+			return;
+		}
+		const auto provider = ResolveProvider(strong);
+		if (!provider || provider->a11yRevision() != revision) {
+			return;
+		}
+		const auto rootState = provider->a11yState();
+		if (rootState.disabled || rootState.invisible) {
+			return;
+		}
+		if (!id) {
+			if (!provider->a11yActions(0).contains(action)) {
+				return;
+			}
+			provider->a11yDoAction(0, action);
+			return;
+		}
+		const auto index = provider->a11yIndexOfChild(id);
+		if (index < 0 || index >= provider->a11yChildCount()) {
+			return;
+		}
+		const auto child = provider->a11yChild(index);
+		if (child.id != id
+			|| child.state.disabled
+			|| child.state.invisible
+			|| !child.actions.contains(action)) {
 			return;
 		}
 		provider->a11yDoAction(id, action);
@@ -130,6 +160,10 @@ bool Provider::a11ySelectChild(quint64 id, bool selected) {
 	return false;
 }
 
+quint64 Provider::a11yRevision() const {
+	return 0;
+}
+
 // Own the full accessible interface instead of lib_ui's minimal bridge:
 // arbitrary QAccessible states, per-child events, validated actions and
 // direct child identity lookup live here.
@@ -139,10 +173,7 @@ class VirtualChild final
 	: public QAccessibleInterface
 	, public QAccessibleActionInterface {
 public:
-	VirtualChild(
-		QWidget *widget,
-		Provider *provider,
-		quint64 id);
+	VirtualChild(QWidget *widget, quint64 id);
 
 	[[nodiscard]] QWidget *rootWidget() const {
 		return _widget.data();
@@ -176,11 +207,11 @@ public:
 		const QString &actionName) const override;
 
 private:
+	[[nodiscard]] Provider *provider() const;
 	[[nodiscard]] int currentIndex() const;
 	[[nodiscard]] bool resolve(Child &child) const;
 
 	QPointer<QWidget> _widget;
-	Provider *_provider = nullptr;
 	quint64 _id = 0;
 
 };
@@ -189,7 +220,7 @@ class VirtualWidget final
 	: public QAccessibleWidget
 	, public QAccessibleSelectionInterface {
 public:
-	VirtualWidget(QWidget *widget, Provider *provider);
+	VirtualWidget(QWidget *widget, QAccessible::Role role);
 	~VirtualWidget() override;
 
 	bool isValid() const override;
@@ -231,47 +262,52 @@ private:
 		const Child &data) const;
 
 	QPointer<QWidget> _widget;
-	Provider *_provider = nullptr;
 	mutable std::unordered_map<quint64, QAccessible::Id> _children;
 
 };
 
-VirtualChild::VirtualChild(
-	QWidget *widget,
-	Provider *provider,
-	quint64 id)
+VirtualChild::VirtualChild(QWidget *widget, quint64 id)
 : _widget(widget)
-, _provider(provider)
 , _id(id) {
+}
+
+Provider *VirtualChild::provider() const {
+	return ResolveProvider(_widget.data());
 }
 
 // Resolve the stable child id against current provider content on every use;
 // a cached index could silently describe another item after a reorder.
 int VirtualChild::currentIndex() const {
 	const auto widget = _widget.data();
-	if (!widget || !_provider) {
+	const auto provider = this->provider();
+	if (!widget || !provider) {
 		return -1;
 	}
-	return _provider->a11yIndexOfChild(_id);
+	return provider->a11yIndexOfChild(_id);
 }
 
 bool VirtualChild::resolve(Child &child) const {
 	const auto widget = _widget.data();
-	const auto index = currentIndex();
-	if (!widget || !_provider || index < 0) {
+	const auto provider = this->provider();
+	if (!widget || !provider) {
 		return false;
 	}
-	child = _provider->a11yChild(index);
-	return true;
+	const auto index = provider->a11yIndexOfChild(_id);
+	if (index < 0) {
+		return false;
+	}
+	child = provider->a11yChild(index);
+	return child.id == _id;
 }
 
 bool VirtualChild::isValid() const {
 	const auto widget = _widget.data();
-	if (!widget || !_provider || !widget->isVisible()) {
+	const auto provider = this->provider();
+	if (!widget || !provider || !widget->isVisible()) {
 		return false;
 	}
-	const auto count = _provider->a11yChildCount();
-	const auto index = currentIndex();
+	const auto count = provider->a11yChildCount();
+	const auto index = provider->a11yIndexOfChild(_id);
 	return index >= 0 && index < count;
 }
 
@@ -375,8 +411,10 @@ void *VirtualChild::interface_cast(QAccessible::InterfaceType type) {
 QStringList VirtualChild::actionNames() const {
 	auto child = Child();
 	const auto widget = _widget.data();
+	const auto provider = this->provider();
 	if (!widget
 		|| !widget->isEnabled()
+		|| !provider
 		|| !resolve(child)
 		|| child.state.disabled) {
 		return {};
@@ -387,24 +425,25 @@ QStringList VirtualChild::actionNames() const {
 void VirtualChild::doAction(const QString &actionName) {
 	auto child = Child();
 	const auto widget = _widget.data();
+	const auto provider = this->provider();
 	if (!widget
 		|| !widget->isEnabled()
+		|| !provider
 		|| !resolve(child)
 		|| child.state.disabled
 		|| !child.actions.contains(actionName)) {
 		return;
 	}
-	DispatchAction(_widget, _provider, _id, actionName);
+	DispatchAction(_widget, _id, actionName, provider->a11yRevision());
 }
 
 QStringList VirtualChild::keyBindingsForAction(const QString &actionName) const {
 	return {};
 }
 
-VirtualWidget::VirtualWidget(QWidget *widget, Provider *provider)
-: QAccessibleWidget(widget, provider->a11yRole())
-, _widget(widget)
-, _provider(provider) {
+VirtualWidget::VirtualWidget(QWidget *widget, QAccessible::Role role)
+: QAccessibleWidget(widget, role)
+, _widget(widget) {
 }
 
 QWidget *VirtualWidget::rootWidget() const {
@@ -412,33 +451,33 @@ QWidget *VirtualWidget::rootWidget() const {
 }
 
 Provider *VirtualWidget::provider() const {
-	return _provider;
+	return ResolveProvider(_widget.data());
 }
 
 bool VirtualWidget::isValid() const {
-	return _widget && _provider && QAccessibleWidget::isValid();
+	return _widget && provider() && QAccessibleWidget::isValid();
 }
 
 QAccessible::Role VirtualWidget::role() const {
 	const auto widget = _widget.data();
-	return (widget && _provider)
-		? _provider->a11yRole()
+	return (widget && provider())
+		? provider()->a11yRole()
 		: QAccessible::NoRole;
 }
 
 QAccessible::State VirtualWidget::state() const {
 	const auto widget = _widget.data();
-	if (!widget || !_provider) {
+	if (!widget || !provider()) {
 		return {};
 	}
-	auto state = _provider->a11yState();
+	auto state = provider()->a11yState();
 	if (!widget->isEnabled()) {
 		state.disabled = true;
 	}
 	if (!widget->isVisible()) {
 		state.invisible = true;
 	}
-	if (widget->hasFocus() && !_provider->a11yFocusedChild()) {
+	if (widget->hasFocus() && !provider()->a11yFocusedChild()) {
 		state.focused = true;
 	}
 	return state;
@@ -446,20 +485,20 @@ QAccessible::State VirtualWidget::state() const {
 
 QString VirtualWidget::text(QAccessible::Text t) const {
 	const auto widget = _widget.data();
-	if (!widget || !_provider) {
+	if (!widget || !provider()) {
 		return {};
 	}
 	switch (t) {
 	case QAccessible::Name: {
-		const auto name = _provider->a11yName();
+		const auto name = provider()->a11yName();
 		return name.isEmpty() ? widget->accessibleName() : name;
 	} case QAccessible::Description: {
-		const auto description = _provider->a11yDescription();
+		const auto description = provider()->a11yDescription();
 		return description.isEmpty()
 			? widget->accessibleDescription()
 			: description;
 	} case QAccessible::Value:
-		return _provider->a11yValue();
+		return provider()->a11yValue();
 	default:
 		return {};
 	}
@@ -469,8 +508,8 @@ void VirtualWidget::setText(QAccessible::Text t, const QString &text) {
 }
 
 int VirtualWidget::childCount() const {
-	return (_widget && _provider)
-		? std::max(0, _provider->a11yChildCount())
+	return (_widget && provider())
+		? std::max(0, provider()->a11yChildCount())
 		: 0;
 }
 
@@ -479,14 +518,14 @@ QAccessibleInterface *VirtualWidget::childFromData(
 	if (data.widget) {
 		return QAccessible::queryAccessibleInterface(data.widget);
 	}
-	if (!data.id || !_widget || !_provider) {
+	if (!data.id || !_widget || !provider()) {
 		return nullptr;
 	}
 	const auto i = _children.find(data.id);
 	if (i != end(_children)) {
 		return QAccessible::accessibleInterface(i->second);
 	}
-	auto child = new VirtualChild(_widget, _provider, data.id);
+	auto child = new VirtualChild(_widget, data.id);
 	const auto registered = QAccessible::registerAccessibleInterface(child);
 	if (!registered) {
 		delete child;
@@ -499,7 +538,7 @@ QAccessibleInterface *VirtualWidget::childFromData(
 // Virtual children are cached per stable id; real QWidget children are
 // delegated to Qt so standard controls keep their native accessible interface.
 QAccessibleInterface *VirtualWidget::childById(quint64 id) const {
-	if (!_widget || !_provider || !id) {
+	if (!_widget || !provider() || !id) {
 		return nullptr;
 	}
 	const auto i = _children.find(id);
@@ -508,11 +547,11 @@ QAccessibleInterface *VirtualWidget::childById(quint64 id) const {
 	}
 	// Resolve one id directly; walking every sibling here made UIA child
 	// enumeration quadratic and froze large painted grids.
-	const auto index = _provider->a11yIndexOfChild(id);
-	if (index < 0 || index >= _provider->a11yChildCount()) {
+	const auto index = provider()->a11yIndexOfChild(id);
+	if (index < 0 || index >= provider()->a11yChildCount()) {
 		return nullptr;
 	}
-	const auto data = _provider->a11yChild(index);
+	const auto data = provider()->a11yChild(index);
 	if (data.id != id) {
 		return nullptr;
 	}
@@ -520,30 +559,30 @@ QAccessibleInterface *VirtualWidget::childById(quint64 id) const {
 }
 
 QAccessibleInterface *VirtualWidget::child(int index) const {
-	if (!_widget || !_provider) {
+	if (!_widget || !provider()) {
 		return nullptr;
 	}
-	const auto count = _provider->a11yChildCount();
+	const auto count = provider()->a11yChildCount();
 	if (index < 0 || index >= count) {
 		return nullptr;
 	}
-	return childFromData(_provider->a11yChild(index));
+	return childFromData(provider()->a11yChild(index));
 }
 
 int VirtualWidget::indexOfChild(const QAccessibleInterface *child) const {
-	if (!_widget || !_provider || !child) {
+	if (!_widget || !provider() || !child) {
 		return -1;
 	}
 	if (const auto item = dynamic_cast<const VirtualChild*>(child)) {
 		if (item->rootWidget() != _widget.data()) {
 			return -1;
 		}
-		const auto index = _provider->a11yIndexOfChild(item->id());
+		const auto index = provider()->a11yIndexOfChild(item->id());
 		return (index >= 0 && index < childCount()) ? index : -1;
 	}
-	const auto count = _provider->a11yChildCount();
+	const auto count = provider()->a11yChildCount();
 	for (auto index = 0; index != count; ++index) {
-		const auto data = _provider->a11yChild(index);
+		const auto data = provider()->a11yChild(index);
 		if (data.widget
 			&& QAccessible::queryAccessibleInterface(data.widget) == child) {
 			return index;
@@ -555,13 +594,13 @@ int VirtualWidget::indexOfChild(const QAccessibleInterface *child) const {
 QAccessibleInterface *VirtualWidget::childAt(int x, int y) const {
 	const auto count = childCount();
 	const auto widget = _widget.data();
-	if (!widget || !_provider) {
+	if (!widget || !provider()) {
 		return nullptr;
 	}
 	const auto origin = widget->mapToGlobal(QPoint(0, 0));
 	const auto point = origin + QPoint(x, y);
 	for (auto i = 0; i != count; ++i) {
-		const auto data = _provider->a11yChild(i);
+		const auto data = provider()->a11yChild(i);
 		if (data.widget) {
 			if (auto child = QAccessible::queryAccessibleInterface(data.widget);
 				child && child->rect().contains(point)) {
@@ -576,20 +615,20 @@ QAccessibleInterface *VirtualWidget::childAt(int x, int y) const {
 
 QAccessibleInterface *VirtualWidget::focusChild() const {
 	const auto widget = _widget.data();
-	if (!widget || !_provider || !widget->isVisible() || !widget->isEnabled()) {
+	if (!widget || !provider() || !widget->isVisible() || !widget->isEnabled()) {
 		return nullptr;
 	}
-	const auto focused = _provider->a11yFocusedChild();
+	const auto focused = provider()->a11yFocusedChild();
 	if (!focused) {
 		return nullptr;
 	}
 	// Focus is reported explicitly by the provider; scanning all painted
 	// children here could cost O(n) per focus event and trigger UIA timeouts.
-	const auto index = _provider->a11yIndexOfChild(focused);
-	if (index < 0 || index >= _provider->a11yChildCount()) {
+	const auto index = provider()->a11yIndexOfChild(focused);
+	if (index < 0 || index >= provider()->a11yChildCount()) {
 		return nullptr;
 	}
-	const auto data = _provider->a11yChild(index);
+	const auto data = provider()->a11yChild(index);
 	return (data.id == focused) ? childFromData(data) : nullptr;
 }
 
@@ -600,8 +639,8 @@ QAccessibleInterface *VirtualWidget::parent() const {
 void *VirtualWidget::interface_cast(QAccessible::InterfaceType type) {
 	if (type == QAccessible::SelectionInterface
 		&& _widget
-		&& _provider
-		&& _provider->a11ySelectionList()) {
+		&& provider()
+		&& provider()->a11ySelectionList()) {
 		return static_cast<QAccessibleSelectionInterface*>(this);
 	}
 	return QAccessibleWidget::interface_cast(type);
@@ -609,21 +648,26 @@ void *VirtualWidget::interface_cast(QAccessible::InterfaceType type) {
 
 QStringList VirtualWidget::actionNames() const {
 	const auto widget = _widget.data();
-	return (widget && widget->isEnabled() && _provider)
-		? _provider->a11yActions(0)
+	return (widget && widget->isEnabled() && provider())
+		? provider()->a11yActions(0)
 		: QStringList();
 }
 
 void VirtualWidget::doAction(const QString &actionName) {
 	const auto widget = _widget.data();
-	if (!widget || !widget->isEnabled() || !_provider) {
+	const auto provider = this->provider();
+	if (!widget || !widget->isEnabled() || !provider) {
 		return;
 	}
-	const auto actions = _provider->a11yActions(0);
+	const auto actions = provider->a11yActions(0);
 	if (!actions.contains(actionName)) {
 		return;
 	}
-	DispatchAction(_widget, _provider, 0, actionName);
+	DispatchAction(
+		_widget,
+		0,
+		actionName,
+		provider->a11yRevision());
 }
 
 QStringList VirtualWidget::keyBindingsForAction(
@@ -633,18 +677,18 @@ QStringList VirtualWidget::keyBindingsForAction(
 
 int VirtualWidget::selectedItemCount() const {
 	const auto widget = _widget.data();
-	return (widget && _provider)
-		? int(_provider->a11ySelectedChildren().size())
+	return (widget && provider())
+		? int(provider()->a11ySelectedChildren().size())
 		: 0;
 }
 
 QList<QAccessibleInterface*> VirtualWidget::selectedItems() const {
 	auto result = QList<QAccessibleInterface*>();
 	const auto widget = _widget.data();
-	if (!widget || !_provider) {
+	if (!widget || !provider()) {
 		return result;
 	}
-	for (const auto id : _provider->a11ySelectedChildren()) {
+	for (const auto id : provider()->a11ySelectedChildren()) {
 		if (auto item = childById(id)) {
 			result.push_back(item);
 		}
@@ -654,14 +698,14 @@ QList<QAccessibleInterface*> VirtualWidget::selectedItems() const {
 
 bool VirtualWidget::isSelected(QAccessibleInterface *childItem) const {
 	const auto item = dynamic_cast<const VirtualChild*>(childItem);
-	if (!item || !_widget || item->rootWidget() != _widget.data() || !_provider) {
+	if (!item || !_widget || item->rootWidget() != _widget.data() || !provider()) {
 		return false;
 	}
-	const auto index = _provider->a11yIndexOfChild(item->id());
+	const auto index = provider()->a11yIndexOfChild(item->id());
 	if (index < 0) {
 		return false;
 	}
-	return _provider->a11yChild(index).state.selected;
+	return provider()->a11yChild(index).state.selected;
 }
 
 bool VirtualWidget::select(QAccessibleInterface *childItem) {
@@ -670,14 +714,14 @@ bool VirtualWidget::select(QAccessibleInterface *childItem) {
 		|| !_widget
 		|| !_widget->isEnabled()
 		|| item->rootWidget() != _widget.data()
-		|| !_provider) {
+		|| !provider()) {
 		return false;
 	}
-	const auto index = _provider->a11yIndexOfChild(item->id());
+	const auto index = provider()->a11yIndexOfChild(item->id());
 	if (index < 0) {
 		return false;
 	}
-	return _provider->a11ySelectChild(item->id(), true);
+	return provider()->a11ySelectChild(item->id(), true);
 }
 
 bool VirtualWidget::unselect(QAccessibleInterface *childItem) {
@@ -686,14 +730,14 @@ bool VirtualWidget::unselect(QAccessibleInterface *childItem) {
 		|| !_widget
 		|| !_widget->isEnabled()
 		|| item->rootWidget() != _widget.data()
-		|| !_provider) {
+		|| !provider()) {
 		return false;
 	}
-	const auto index = _provider->a11yIndexOfChild(item->id());
+	const auto index = provider()->a11yIndexOfChild(item->id());
 	if (index < 0) {
 		return false;
 	}
-	return _provider->a11ySelectChild(item->id(), false);
+	return provider()->a11ySelectChild(item->id(), false);
 }
 
 bool VirtualWidget::selectAll() {
@@ -718,7 +762,9 @@ QAccessibleInterface *Factory(const QString &className, QObject *object) {
 	if (!provider) {
 		return nullptr;
 	}
-	return new VirtualWidget(static_cast<QWidget*>(object), provider);
+	return new VirtualWidget(
+		static_cast<QWidget*>(object),
+		provider->a11yRole());
 }
 
 // Qt calls the most recently installed factory first. Init() runs right after
@@ -732,8 +778,16 @@ void Init() {
 }
 
 void InstallProvider(QWidget *widget, Provider *provider) {
-	if (widget && provider) {
-		InstalledProviders()[widget] = provider;
+	if (!widget || !provider) {
+		return;
+	}
+	auto &providers = InstalledProviders();
+	const auto first = (providers.find(widget) == providers.end());
+	providers[widget] = provider;
+	if (first) {
+		QObject::connect(widget, &QObject::destroyed, [widget] {
+			InstalledProviders().erase(widget);
+		});
 	}
 }
 

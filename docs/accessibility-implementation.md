@@ -99,12 +99,15 @@ for selection and `StructureChanged(this)` after rebuilding children).
 | Panel tab strip and containers | `ui/widgets/discrete_sliders.cpp`, `chat_helpers/tabbed_selector.cpp`, `chat_helpers/tabbed_panel.cpp` | `PageTabList` / `PageTab` with selection interface, keyboard arrows and Enter/Space activation; panel containers expose `Pane` roles so their real tab strip and scroll area stay reachable. |
 | Stories row | `dialogs/ui/dialogs_stories_list.cpp` | `List` of story buttons with unread count in the name and story total in the description; Left/Right/Home/End; Enter/Space expands or opens the story; structure events on content changes. |
 | GIF and inline-result mosaic | `chat_helpers/gifs_list_widget.cpp` | `List` of mosaic cells with generation-scoped ids, inline result title/description or media label, directional navigation using mosaic rectangles, scrolling into view, and the same send/click activation as mouse release; generation bumps and structure events on rebuild. |
-| Forward / recipient / peer lists | `boxes/peer_list_box.cpp` via `PeerListProvider` | `List` of shown rows (including search results), stable row ids with fallback ids for zero-id rows, `ListItem` or checked `CheckBox` state, disabled rows without actions, press/setFocus actions through the controller click path, selection/focus events on keyboard movement, structure/state events on refresh/check changes. |
+| Forward / recipient / peer lists | `boxes/peer_list_box.cpp` via `PeerListProvider` | `List` of shown rows (including search results), stable row ids with fallback ids for zero-id rows, `ListItem` or checked `CheckBox` state, disabled rows without actions, press/setFocus actions through the controller click path, selection/focus events on keyboard movement, structure/state events on refresh/check changes. Row checkability comes from `PeerListController::rowCheckable(row)` and toggling through `rowToggleChecked(row)` (defaulting to `rowClicked(row)`), so single-select recipients are not exposed as checkboxes and checkbox controllers outside forwarding are. Space and Ctrl+Space toggle a checkable row; Enter/Return activates through `rowClicked`; AT press toggles a checkable row. |
 | Reaction context menu ↔ strip | `history/view/reactions/history_view_reactions_selector.cpp` | Tab from the attached `Ui::PopupMenu` returns to the strip; Up/Down at the first/last enabled menu item enters the strip; Up/Down from the strip focuses the first/last enabled menu item; Escape closes the menu; expanded grid receives focus and owns arrows/Enter/Space. |
 | Checked menu actions | `menu/menu_checked_action.cpp` | Menu actions that represent toggles (for example high-quality or spoiler send options) expose `checkable`/`checked` through `Ui::AccessibilityState`. |
 
 Existing lib_ui-based accessibility for chats, messages, controls, and boxes is
 left in place. The new layer is additive and does not change their behavior.
+Row checkability is a controller capability, not a type test: checkable
+controllers override `rowCheckable`, and only controllers whose checkbox toggle
+differs from row activation override `rowToggleChecked`.
 
 ## Automated checks
 

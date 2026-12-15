@@ -1294,10 +1294,6 @@ int PeerListContent::a11yRowIndexOf(quint64 id) const {
 	return -1;
 }
 
-bool PeerListContent::a11yRowCheckable() const {
-	return dynamic_cast<ChooseRecipientBoxController*>(_controller.get()) != nullptr;
-}
-
 void PeerListContent::notifyAccessibilitySelection() {
 	if (!isVisible()) {
 		return;
@@ -1345,8 +1341,9 @@ struct PeerListProvider final
 			return {};
 		}
 		auto result = Ui::Accessibility::Child();
+		const auto checkable = _content->_controller->rowCheckable(row);
 		result.id = AccessibilityRowId(row, index);
-		result.role = _content->a11yRowCheckable()
+		result.role = checkable
 			? QAccessible::CheckBox
 			: QAccessible::ListItem;
 		result.name = row->name().toString();
@@ -1369,7 +1366,7 @@ struct PeerListProvider final
 		result.state.disabled = row->disabled();
 		result.state.selected = (index == _content->_selected.index.value);
 		result.state.focused = _content->hasFocus() && result.state.selected;
-		if (_content->a11yRowCheckable()) {
+		if (checkable) {
 			result.state.checkable = true;
 			result.state.checked = _content->_controller->delegate()
 				->peerListIsRowChecked(row);
@@ -1416,7 +1413,11 @@ struct PeerListProvider final
 			selectRow();
 		} else if (action == QAccessibleActionInterface::pressAction()) {
 			selectRow();
-			_content->_controller->rowClicked(row);
+			if (_content->_controller->rowCheckable(row)) {
+				_content->_controller->rowToggleChecked(row);
+			} else {
+				_content->_controller->rowClicked(row);
+			}
 		}
 	}
 	[[nodiscard]] quint64 a11yFocusedChild() const override {
@@ -1468,8 +1469,9 @@ void PeerListContent::keyPressEvent(QKeyEvent *e) {
 		e->accept();
 		return;
 	case Qt::Key_Space:
-		if (a11yRowCheckable()) {
-			submitted();
+		if (const auto row = getRow(_selected.index);
+			row && _controller->rowCheckable(row)) {
+			_controller->rowToggleChecked(row);
 			e->accept();
 			return;
 		}

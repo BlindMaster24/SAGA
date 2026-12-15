@@ -533,6 +533,13 @@ public:
 	void setShowFinishedCallback(Fn<void()> callback);
 
 	virtual void rowClicked(not_null<PeerListRow*> row) = 0;
+	[[nodiscard]] virtual bool rowCheckable(
+		not_null<PeerListRow*> row) const {
+		return false;
+	}
+	virtual void rowToggleChecked(not_null<PeerListRow*> row) {
+		rowClicked(row);
+	}
 	virtual void rowMiddleClicked(not_null<PeerListRow*> row) {
 	}
 	virtual void rowRightActionClicked(not_null<PeerListRow*> row) {
@@ -835,7 +842,6 @@ protected:
 private:
 	[[nodiscard]] PeerListRow *a11yRowAt(int index) const;
 	[[nodiscard]] int a11yRowIndexOf(quint64 id) const;
-	[[nodiscard]] bool a11yRowCheckable() const;
 	void notifyAccessibilitySelection();
 	void refreshIndices();
 	void removeRowAtIndex(std::vector<std::unique_ptr<PeerListRow>> &from, int index);

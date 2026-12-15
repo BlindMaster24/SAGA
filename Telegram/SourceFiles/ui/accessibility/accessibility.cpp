@@ -779,10 +779,7 @@ QAccessibleInterface *RootInterface(QWidget *widget) {
 	return widget ? QAccessible::queryAccessibleInterface(widget) : nullptr;
 }
 
-// Qt's Windows UIA bridge needs a real QObject on the event to find the
-// top-level provider; virtual child interfaces have object() == nullptr, so
-// send child events through their root widget with setChild(index) exactly
-// like lib_ui's accessibilityChild* helpers do.
+// Root + setChild(index) matches lib_ui and carries a real QObject on the event.
 bool ResolveChildEvent(
 		QWidget *widget,
 		quint64 childId,

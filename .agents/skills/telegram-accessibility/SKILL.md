@@ -75,13 +75,12 @@ If a widget needs only a real child tree, a role and a name, a simple `accessibi
 - **Actions resolve the target before dispatch.** `QAccessibleActionInterface::pressAction()` activates the item the AT referenced by id, even if the cursor is over another item or the model moved. `setFocusAction()` only moves focus/selection; it must not commit a reaction, send a message, mark read, pay, or open a dialog. Queue work off the UIA callback (`DispatchAction` does this) and guard lifetimes.
 - **Structure events when content changes.** Call `Ui::Accessibility::StructureChanged(widget)` after append/remove/filter/expand/search result changes. Call `NameChanged`, `DescriptionChanged`, `ValueChanged`, `StateChanged`, `SelectionChanged`, `FocusChanged` with the child id when that child changes; unknown ids and foreign roots must be ignored safely.
 
-## Event dispatch: the Windows UIA rule
+## Event dispatch on Windows UIA
 
-The most important Qt-on-Windows detail learned in this repo:
-
-- Virtual child interfaces have `object() == nullptr`. If you construct `QAccessibleEvent(virtualChild, ...)`, the Windows UIA bridge cannot find the top-level provider and NVDA may announce only the root/grouping or nothing.
-- Send child events **through the root QWidget with `event.setChild(index)`**, matching lib_ui's `accessibilityChildFocused(index)` / `accessibilityChildNameChanged(index)` pattern. `ui/accessibility/accessibility.cpp` does this in `ResolveChildEvent` + `SendChildEvent`; keep it that way. Tests assert that a child focus event has `event->object() == root` and `event->child() == index`.
+- Child events must target the child itself. In Qt 6.11 both routes reach it: the root QWidget with `event.setChild(index)` (matching lib_ui's `accessibilityChildFocused(index)` / `accessibilityChildNameChanged(index)` helpers), or a direct `QAccessibleEvent(virtualChildInterface, ...)` whose stored unique id the UIA bridge resolves through `event->accessibleInterface()`. `ui/accessibility/accessibility.cpp` uses `ResolveChildEvent` + `SendChildEvent` with the root QWidget; tests assert `event->object() == root` and `event->child() == index`.
+- Never mix both styles on one event: `m_uniqueId` and `m_child` share a union, so calling `setChild()` on an event created from an interface pointer corrupts the id (QTBUG-105988). Keep the interface registered until delivery.
 - Root-level events (focus leaves the widget, structure change, announcement) are sent with the widget as object and no child index.
+- Focus-event ordering matters: emitting a child `FocusChanged` synchronously in `focusInEvent` lets Qt's own root focus event arrive afterwards, so NVDA reads only the root/grouping. Defer that announcement (`crl::on_main` / `base::call_delayed`) until focus has settled.
 - `VirtualWidget::focusChild()` must trust `a11yFocusedChild()` and return null when it is 0. Never scan all children there. Likewise `childById` must resolve one id via `a11yIndexOfChild` instead of walking every sibling. A linear scan in a UIA callback over an emoji grid froze SleepyGram ("Not Responding") when focus moved; regression tests cover 200-child linear enumeration.
 - `Announce(widget, text, assertive)` is for discrete spoken feedback (e.g. cancellation, "Saved", "Message forwarded") that is not already conveyed by focus moving or a state change. Do not double-announce a control name that focus already reads. Guard with `QAccessible::isActive()`.
 

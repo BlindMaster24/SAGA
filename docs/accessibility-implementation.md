@@ -35,12 +35,17 @@ Key properties:
   keeping re-entrant assistive-technology callbacks out of Qt/UIA code.
 - **Events.** `NameChanged`, `DescriptionChanged`, `ValueChanged`,
   `StateChanged`, `SelectionChanged`, `FocusChanged`, `StructureChanged`,
-  `Announce`, and `Position` map to Qt accessibility events. Child events are
-  sent through the root QWidget with `event.setChild(index)` (matching lib_ui);
-  virtual child interfaces have `object() == nullptr`, which the Windows UIA
-  bridge cannot use to locate the provider, so sending on them made screen
-  readers fall back to the root/grouping name. When Qt's accessibility bridge
-  is inactive, events and announcements are no-ops.
+  `Announce`, and `Position` map to Qt accessibility events. Child events target
+  the child through the root QWidget with `event.setChild(index)`, matching
+  lib_ui's helpers. In Qt 6.11 a direct `QAccessibleEvent(virtualChildInterface,
+  ...)` also resolves the same child via its stored unique id in
+  `event->accessibleInterface()`; never mix both styles on one event because
+  the unique id and child index share a union (QTBUG-105988). The earlier
+  "Reactions grouping" symptom came from child focus notifications emitted
+  synchronously in `focusInEvent` being overtaken by Qt's later root focus
+  event, not from the event's target; deferred child focus events fixed it.
+  When Qt's accessibility bridge is inactive, events and announcements are
+  no-ops.
 - **External providers.** `InstallProvider(widget, provider)` /
   `UninstallProvider(provider)` attach a provider from a separate QObject
   adapter when deriving the widget from `Provider` would change its memory

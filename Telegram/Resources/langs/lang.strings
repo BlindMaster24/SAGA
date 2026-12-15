@@ -9784,3 +9784,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_export_option_incremental" = "Update existing export (incremental)";
 
 "lng_settings_auto_scale_monitors" = "Auto-scale between monitors";
+"lng_sr_emoji_panel" = "Emoji";
+"lng_sr_emoji_custom" = "Custom emoji";
+"lng_sr_emoji_recent" = "Recent emoji";
+"lng_sr_emoji_show_more" = "Show more emoji";
+"lng_sr_emoji_empty" = "No emoji";
+"lng_sr_reactions_panel" = "Reactions";
+"lng_sr_reactions_more" = "More reactions";
+"lng_sr_panel_tabs" = "Panel tabs";
+"lng_sr_attach_panel" = "Emoji, stickers and GIFs";

@@ -1303,12 +1303,12 @@ QAccessible::Role TabbedSelector::accessibilityRole() {
 }
 
 QString TabbedSelector::accessibilityName() {
-	return tr::lng_sr_attach_panel(tr::now);
+	return tr::lng_emoji_sticker_gif(tr::now);
 }
 
 void TabbedSelector::createTabsSlider() {
 	_tabsSlider.create(this, _st.tabs);
-	_tabsSlider->setAccessibleName(tr::lng_sr_panel_tabs(tr::now));
+	_tabsSlider->setAccessibleName(tr::lng_edit_topics_tabs(tr::now));
 
 	fillTabsSliderSections();
 

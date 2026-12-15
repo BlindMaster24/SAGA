@@ -2930,8 +2930,8 @@ QString EmojiListWidget::a11yName() const {
 		|| (_mode == Mode::RecentReactions)
 		|| (_mode == Mode::MessageEffects);
 	return reactions
-		? tr::lng_sr_reactions_panel(tr::now)
-		: tr::lng_sr_emoji_panel(tr::now);
+		? tr::lng_manage_peer_reactions(tr::now)
+		: tr::lng_switch_emoji(tr::now);
 }
 
 QAccessible::State EmojiListWidget::a11yState() const {
@@ -3090,30 +3090,30 @@ QString EmojiListWidget::accessibilityEntryDescription(
 	if (_searchMode) {
 		return (section > 0 && section <= int(_searchSets.size()))
 			? searchSetBySection(section).title
-			: tr::lng_sr_emoji_recent(tr::now);
+			: tr::lng_recent_stickers(tr::now);
 	}
 	if (section == int(Section::Recent)) {
-		return tr::lng_sr_emoji_recent(tr::now);
+		return tr::lng_recent_stickers(tr::now);
 	} else if (section > 0 && section < _staticCount) {
 		return EmojiCategoryTitle(section)(tr::now);
 	} else if (section >= _staticCount
 		&& (section - _staticCount) < int(_custom.size())) {
 		return _custom[section - _staticCount].title;
 	}
-	return tr::lng_sr_emoji_panel(tr::now);
+	return tr::lng_switch_emoji(tr::now);
 }
 
 QString EmojiListWidget::accessibilityEntryName(
 		const AccessibleEntry &entry) const {
 	if (entry.kind == AccessibleKind::More) {
-		return tr::lng_sr_emoji_show_more(tr::now);
+		return tr::lng_stories_show_more(tr::now);
 	} else if (entry.kind == AccessibleKind::Button) {
 		if (hasColorButton(entry.section)) {
 			return tr::lng_emoji_color_all(tr::now);
 		}
 		const auto text = rightButton(entry.section).text;
 		return text.isEmpty()
-			? tr::lng_sr_emoji_show_more(tr::now)
+			? tr::lng_stories_show_more(tr::now)
 			: text;
 	}
 	const auto info = sectionInfo(entry.section);
@@ -3132,7 +3132,7 @@ QString EmojiListWidget::accessibilityEntryName(
 			return u"%1, %2"_q.arg(alt, position);
 		}
 		return u"%1, %2"_q.arg(
-			tr::lng_sr_emoji_custom(tr::now),
+			tr::lng_switch_emoji(tr::now),
 			position);
 	}
 	return Ui::Accessibility::Position(entry.index + 1, info.count);

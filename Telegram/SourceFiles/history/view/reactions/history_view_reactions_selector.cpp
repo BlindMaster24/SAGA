@@ -959,7 +959,7 @@ QRect Selector::accessibilityRect(int index) const {
 
 QString Selector::accessibilityReactionName(int index) const {
 	if (_strip && _strip->isAddedButton(index)) {
-		return tr::lng_sr_reactions_more(tr::now);
+		return tr::lng_stories_show_more(tr::now);
 	}
 	const auto id = _strip ? _strip->reactionIdAt(index) : Data::ReactionId();
 	auto name = QString();
@@ -986,7 +986,7 @@ QAccessible::Role Selector::a11yRole() const {
 }
 
 QString Selector::a11yName() const {
-	return tr::lng_sr_reactions_panel(tr::now);
+	return tr::lng_manage_peer_reactions(tr::now);
 }
 
 QAccessible::State Selector::a11yState() const {

@@ -8,13 +8,20 @@
 
 #include "lang_auto.h"
 #include "ayu/ayu_settings.h"
+#include "ayu/ghost_exceptions.h"
 #include "ayu/ui/ayu_userpic.h"
 #include "ayu/ui/settings/ayu_builder.h"
 #include "ayu/ui/settings/settings_ayu_utils.h"
 #include "ayu/ui/settings/settings_main.h"
+#include "base/flat_set.h"
 #include "boxes/peer_list_box.h"
+#include "boxes/peer_list_controllers.h"
 #include "core/application.h"
+#include "data/data_chat_filters.h"
+#include "data/data_peer.h"
+#include "data/data_session.h"
 #include "data/data_user.h"
+#include "history/history.h"
 #include "main/main_account.h"
 #include "main/main_domain.h"
 #include "main/main_session.h"
@@ -30,6 +37,7 @@
 #include "styles/style_window.h"
 #include "ui/painter.h"
 #include "ui/vertical_list.h"
+#include "ui/widgets/labels.h"
 #include "ui/boxes/single_choice_box.h"
 #include "ui/text/text.h"
 #include "ui/toast/toast.h"
@@ -48,6 +56,7 @@ namespace {
 
 struct GhostPickerState {
 	rpl::variable<uint64> selectedUserId;
+	rpl::variable<int> exceptionsRevision = 0;
 	base::unique_qptr<Ui::PopupMenu> menu;
 	Ui::LinkButton *pickerButton = nullptr;
 	Fn<void()> refreshCheckboxes;
@@ -303,6 +312,275 @@ void selectGhostProfile(GhostPickerState *state, uint64 userId) {
 	}
 }
 
+object_ptr<Ui::RpWidget> CreateGhostExceptionsSectionSubtitle(
+		not_null<QWidget*> parent,
+		rpl::producer<QString> text) {
+	auto result = object_ptr<Ui::FixedHeightWidget>(
+		parent,
+		st::windowFilterChatsSectionSubtitleHeight);
+	const auto raw = result.data();
+	raw->paintRequest() | rpl::on_next([=](QRect clip) {
+		auto p = QPainter(raw);
+		p.fillRect(clip, st::searchedBarBg);
+	}, raw->lifetime());
+	const auto label = Ui::CreateChild<Ui::FlatLabel>(
+		raw,
+		std::move(text),
+		st::windowFilterChatsSectionSubtitle);
+	raw->widthValue() | rpl::on_next([=](int width) {
+		const auto padding = st::windowFilterChatsSectionSubtitlePadding;
+		const auto available = width - padding.left() - padding.right();
+		label->resizeToNaturalWidth(available);
+		label->moveToLeft(padding.left(), padding.top(), width);
+	}, label->lifetime());
+	return result;
+}
+
+[[nodiscard]] PeerListRowId GhostFolderRowId(FilterId id) {
+	return quint64(id);
+}
+
+class GhostFolderRow final : public PeerListRow {
+public:
+	GhostFolderRow(FilterId id, QString name)
+	: PeerListRow(GhostFolderRowId(id))
+	, _folderId(id)
+	, _name(std::move(name)) {
+	}
+	[[nodiscard]] FilterId folderId() const { return _folderId; }
+	QString generateName() override { return _name; }
+	QString generateShortName() override { return _name; }
+	PaintRoundImageCallback generatePaintUserpicCallback(bool) override {
+		return [name = _name](Painter &p, int x, int y, int, int size) {
+			auto hq = PainterHighQualityEnabler(p);
+			auto gradient = QLinearGradient(x, y, x, y + size);
+			gradient.setStops({
+				{ 0., st::historyPeer2UserpicBg->c },
+				{ 1., st::historyPeer2UserpicBg2->c },
+			});
+			p.setPen(Qt::NoPen);
+			p.setBrush(gradient);
+			p.drawEllipse(x, y, size, size);
+			if (!name.isEmpty()) {
+				p.setPen(st::windowFgActive);
+				p.setFont(st::semiboldFont);
+				p.drawText(
+					QRect(x, y, size, size),
+					Qt::AlignCenter,
+					name.left(1).toUpper());
+			}
+		};
+	}
+private:
+	const FilterId _folderId;
+	const QString _name;
+};
+
+struct GhostPickerSelection {
+	base::flat_set<PeerId> peers;
+	base::flat_set<FilterId> folders;
+};
+
+class GhostFolderPickerController final : public PeerListController {
+public:
+	GhostFolderPickerController(
+		not_null<Main::Session*> session,
+		std::shared_ptr<GhostPickerSelection> selection)
+	: _session(session)
+	, _selection(std::move(selection)) {
+	}
+	Main::Session &session() const override { return *_session; }
+	[[nodiscard]] bool rowCheckable(
+			not_null<PeerListRow*>) const override {
+		return true;
+	}
+	void prepare() override {
+		for (const auto &filter : _session->data().chatsFilters().list()) {
+			const auto id = filter.id();
+			if (id <= 0 || Data::IsLocalFilterId(id)) {
+				continue;
+			}
+			auto name = filter.titleText().text;
+			if (name.isEmpty()) {
+				name = tr::ayu_GhostExceptionsUnnamedFolder(tr::now);
+			}
+			delegate()->peerListAppendRow(
+				std::make_unique<GhostFolderRow>(id, std::move(name)));
+		}
+		delegate()->peerListRefreshRows();
+		for (const auto folderId : _selection->folders) {
+			if (const auto row = delegate()->peerListFindRow(
+					GhostFolderRowId(folderId))) {
+				delegate()->peerListSetRowChecked(row, true);
+			}
+		}
+	}
+	void rowClicked(not_null<PeerListRow*> row) override {
+		const auto folderId = static_cast<GhostFolderRow*>(row.get())->folderId();
+		const auto checked = !row->checked();
+		delegate()->peerListSetRowChecked(row, checked);
+		if (checked) {
+			_selection->folders.emplace(folderId);
+		} else {
+			_selection->folders.remove(folderId);
+		}
+	}
+private:
+	const not_null<Main::Session*> _session;
+	const std::shared_ptr<GhostPickerSelection> _selection;
+};
+
+class GhostExceptionsController final : public ChatsListBoxController {
+public:
+	GhostExceptionsController(
+		not_null<Main::Session*> session,
+		std::shared_ptr<GhostPickerSelection> selection)
+	: ChatsListBoxController(session)
+	, _session(session)
+	, _selection(std::move(selection)) {
+	}
+	Main::Session &session() const override { return *_session; }
+	[[nodiscard]] bool rowCheckable(
+			not_null<PeerListRow*>) const override {
+		return true;
+	}
+	void rowClicked(not_null<PeerListRow*> row) override {
+		const auto peerId = row->peer()->id;
+		const auto checked = !row->checked();
+		delegate()->peerListSetRowChecked(row, checked);
+		if (checked) {
+			_selection->peers.emplace(peerId);
+		} else {
+			_selection->peers.remove(peerId);
+		}
+	}
+	void showFinished() override {
+		for (const auto &peerId : _selection->peers) {
+			if (const auto row = delegate()->peerListFindRow(peerId.value)) {
+				if (!row->checked()) {
+					delegate()->peerListSetRowChecked(row, true);
+				}
+			}
+		}
+	}
+protected:
+	void prepareViewHook() override {
+		delegate()->peerListSetTitle(tr::ayu_GhostExceptions());
+		delegate()->peerListSetAboveWidget(BuildAboveWidget());
+	}
+	std::unique_ptr<Row> createRow(not_null<History*> history) override {
+		const auto peer = history->peer;
+		if (peer->isSelf()
+			|| peer->isRepliesChat()
+			|| peer->isVerifyCodes()) {
+			return nullptr;
+		}
+		return std::make_unique<Row>(history);
+	}
+private:
+	object_ptr<Ui::RpWidget> BuildAboveWidget() {
+		auto result = object_ptr<Ui::VerticalLayout>((QWidget*)nullptr);
+		const auto container = result.data();
+		container->add(
+			object_ptr<Ui::FlatLabel>(
+				container,
+				tr::ayu_GhostExceptionsDescription(),
+				st::boxLabel),
+			st::boxPadding);
+		const auto hasFolders = ranges::any_of(
+			_session->data().chatsFilters().list(),
+			[](const Data::ChatFilter &filter) {
+				return filter.id() > 0
+					&& !Data::IsLocalFilterId(filter.id());
+			});
+		if (hasFolders) {
+			container->add(CreateGhostExceptionsSectionSubtitle(
+				container,
+				tr::ayu_GhostExceptionsFoldersSection()));
+			auto &lifetime = container->lifetime();
+			const auto folderDelegate = lifetime.make_state<
+				PeerListContentDelegateSimple
+			>();
+			const auto folderController = lifetime.make_state<
+				GhostFolderPickerController
+			>(_session, _selection);
+			folderController->setStyleOverrides(&st::windowFilterSmallList);
+			const auto content = container->add(
+				object_ptr<PeerListContent>(container, folderController));
+			folderDelegate->setContent(content);
+			folderController->setDelegate(folderDelegate);
+		}
+		container->add(CreateGhostExceptionsSectionSubtitle(
+			container,
+			tr::ayu_GhostExceptionsChatsSection()));
+		return result;
+	}
+	const not_null<Main::Session*> _session;
+	const std::shared_ptr<GhostPickerSelection> _selection;
+};
+
+[[nodiscard]] QString GhostExceptionsSummary(uint64 userId) {
+	const auto &ghost = AyuSettings::ghost(userId);
+	const auto chats = int(ghost.exceptionPeerIds().size());
+	const auto folders = int(ghost.exceptionFolderIds().size());
+	if (!chats && !folders) {
+		return tr::ayu_GhostExceptionsChoose(tr::now);
+	}
+	const auto chatsText = chats
+		? tr::ayu_GhostExceptionsChats(tr::now, lt_count, chats)
+		: QString();
+	const auto foldersText = folders
+		? tr::ayu_GhostExceptionsFolders(tr::now, lt_count, folders)
+		: QString();
+	if (chats && folders) {
+		return tr::ayu_GhostExceptionsSummary(
+			tr::now,
+			lt_index,
+			chatsText,
+			lt_total,
+			foldersText);
+	}
+	return chats ? chatsText : foldersText;
+}
+
+[[nodiscard]] object_ptr<Ui::BoxContent> MakeGhostExceptionsBox(
+		not_null<Main::Session*> session,
+		uint64 ghostUserId,
+		Fn<void()> onSaved) {
+	const auto &source = AyuSettings::ghost(ghostUserId);
+	auto selection = std::make_shared<GhostPickerSelection>();
+	for (const auto peerId : source.exceptionPeerIds()) {
+		selection->peers.emplace(PeerId(peerId));
+	}
+	for (const auto folderId : source.exceptionFolderIds()) {
+		selection->folders.emplace(folderId);
+	}
+	auto controller = std::make_unique<GhostExceptionsController>(
+		session,
+		selection);
+	auto init = [=](not_null<PeerListBox*> box) {
+		box->addButton(tr::lng_box_done(), [=] {
+			auto peers = std::vector<uint64>();
+			peers.reserve(selection->peers.size());
+			for (const auto &peerId : selection->peers) {
+				peers.push_back(peerId.value);
+			}
+			auto folders = std::vector<FilterId>(
+				selection->folders.begin(),
+				selection->folders.end());
+			auto &target = AyuSettings::ghost(ghostUserId);
+			target.setExceptionPeerIds(std::move(peers));
+			target.setExceptionFolderIds(std::move(folders));
+			if (onSaved) {
+				onSaved();
+			}
+			box->closeBox();
+		});
+		box->addButton(tr::lng_cancel(), [=] { box->closeBox(); });
+	};
+	return Box<PeerListBox>(std::move(controller), std::move(init));
+}
+
 void BuildGhostEssentials(SectionBuilder &builder) {
 	builder.add([](const BuildContext &ctx) {
 		v::match(ctx, [&](const WidgetContext &wctx) {
@@ -334,6 +612,8 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 				dst.setSendOnlinePacketsLocked(src.sendOnlinePacketsLocked());
 				dst.setSendUploadProgressLocked(src.sendUploadProgressLocked());
 				dst.setSendOfflinePacketAfterOnlineLocked(src.sendOfflinePacketAfterOnlineLocked());
+				dst.setExceptionPeerIds(src.exceptionPeerIds());
+				dst.setExceptionFolderIds(src.exceptionFolderIds());
 				AyuSettings::getInstance().setUseGlobalGhostMode(true);
 			}
 
@@ -584,6 +864,36 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 			AddSkip(container);
 			AddDividerText(container, tr::ayu_SuggestGhostModeBeforeViewingStoryDescription());
 
+			AddSkip(container);
+			const auto exceptionsLabel = rpl::combine(
+				state->selectedUserId.value(),
+				state->exceptionsRevision.value()
+			) | rpl::map([=](uint64 id, int) {
+				return GhostExceptionsSummary(id);
+			});
+			const auto exceptionsButton = AddButtonWithLabel(
+				container,
+				tr::ayu_GhostExceptions(),
+				std::move(exceptionsLabel),
+				st::settingsButtonNoIcon);
+			if (wctx.highlights) {
+				wctx.highlights->push_back(std::make_pair(
+					u"ayu/ghostExceptions"_q,
+					HighlightEntry{ exceptionsButton.get(), {} }));
+			}
+			exceptionsButton->addClickHandler([=] {
+				const auto ghostUserId = state->selectedUserId.current();
+				controller->show(MakeGhostExceptionsBox(
+					&controller->session(),
+					ghostUserId,
+					crl::guard(container, [=] {
+						state->exceptionsRevision
+							= state->exceptionsRevision.current() + 1;
+					})));
+			});
+			AddSkip(container);
+			AddDividerText(container, tr::ayu_GhostExceptionsDescription());
+
 			auto showMenu = [=] {
 				state->menu = base::make_unique_q<Ui::PopupMenu>(
 					pickerButton,
@@ -642,6 +952,11 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 			sctx.entries->push_back({
 				.id = u"ayu/suggestGhostModeBeforeViewingStory"_q,
 				.title = tr::ayu_SuggestGhostModeBeforeViewingStory(tr::now),
+				.section = sctx.sectionId,
+			});
+			sctx.entries->push_back({
+				.id = u"ayu/ghostExceptions"_q,
+				.title = tr::ayu_GhostExceptions(tr::now),
 				.section = sctx.sectionId,
 			});
 		});

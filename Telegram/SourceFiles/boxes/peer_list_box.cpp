@@ -838,6 +838,23 @@ QString PeerListRow::generateName() {
 	return peer()->userpicPaintingPeer()->name();
 }
 
+QString PeerListRow::accessibilityName() {
+	if (const auto text = _name.toString(); !text.isEmpty()) {
+		return text;
+	}
+	if (!_savedMessagesStatus.isEmpty()) {
+		return tr::lng_saved_messages(tr::now);
+	} else if (_isRepliesMessagesChat) {
+		return tr::lng_replies_messages(tr::now);
+	} else if (_isVerifyCodesChat) {
+		return tr::lng_verification_codes(tr::now);
+	}
+	if (auto name = generateName(); !name.isEmpty()) {
+		return name;
+	}
+	return generateShortName();
+}
+
 QString PeerListRow::generateShortName() {
 	return !_savedMessagesStatus.isEmpty()
 		? tr::lng_saved_short(tr::now)
@@ -1346,7 +1363,7 @@ struct PeerListProvider final
 		result.role = checkable
 			? QAccessible::CheckBox
 			: QAccessible::ListItem;
-		result.name = row->name().toString();
+		result.name = row->accessibilityName();
 		const auto top = std::max(
 			0,
 			_content->getRowTop(PeerListContent::RowIndex(index)));

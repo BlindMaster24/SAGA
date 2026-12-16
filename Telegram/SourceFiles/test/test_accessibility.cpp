@@ -10,6 +10,7 @@ https://github.com/slpkbt/SleepyGram/blob/dev/LEGAL
 
 #include "test/test_log.h"
 #include "test/test_runner.h"
+#include "boxes/peer_list_box.h"
 #include "test/test_widgets.h"
 #include "ui/accessibility/accessibility.h"
 #include "ui/widgets/discrete_sliders.h"
@@ -1816,6 +1817,38 @@ void AppendAccessibilitySelfTest(not_null<Runner*> runner) {
 			state->mutableInterface = nullptr;
 			state->mutableProvider.reset();
 		},
+	});
+
+	runner->add({
+		.name = u"accessibility peer list: unpainted rows keep their names"_q,
+		.run = [] {
+			struct UnpaintedRow final : PeerListRow {
+				UnpaintedRow() : PeerListRow(PeerListRowId(1)) {
+				}
+				QString generateName() override {
+					return u"Alice"_q;
+				}
+			};
+			auto row = UnpaintedRow();
+			Check(
+				row.accessibilityName() == u"Alice"_q,
+				u"an uninitialized peer row falls back to its generated name"_q);
+			struct EmptyNamedRow final : PeerListRow {
+				EmptyNamedRow() : PeerListRow(PeerListRowId(2)) {
+				}
+				QString generateName() override {
+					return QString();
+				}
+				QString generateShortName() override {
+					return u"Fallback"_q;
+				}
+			};
+			auto fallback = EmptyNamedRow();
+			Check(
+				fallback.accessibilityName() == u"Fallback"_q,
+				u"empty generated name falls back to the short name"_q);
+		},
+		.until = [] { return true; },
 	});
 }
 

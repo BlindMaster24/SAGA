@@ -9792,8 +9792,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "ayu_GhostExceptionsFolders#one" = "{count} folder";
 "ayu_GhostExceptionsFolders#other" = "{count} folders";
 "ayu_GhostExceptionsSummary" = "{index}, {total}";
-"ayu_GhostExceptionsDescription" = "While Ghost Mode is on, read receipts and typing/upload activity are sent normally in the selected chats and folders. Online status stays hidden for the whole account, stories are unaffected, and a per-chat read-receipt choice takes priority.";
-"ayu_GhostExceptionsFoldersSection" = "Folders";
+"ayu_GhostExceptionsDescription" = "While Ghost Mode is on, read receipts and typing/upload activity are sent normally in the selected chats and folders. Remove a chat or folder with the close button on its chip. Pick a folder tab to browse its chats without marking the folder; online status stays hidden for the whole account, stories are unaffected, and a per-chat read-receipt choice takes priority.";
+"ayu_GhostExceptionsFoldersSection" = "Folders as exceptions";
 "ayu_GhostExceptionsChatsSection" = "Chats";
 "ayu_GhostExceptionsUnnamedFolder" = "Unnamed folder";
 "ayu_GhostExceptionsChatToggle" = "Ghost exception for this chat";
+"ayu_GhostExceptionsChatRemove" = "Remove from Ghost exceptions";
+"ayu_GhostExceptionsNoChats" = "No chats in this folder";

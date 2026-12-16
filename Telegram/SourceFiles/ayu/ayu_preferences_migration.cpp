@@ -1,5 +1,6 @@
 // This is the source code of AyuGram for Desktop.
 #include "ayu/ayu_preferences_migration.h"
+#include "ayu/ghost_exceptions.h"
 
 #include "storage/details/storage_native_path.h"
 
@@ -243,10 +244,13 @@ bool ValidGhostField(std::string_view key, const Json &value) {
 	if (key == "sendWithoutSound") {
 		return value.is_boolean() || InRange(value, 0, 2);
 	} else if (key == "ghostExceptionPeers") {
-		return ValidGhostIdList(
-			value,
-			10000,
-			std::numeric_limits<quint64>::max());
+		return value.is_array()
+			&& value.size() <= 10000
+			&& std::ranges::all_of(value, [](const Json &entry) {
+				const auto id = Unsigned(entry);
+				return id
+					&& Ayu::GhostExceptions::IsValidExceptionPeerId(*id);
+			});
 	} else if (key == "ghostExceptionFolders") {
 		return ValidGhostIdList(
 			value,

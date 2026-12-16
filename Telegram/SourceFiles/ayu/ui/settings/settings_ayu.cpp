@@ -30,6 +30,7 @@
 #include "styles/style_ayu_icons.h"
 #include "styles/style_ayu_styles.h"
 #include "styles/style_chat.h"
+#include "styles/style_dialogs.h"
 #include "styles/style_chat_helpers.h"
 #include "styles/style_layers.h"
 #include "styles/style_menu_icons.h"
@@ -37,6 +38,7 @@
 #include "styles/style_window.h"
 #include "ui/painter.h"
 #include "ui/vertical_list.h"
+#include "ui/widgets/chat_filters_tabs_slider.h"
 #include "ui/widgets/labels.h"
 #include "ui/boxes/single_choice_box.h"
 #include "ui/text/text.h"
@@ -340,11 +342,21 @@ object_ptr<Ui::RpWidget> CreateGhostExceptionsSectionSubtitle(
 	return quint64(id);
 }
 
+constexpr auto kGhostFolderChipFlag = quint64(1) << 63;
+
+[[nodiscard]] PeerListRowId GhostFolderChipRowId(FilterId id) {
+	return kGhostFolderChipFlag | quint64(id);
+}
+
+[[nodiscard]] bool IsGhostFolderChipRowId(PeerListRowId id) {
+	return (id & kGhostFolderChipFlag) != 0;
+}
+
 class GhostFolderRow final : public PeerListRow {
 public:
-	GhostFolderRow(FilterId id, QString name)
-	: PeerListRow(GhostFolderRowId(id))
-	, _folderId(id)
+	GhostFolderRow(PeerListRowId rowId, FilterId folderId, QString name)
+	: PeerListRow(rowId)
+	, _folderId(folderId)
 	, _name(std::move(name)) {
 	}
 	[[nodiscard]] FilterId folderId() const { return _folderId; }
@@ -385,15 +397,13 @@ class GhostFolderPickerController final : public PeerListController {
 public:
 	GhostFolderPickerController(
 		not_null<Main::Session*> session,
-		std::shared_ptr<GhostPickerSelection> selection)
+		std::shared_ptr<GhostPickerSelection> selection,
+		Fn<void(FilterId, bool)> onToggled)
 	: _session(session)
-	, _selection(std::move(selection)) {
+	, _selection(std::move(selection))
+	, _onToggled(std::move(onToggled)) {
 	}
 	Main::Session &session() const override { return *_session; }
-	[[nodiscard]] bool rowCheckable(
-			not_null<PeerListRow*>) const override {
-		return true;
-	}
 	void prepare() override {
 		for (const auto &filter : _session->data().chatsFilters().list()) {
 			const auto id = filter.id();
@@ -404,8 +414,10 @@ public:
 			if (name.isEmpty()) {
 				name = tr::ayu_GhostExceptionsUnnamedFolder(tr::now);
 			}
-			delegate()->peerListAppendRow(
-				std::make_unique<GhostFolderRow>(id, std::move(name)));
+			delegate()->peerListAppendRow(std::make_unique<GhostFolderRow>(
+				GhostFolderRowId(id),
+				id,
+				std::move(name)));
 		}
 		delegate()->peerListRefreshRows();
 		for (const auto folderId : _selection->folders) {
@@ -418,16 +430,28 @@ public:
 	void rowClicked(not_null<PeerListRow*> row) override {
 		const auto folderId = static_cast<GhostFolderRow*>(row.get())->folderId();
 		const auto checked = !row->checked();
-		delegate()->peerListSetRowChecked(row, checked);
 		if (checked) {
 			_selection->folders.emplace(folderId);
 		} else {
 			_selection->folders.remove(folderId);
 		}
+		delegate()->peerListSetRowChecked(row, checked);
+		if (_onToggled) {
+			_onToggled(folderId, checked);
+		}
+	}
+	void setFolderChecked(FilterId folderId, bool checked) {
+		if (const auto row = delegate()->peerListFindRow(
+				GhostFolderRowId(folderId))) {
+			if (row->checked() != checked) {
+				delegate()->peerListSetRowChecked(row, checked);
+			}
+		}
 	}
 private:
 	const not_null<Main::Session*> _session;
 	const std::shared_ptr<GhostPickerSelection> _selection;
+	const Fn<void(FilterId, bool)> _onToggled;
 };
 
 class GhostExceptionsController final : public ChatsListBoxController {
@@ -440,33 +464,60 @@ public:
 	, _selection(std::move(selection)) {
 	}
 	Main::Session &session() const override { return *_session; }
-	[[nodiscard]] bool rowCheckable(
-			not_null<PeerListRow*>) const override {
+	void attachBox(not_null<PeerListBox*> box) {
+		_box = box;
+	}
+	bool isForeignRow(PeerListRowId itemId) override {
+		return IsGhostFolderChipRowId(itemId);
+	}
+	bool handleDeselectForeignRow(PeerListRowId itemId) override {
+		if (!IsGhostFolderChipRowId(itemId)) {
+			_selection->peers.remove(PeerId(itemId));
+			return false;
+		}
+		const auto folderId = FilterId(itemId & ~kGhostFolderChipFlag);
+		if (folderId <= 0) {
+			return true;
+		}
+		_selection->folders.remove(folderId);
+		if (_folderController) {
+			_folderController->setFolderChecked(folderId, false);
+		}
 		return true;
+	}
+	void itemDeselectedHook(not_null<PeerData*> peer) override {
+		_selection->peers.remove(peer->id);
 	}
 	void rowClicked(not_null<PeerListRow*> row) override {
 		const auto peerId = row->peer()->id;
 		const auto checked = !row->checked();
-		delegate()->peerListSetRowChecked(row, checked);
 		if (checked) {
 			_selection->peers.emplace(peerId);
 		} else {
 			_selection->peers.remove(peerId);
 		}
-	}
-	void showFinished() override {
-		for (const auto &peerId : _selection->peers) {
-			if (const auto row = delegate()->peerListFindRow(peerId.value)) {
-				if (!row->checked()) {
-					delegate()->peerListSetRowChecked(row, true);
-				}
-			}
-		}
+		delegate()->peerListSetRowChecked(row, checked);
 	}
 protected:
 	void prepareViewHook() override {
 		delegate()->peerListSetTitle(tr::ayu_GhostExceptions());
+		auto peers = std::vector<not_null<PeerData*>>();
+		peers.reserve(_selection->peers.size());
+		for (const auto &peerId : _selection->peers) {
+			peers.push_back(_session->data().peer(peerId));
+		}
+		if (!peers.empty()) {
+			delegate()->peerListAddSelectedPeers(peers);
+		}
 		delegate()->peerListSetAboveWidget(BuildAboveWidget());
+		for (const auto folderId : _selection->folders) {
+			AddFolderChip(folderId, true, anim::type::normal);
+		}
+	}
+	QString emptyBoxText() const override {
+		return (_browseFolderId > 0)
+			? tr::ayu_GhostExceptionsNoChats(tr::now)
+			: tr::lng_contacts_not_found(tr::now);
 	}
 	std::unique_ptr<Row> createRow(not_null<History*> history) override {
 		const auto peer = history->peer;
@@ -475,9 +526,55 @@ protected:
 			|| peer->isVerifyCodes()) {
 			return nullptr;
 		}
+		if (_browseFolderId > 0) {
+			const auto &filters = _session->data().chatsFilters().list();
+			const auto i = ranges::find(
+				filters,
+				_browseFolderId,
+				&Data::ChatFilter::id);
+			if (i == end(filters) || !i->contains(history, true)) {
+				return nullptr;
+			}
+		}
 		return std::make_unique<Row>(history);
 	}
 private:
+	[[nodiscard]] QString FolderTitle(FilterId folderId) const {
+		const auto &filters = _session->data().chatsFilters().list();
+		const auto i = ranges::find(filters, folderId, &Data::ChatFilter::id);
+		if (i == end(filters)) {
+			return QString();
+		}
+		auto name = i->titleText().text;
+		if (name.isEmpty()) {
+			name = tr::ayu_GhostExceptionsUnnamedFolder(tr::now);
+		}
+		return name;
+	}
+	void setBrowseFolder(FilterId folderId) {
+		if (_browseFolderId == folderId) {
+			return;
+		}
+		_browseFolderId = folderId;
+		if (_box) {
+			_box->clearSearchQuery();
+		}
+		reloadChatsRows();
+	}
+	void AddFolderChip(
+			FilterId folderId,
+			bool checked,
+			anim::type animated) {
+		const auto name = FolderTitle(folderId);
+		if (name.isEmpty()) {
+			return;
+		}
+		GhostFolderRow row(
+			GhostFolderChipRowId(folderId),
+			folderId,
+			name);
+		delegate()->peerListSetForeignRowChecked(&row, checked, animated);
+	}
 	object_ptr<Ui::RpWidget> BuildAboveWidget() {
 		auto result = object_ptr<Ui::VerticalLayout>((QWidget*)nullptr);
 		const auto container = result.data();
@@ -487,13 +584,21 @@ private:
 				tr::ayu_GhostExceptionsDescription(),
 				st::boxLabel),
 			st::boxPadding);
-		const auto hasFolders = ranges::any_of(
-			_session->data().chatsFilters().list(),
-			[](const Data::ChatFilter &filter) {
-				return filter.id() > 0
-					&& !Data::IsLocalFilterId(filter.id());
-			});
-		if (hasFolders) {
+		auto folderIds = std::vector<FilterId>();
+		auto folderLabels = std::vector<QString>();
+		for (const auto &filter : _session->data().chatsFilters().list()) {
+			const auto id = filter.id();
+			if (id <= 0 || Data::IsLocalFilterId(id)) {
+				continue;
+			}
+			folderIds.push_back(id);
+			auto name = filter.titleText().text;
+			if (name.isEmpty()) {
+				name = tr::ayu_GhostExceptionsUnnamedFolder(tr::now);
+			}
+			folderLabels.push_back(std::move(name));
+		}
+		if (!folderIds.empty()) {
 			container->add(CreateGhostExceptionsSectionSubtitle(
 				container,
 				tr::ayu_GhostExceptionsFoldersSection()));
@@ -503,7 +608,18 @@ private:
 			>();
 			const auto folderController = lifetime.make_state<
 				GhostFolderPickerController
-			>(_session, _selection);
+			>(
+				_session,
+				_selection,
+				[this](FilterId id, bool checked) {
+					AddFolderChip(
+						id,
+						checked,
+						checked
+							? anim::type::normal
+							: anim::type::instant);
+				});
+			_folderController = folderController;
 			folderController->setStyleOverrides(&st::windowFilterSmallList);
 			const auto content = container->add(
 				object_ptr<PeerListContent>(container, folderController));
@@ -513,10 +629,36 @@ private:
 		container->add(CreateGhostExceptionsSectionSubtitle(
 			container,
 			tr::ayu_GhostExceptionsChatsSection()));
+		if (!folderIds.empty()) {
+			auto labels = std::vector<QString>{
+				tr::lng_filters_all(tr::now),
+			};
+			auto ids = std::vector<FilterId>{ 0 };
+			labels.insert(labels.end(), folderLabels.begin(), folderLabels.end());
+			ids.insert(ids.end(), folderIds.begin(), folderIds.end());
+			auto tabs = object_ptr<Ui::ChatsFiltersTabs>(
+				container,
+				st::chatsFiltersTabs);
+			const auto rawTabs = tabs.data();
+			rawTabs->setSections(labels);
+			rawTabs->fitWidthToSections();
+			rawTabs->setActiveSectionFast(0);
+			rawTabs->sectionActivated() | rpl::on_next(
+				[=](int index) {
+					if (index >= 0 && index < int(ids.size())) {
+						setBrowseFolder(ids[index]);
+					}
+				},
+				rawTabs->lifetime());
+			container->add(std::move(tabs), st::boxPadding);
+		}
 		return result;
 	}
 	const not_null<Main::Session*> _session;
 	const std::shared_ptr<GhostPickerSelection> _selection;
+	PeerListBox *_box = nullptr;
+	GhostFolderPickerController *_folderController = nullptr;
+	FilterId _browseFolderId = 0;
 };
 
 [[nodiscard]] QString GhostExceptionsSummary(uint64 userId) {
@@ -550,7 +692,9 @@ private:
 	const auto &source = AyuSettings::ghost(ghostUserId);
 	auto selection = std::make_shared<GhostPickerSelection>();
 	for (const auto peerId : source.exceptionPeerIds()) {
-		selection->peers.emplace(PeerId(peerId));
+		if (Ayu::GhostExceptions::IsValidExceptionPeerId(peerId)) {
+			selection->peers.emplace(PeerId(peerId));
+		}
 	}
 	for (const auto folderId : source.exceptionFolderIds()) {
 		selection->folders.emplace(folderId);
@@ -558,7 +702,9 @@ private:
 	auto controller = std::make_unique<GhostExceptionsController>(
 		session,
 		selection);
+	const auto rawController = controller.get();
 	auto init = [=](not_null<PeerListBox*> box) {
+		rawController->attachBox(box);
 		box->addButton(tr::lng_box_done(), [=] {
 			auto peers = std::vector<uint64>();
 			peers.reserve(selection->peers.size());

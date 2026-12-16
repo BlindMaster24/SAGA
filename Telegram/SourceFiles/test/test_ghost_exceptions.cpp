@@ -100,13 +100,23 @@ void AppendGhostExceptionsSelfTest(not_null<Runner*> runner) {
 				u"legacy ghost settings default to no exceptions"_q);
 			auto cleared = GhostModeAccountSettings();
 			from_json(nlohmann::json{
-				{ "ghostExceptionPeers", nlohmann::json::array({ -5, 0, 303 }) },
+				{ "ghostExceptionPeers", nlohmann::json::array({
+					-5, 0, 303, uint64(3) << 48 | uint64(7)
+				}) },
 				{ "ghostExceptionFolders", nlohmann::json::array({ -1, 0, 4 }) },
 			}, cleared);
 			Check(
 				cleared.exceptionPeerIds() == std::vector<uint64>{ 303 }
 					&& cleared.exceptionFolderIds() == std::vector<int>{ 4 },
 				u"invalid exception ids are discarded on load"_q);
+			Check(
+				Ayu::GhostExceptions::IsValidExceptionPeerId(101)
+					&& !Ayu::GhostExceptions::IsValidExceptionPeerId(0)
+					&& !Ayu::GhostExceptions::IsValidExceptionPeerId(
+						(uint64(3) << 48) | uint64(7))
+					&& !Ayu::GhostExceptions::IsValidExceptionPeerId(
+						uint64(1) << 48),
+				u"malformed peer ids are rejected"_q);
 		},
 		.until = [] { return true; },
 	});

@@ -345,6 +345,12 @@ bool validateGhostMode(const json &ghostMode, QString *error) {
 					*error = u"An account exception list has an invalid value."_q;
 					return false;
 				}
+				if (key == "ghostExceptionPeers"
+					&& !Ayu::GhostExceptions::IsValidExceptionPeerId(
+						uint64(entry.get<int64>()))) {
+					*error = u"An account exception list has an invalid peer id."_q;
+					return false;
+				}
 			}
 		} else if (!ghostMode.contains(key)) {
 			*error = u"The account settings section is incomplete or contains unsupported fields."_q;
@@ -614,7 +620,11 @@ void GhostModeAccountSettings::setRememberGhostRead(bool val) {
 }
 
 void GhostModeAccountSettings::setExceptionPeerIds(std::vector<uint64> value) {
-	value.erase(std::remove(value.begin(), value.end(), uint64(0)), value.end());
+	value.erase(
+		std::remove_if(value.begin(), value.end(), [](uint64 id) {
+			return !Ayu::GhostExceptions::IsValidExceptionPeerId(id);
+		}),
+		value.end());
 	std::sort(value.begin(), value.end());
 	value.erase(std::unique(value.begin(), value.end()), value.end());
 	if (_exceptionPeerIds == value) {
@@ -738,12 +748,13 @@ void from_json(const nlohmann::json &j, GhostModeAccountSettings &s) {
 		for (const auto &entry : *i) {
 			if (entry.is_number_unsigned()) {
 				const auto id = entry.get<uint64>();
-				if (id) {
+				if (Ayu::GhostExceptions::IsValidExceptionPeerId(id)) {
 					s._exceptionPeerIds.push_back(id);
 				}
 			} else if (entry.is_number_integer()) {
 				const auto id = entry.get<int64>();
-				if (id > 0) {
+				if (id > 0
+					&& Ayu::GhostExceptions::IsValidExceptionPeerId(uint64(id))) {
 					s._exceptionPeerIds.push_back(uint64(id));
 				}
 			}

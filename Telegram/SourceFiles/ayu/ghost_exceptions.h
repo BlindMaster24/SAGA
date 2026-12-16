@@ -45,6 +45,15 @@ template <typename InFolder>
 	return false;
 }
 
+[[nodiscard]] inline bool IsValidExceptionPeerId(uint64 peerId) {
+	if (!peerId) {
+		return false;
+	}
+	const auto type = (peerId >> 48) & uint64(0xFF);
+	const auto bare = peerId & uint64(0xFFFFFFFFFFFFULL);
+	return bare && (type == 0 || type == 1 || type == 2);
+}
+
 [[nodiscard]] inline std::vector<uint64> TogglePeer(
 		std::vector<uint64> peerIds,
 		uint64 peerId) {

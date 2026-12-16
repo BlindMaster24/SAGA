@@ -1261,6 +1261,8 @@ public:
 	void showFinished() override;
 
 	void appendQueryChangedCallback(Fn<void(QString)>);
+	void refreshAccessibilityStructure();
+	void setAccessibilityName(const QString &name);
 
 protected:
 	void prepare() override;

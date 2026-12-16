@@ -3483,7 +3483,8 @@ base::weak_qptr<Ui::BoxContent> ShowForwardMessagesBox(
 		[[nodiscard]] bool rowCheckable(
 				not_null<PeerListRow*> row) const override {
 			const auto peer = row->peer();
-			return !peer->isForum()
+			return delegate()->peerListSelectedRowsCount() > 0
+				&& !peer->isForum()
 				&& !peer->isMonoforum()
 				&& !JoinedCommunityChats(peer);
 		}
@@ -3526,6 +3527,8 @@ base::weak_qptr<Ui::BoxContent> ShowForwardMessagesBox(
 			if (_suggestionRow && itemId == _suggestionRow->id()) {
 				setSuggestionChecked(false);
 			}
+			_selectionChanges.fire({});
+			refreshSuggestionChecked();
 			return false;
 		}
 
@@ -3722,6 +3725,7 @@ base::weak_qptr<Ui::BoxContent> ShowForwardMessagesBox(
 			suggestedChannel);
 		const auto controllerRaw = controller.get();
 		auto init = [=](not_null<ListBox*> box) {
+			box->setAccessibilityName(tr::lng_forward_choose(tr::now));
 			controllerRaw->setSearchNoResultsText(
 				tr::lng_bot_chats_not_found(tr::now));
 			const auto lastFilterId = box->lifetime().make_state<FilterId>(0);
@@ -4111,6 +4115,7 @@ base::weak_qptr<Ui::BoxContent> ShowForwardMessagesBox(
 	) | rpl::on_next([=] {
 		const auto shown = state->controller->hasSelected();
 
+		state->box->refreshAccessibilityStructure();
 		state->box->clearButtons();
 		state->refreshStarsToSend();
 		if (shown) {

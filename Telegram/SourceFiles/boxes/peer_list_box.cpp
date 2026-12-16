@@ -160,6 +160,15 @@ void PeerListBox::appendQueryChangedCallback(Fn<void(QString)> callback) {
 	_customQueryChangedCallback = std::move(callback);
 }
 
+void PeerListBox::refreshAccessibilityStructure() {
+	Ui::Accessibility::StructureChanged(content());
+}
+
+void PeerListBox::setAccessibilityName(const QString &name) {
+	content()->setProperty("a11yName", name);
+	Ui::Accessibility::NameChanged(content());
+}
+
 void PeerListBox::setAddedTopScrollSkip(int skip, bool aboveSearch) {
 	_addedTopScrollSkip = skip;
 	_addedTopScrollAboveSearch = aboveSearch;
@@ -1341,7 +1350,7 @@ struct PeerListProvider final
 		return QAccessible::List;
 	}
 	[[nodiscard]] QString a11yName() const override {
-		return {};
+		return _content->property("a11yName").toString();
 	}
 	[[nodiscard]] QAccessible::State a11yState() const override {
 		auto state = QAccessible::State();

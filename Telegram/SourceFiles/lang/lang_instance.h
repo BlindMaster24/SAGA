@@ -34,6 +34,7 @@ inline bool operator!=(const Language &a, const Language &b) {
 QString CloudLangPackName();
 QString CustomLanguageId();
 Language DefaultLanguage();
+[[nodiscard]] bool ValidateValue(const QByteArray &key, const QByteArray &value);
 
 class Instance;
 Instance &GetInstance();
@@ -48,11 +49,16 @@ class Instance {
 	struct PrivateTag;
 
 public:
+	using Overlay = std::map<QByteArray, QByteArray>;
+	using OverlayProvider = Fn<Overlay(const QString &id, const QString &baseId)>;
+
 	Instance();
 	Instance(not_null<Instance*> derived, const PrivateTag &);
 
 	void switchToId(const Language &language);
 	void switchToCustomFile(const QString &filePath);
+	void setOverlayProvider(OverlayProvider provider);
+	void refreshOverlay();
 
 	Instance(const Instance &other) = delete;
 	Instance &operator=(const Instance &other) = delete;
@@ -90,13 +96,23 @@ public:
 	QString getValue(ushort key) const {
 		Expects(key < _values.size());
 
-		return _values[key];
+		const auto i = _overlay.find(key);
+		return (i != _overlay.end()) ? i->second : _values[key];
 	}
 	QString getNonDefaultValue(const QByteArray &key) const;
 	bool isNonDefaultPlural(ushort key) const {
 		Expects(key + 5 < _nonDefaultSet.size());
 
-		return _nonDefaultSet[key]
+		const auto hasOverlay = [&](ushort index) {
+			return _overlay.find(index) != _overlay.end();
+		};
+		return hasOverlay(key)
+			|| hasOverlay(key + 1)
+			|| hasOverlay(key + 2)
+			|| hasOverlay(key + 3)
+			|| hasOverlay(key + 4)
+			|| hasOverlay(key + 5)
+			|| _nonDefaultSet[key]
 			|| _nonDefaultSet[key + 1]
 			|| _nonDefaultSet[key + 2]
 			|| _nonDefaultSet[key + 3]
@@ -111,6 +127,7 @@ public:
 
 private:
 	void setBaseId(const QString &baseId, const QString &pluralId);
+	bool updateOverlay();
 
 	void applyDifferenceToMe(const MTPDlangPackDifference &difference);
 	void reset(const Language &language);
@@ -148,6 +165,8 @@ private:
 	std::vector<QString> _values;
 	std::vector<uchar> _nonDefaultSet;
 	std::map<QByteArray, QByteArray> _nonDefaultValues;
+	OverlayProvider _overlayProvider;
+	std::map<ushort, QString> _overlay;
 
 	std::unique_ptr<Instance> _base;
 

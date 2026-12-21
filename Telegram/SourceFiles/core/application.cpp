@@ -130,6 +130,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 // AyuGram includes
 #include "ayu/ayu_infra.h"
 #include "ayu/ayu_settings.h"
+#include "ayu/ayu_translations.h"
 #include "ayu/features/profile_sets/profile_migration.h"
 #include "ayu/features/profile_sets/profile_generation.h"
 #include "ayu/features/profile_sets/profile_emergency.h"
@@ -613,6 +614,7 @@ void Application::runDesktop(
 	// Depends on OpenSSL on macOS, so on ThirdParty::start().
 	// Depends on notifications settings.
 	_notifications = std::make_unique<Window::Notifications::System>();
+	Ayu::Translations::Install();
 
 	if (!startLocalStorage(std::move(settingsDirectory), std::move(settingsKey))) {
 		_notifications.reset();

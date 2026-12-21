@@ -12,4 +12,8 @@
         <file alias="art/sleepygram/dusk.ico">../../art/sleepygram/dusk.ico</file>
         <file alias="icons/ayu/nocover.svg">../../icons/ayu/nocover.svg</file>
     </qresource>
+    <qresource prefix="/gui/langs/ayu">
+        <file alias="index.json">../../langs/ayu/index.json</file>
+        <file alias="ru.json">../../langs/ayu/ru.json</file>
+    </qresource>
 </RCC>

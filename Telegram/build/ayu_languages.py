@@ -20,13 +20,20 @@ import tempfile
 from pathlib import Path
 
 SCHEMA = 1
-AYU_PREFIX = "ayu_"
+CUSTOM_PREFIXES = ("ayu_", "lng_sleepy_")
 PLURAL_FORMS = ("zero", "one", "two", "few", "many", "other")
 MAX_PACK_SIZE = 256 * 1024
 MAX_VALUE_SIZE = 8192
 MAX_MANIFEST_SIZE = 64 * 1024
 LOCALE_RE = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
-KEY_RE = re.compile(r"^ayu_[A-Za-z0-9_]+(?:#(?:zero|one|two|few|many|other))?$")
+KEY_RE = re.compile(
+    r"^(?:ayu_|lng_sleepy_)[A-Za-z0-9_]+"
+    r"(?:#(?:zero|one|two|few|many|other))?$"
+)
+
+
+def is_custom_key(key: str) -> bool:
+    return key.startswith(CUSTOM_PREFIXES)
 LANG_LINE_RE = re.compile(r'^"([^"]+)"\s*=\s*"((?:\\.|[^"\\])*)"\s*;')
 PLACEHOLDER_RE = re.compile(r"\{([A-Za-z0-9_]+)\}|%[0-9]+")
 LEGACY_PLACEHOLDER_RE = re.compile(r"%[0-9]+\$[sd]")
@@ -77,14 +84,14 @@ def parse_lang_strings(path: Path) -> dict[str, str]:
         match = LANG_LINE_RE.match(line)
         if match:
             key = match.group(1)
-            if key.startswith(AYU_PREFIX):
+            if is_custom_key(key):
                 if key in result:
                     raise ValidationError(f"{path}:{number}: duplicate key {key}")
                 result[key] = _unescape_lang_string(match.group(2))
-        elif line.lstrip().startswith(f'"{AYU_PREFIX}'):
-            raise ValidationError(f"{path}:{number}: could not parse Ayu string")
+        elif any(line.lstrip().startswith(f'"{prefix}') for prefix in CUSTOM_PREFIXES):
+            raise ValidationError(f"{path}:{number}: could not parse custom string")
     if not result:
-        raise ValidationError(f"{path}: no ayu_ strings found")
+        raise ValidationError(f"{path}: no custom strings found")
     return result
 
 

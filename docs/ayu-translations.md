@@ -1,7 +1,8 @@
 # Ayu translations
 
-SleepyGram ships its own translations for the `ayu_*` strings that upstream
-Telegram language packs do not contain. The English source remains in
+SleepyGram ships its own translations for the SleepyGram strings
+(`ayu_*` and `lng_sleepy_*`) that upstream Telegram language packs do not
+contain. The English source remains in
 `Telegram/Resources/langs/lang.strings`. Localized values live in
 `Telegram/Resources/langs/ayu/<locale>.json` and are validated before every
 build.
@@ -81,7 +82,7 @@ Rules enforced by the client:
 - downloads are capped at 64 KiB for a manifest and 256 KiB for a pack;
 - the pack size and SHA-256 must match the manifest exactly;
 - the JSON pack goes through the same key/tag/placeholder validation, but
-  unknown `ayu_*` keys from newer app versions are ignored;
+  unknown SleepyGram keys from newer app versions are ignored;
 - a failed pack download never replaces the previous working state. The new
   manifest is committed only after its pack is validated and written;
 - pack and state files are written with `QSaveFile` into

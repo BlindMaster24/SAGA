@@ -18,6 +18,7 @@ LANG_STRINGS = (
     '"ayu_Count#one" = "{count} item";\n'
     '"ayu_Count#other" = "{count} items";\n'
     '"ayu_Percent" = "%1 of %2";\n'
+    '"lng_sleepy_preferences" = "SleepyGram Preferences";\n'
     '"lng_other" = "Other";\n'
 )
 
@@ -38,6 +39,7 @@ VALID_RU = {
     "ayu_Count#many": "{count} предметов",
     "ayu_Count#other": "{count} предмета",
     "ayu_Percent": "%1 из %2",
+    "lng_sleepy_preferences": "Настройки SleepyGram",
 }
 
 

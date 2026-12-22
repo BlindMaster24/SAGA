@@ -458,5 +458,18 @@
  "ayu_AccountTransferTitle": "Перенос аккаунта на другой компьютер",
  "ayu_AccountTransferInstructions": "На другом компьютере установите SleepyGram и выберите «Добавить аккаунт» > «Войти по QR-коду», чтобы войти через Telegram. Затем импортируйте туда JSON-файл настроек и зашифрованные файлы архива. Это средство переносит только настройки и архивный текст и никогда не экспортирует учётные данные или данные авторизации. Надёжно храните пароль архива.",
  "ayu_AccountTransferPrepare": "Экспортировать файлы для переноса",
- "ayu_AccountTransferComplete": "Оба файла готовы. Перенесите их на другой компьютер и войдите по QR-коду. Импортируйте JSON-файл настроек и зашифрованный архив в разделе «Настройки» > «SleepyGram» > «Общие» > «Архив и перенос»."
+ "ayu_AccountTransferComplete": "Оба файла готовы. Перенесите их на другой компьютер и войдите по QR-коду. Импортируйте JSON-файл настроек и зашифрованный архив в разделе «Настройки SleepyGram» > «Общие» > «Архив и перенос».",
+ "lng_sleepy_preferences": "Настройки SleepyGram",
+ "lng_sleepy_source_code": "Исходный код",
+ "lng_sleepy_report_issue": "Сообщить о проблеме",
+ "lng_sleepy_releases": "Релизы SleepyGram",
+ "lng_sleepy_avatar_preview": "Предпросмотр формы аватара",
+ "lng_sleepy_archive_and_transfer": "Архив и перенос",
+ "lng_sleepy_maintenance": "Обслуживание",
+ "lng_sleepy_update_available": "Доступна новая версия",
+ "lng_sleepy_download_update": "Скачать обновление",
+ "lng_sleepy_update_to": "Обновить до {version}",
+ "lng_sleepy_update_busy": "Завершите текущий звонок или операцию с аккаунтом и повторите попытку",
+ "lng_sleepy_update_mac_blocked": "macOS заблокировала обновление. SleepyGram продолжает работать. Вы можете скачать новую копию с GitHub Releases.",
+ "lng_sleepy_update_manual": "Скачать обновление из релизов SleepyGram"
 }

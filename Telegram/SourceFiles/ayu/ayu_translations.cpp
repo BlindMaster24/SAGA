@@ -57,6 +57,7 @@ const auto kPackResourcePrefix = u":/gui/langs/ayu/"_q;
 const auto kStateFileName = u"state.json"_q;
 const auto kPacksDirectoryName = u"packs"_q;
 const auto kAyuPrefix = "ayu_"_cs;
+const auto kSleepyPrefix = "lng_sleepy_"_cs;
 
 [[nodiscard]] QString CanonicalLocale(QString value) {
 	return value.trimmed().toLower();
@@ -126,9 +127,9 @@ const auto kAyuPrefix = "ayu_"_cs;
 }
 
 [[nodiscard]] bool IsCanonicalKey(const QByteArray &key) {
-	if (key.size() < int(kAyuPrefix.size())
-		|| key.size() > kMaxKeyLength
-		|| !key.startsWith(kAyuPrefix)) {
+	if (key.size() > kMaxKeyLength
+		|| (!key.startsWith(kAyuPrefix)
+			&& !key.startsWith(kSleepyPrefix))) {
 		return false;
 	}
 	for (const auto ch : key) {
@@ -722,8 +723,9 @@ std::optional<Lang::Instance::Overlay> ParsePack(
 	auto count = 0;
 	for (auto i = object->begin(); i != object->end(); ++i) {
 		const auto keyText = i.key();
-		if (!keyText.startsWith(u"ayu_"_q)) {
-			return fail(u"Pack key is outside ayu_ namespace"_q);
+		if (!keyText.startsWith(u"ayu_"_q)
+			&& !keyText.startsWith(u"lng_sleepy_"_q)) {
+			return fail(u"Pack key is outside SleepyGram namespace"_q);
 		}
 		const auto key = keyText.toLatin1();
 		if (keyText.size() > kMaxKeyLength
@@ -767,7 +769,7 @@ std::optional<Lang::Instance::Overlay> ParsePack(
 		++count;
 	}
 	if (count == 0) {
-		return fail(u"Pack has no known ayu_ keys"_q);
+		return fail(u"Pack has no known SleepyGram keys"_q);
 	}
 	if (knownKeys) {
 		*knownKeys = count;

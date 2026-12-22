@@ -149,7 +149,7 @@ void RunSelfTest() {
 		u"bundled Russian pack parses strictly"_q,
 		bundled.has_value(),
 		packError);
-	check(u"bundled Russian pack has 460 keys"_q, knownKeys == 460,
+	check(u"bundled Russian pack has 473 keys"_q, knownKeys == 473,
 		QString::number(knownKeys));
 	check(
 		u"bundled Russian value"_q,
@@ -161,6 +161,11 @@ void RunSelfTest() {
 		bundled
 			&& OverlayValue(*bundled, "ayu_FiltersSheetNewFilters#few")
 				== u"**{count}** новых фильтра"_q);
+	check(
+		u"bundled Russian SleepyGram menu value"_q,
+		bundled
+			&& OverlayValue(*bundled, "lng_sleepy_preferences")
+				== u"Настройки SleepyGram"_q);
 
 	stage(u"pack rejection and forward compatibility"_q);
 	check(

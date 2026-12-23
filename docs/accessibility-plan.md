@@ -1,8 +1,8 @@
-# Keyboard and screen-reader accessibility in SleepyGram
+# Keyboard and screen-reader accessibility in SAGA
 
-Review as of December 15, 2026, for SleepyGram 7.5.3, revision `323c740c3a`. [Analysis of 53 PRs and their discussions](accessibility-upstream.md). These proposals are based on a code review. Paths below are relative to `Telegram/SourceFiles` unless explicitly given relative to the repository root.
+Review as of December 15, 2026, for SAGA 7.5.3, revision `323c740c3a`. [Analysis of 53 PRs and their discussions](accessibility-upstream.md). These proposals are based on a code review. Paths below are relative to `Telegram/SourceFiles` unless explicitly given relative to the repository root.
 
-SleepyGram targets NVDA, JAWS, and Windows Narrator (built into Windows). NVDA is the most common reader and the usual reference in this document, but it is not the only target. Real screen-reader behavior (ideally with a real blind user) still needs to be verified later; automated tests cover mechanics, and that verification is recommended rather than a blocker.
+SAGA targets NVDA, JAWS, and Windows Narrator (built into Windows). NVDA is the most common reader and the usual reference in this document, but it is not the only target. Real screen-reader behavior (ideally with a real blind user) still needs to be verified later; automated tests cover mechanics, and that verification is recommended rather than a blocker.
 
 Accessibility must not redesign the visible client: expose the existing interface through roles, names, states, actions and focus order. Any visible UI or visible-behaviour change for accessibility (even one active only in screen-reader mode) requires asking the user first, every time.
 

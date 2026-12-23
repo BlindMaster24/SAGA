@@ -1,18 +1,22 @@
-# Agent Guide for AyuGram Desktop
+# Agent Guide for SAGA Desktop
 
-This guide defines repository-wide instructions for coding agents working with the AyuGram Desktop (Telegram Desktop fork) codebase.
+This guide defines repository-wide instructions for coding agents working with the SAGA Desktop codebase (a Telegram Desktop fork continuing the AyuGram/SleepyGram lineage).
 
-Avoid building the project.
+Before starting work, read [README.md](README.md), [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md), the relevant docs under [docs/](docs/releasing.md), and the matching skill under [.opencode/skills/](.opencode/skills/telegram-accessibility/SKILL.md). Repository rules live in this file, [REVIEW.md](REVIEW.md), and [.opencode/](.opencode/commands/ci-check.md). For CI, releases, issue templates, actions, or GitHub formats, always check the current official online documentation and re-verify assumptions instead of relying only on memory or old examples. Use modern English Markdown/YAML formats and keep docs current.
+
+Avoid building the project locally unless the user explicitly asks; CI is the normal validation path. Requires-privilege/system changes and heavy builds need the user's approval.
+
+SAGA is built with and for blind, low-vision, and screen-reader users, while remaining welcoming to sighted contributors. Accessibility is the baseline; extra features (Ghost Mode, local history, translations, future AI-agent/MCP integrations) are optional, and any MCP integration must stay disabled by default.
 
 Full screen-reader accessibility (NVDA, JAWS, and Windows Narrator) is a core
-goal for SleepyGram. Make new and touched features accessible where feasible;
+goal for SAGA. Make new and touched features accessible where feasible;
 automated tests confirm mechanics, while real screen-reader checks are
 recommended later and do not block work. Do not change the visible interface or
 visible behaviour for accessibility; if such a change is needed (even only
 while screen-reader mode is enabled), always ask the user first. Before
 keyboard, screen-reader, or UI Automation work, read
-`.agents/skills/telegram-accessibility/SKILL.md` and the accessibility notes
-under `docs/accessibility-*.md` first.
+the [telegram-accessibility skill](.opencode/skills/telegram-accessibility/SKILL.md) and the accessibility notes
+under [docs/accessibility-plan.md](docs/accessibility-plan.md) first.
 
 If you're asked to create a Pull Request, then clearly state in PR description that it was AI generated.
 

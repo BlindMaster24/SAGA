@@ -1,10 +1,10 @@
 # Accessibility in Telegram Desktop
 
-[SleepyGram accessibility plan](accessibility-plan.md)
+[SAGA accessibility plan](accessibility-plan.md)
 
 As of December 15, 2026, [rezabakhshilaktasaraei](https://github.com/telegramdesktop/tdesktop/pulls?q=is%3Apr+author%3Arezabakhshilaktasaraei) had submitted 53 pull requests. GitHub listed 28 as merged, 20 as open and 5 as closed without merging. This review includes sound and notification changes.
 
-Test reports below often mention NVDA because that is what upstream authors tested; SleepyGram targets NVDA, JAWS, and Windows Narrator (built into Windows), not NVDA alone. Real screen-reader verification is recommended later and is not a blocker for automated test-backed work.
+Test reports below often mention NVDA because that is what upstream authors tested; SAGA targets NVDA, JAWS, and Windows Narrator (built into Windows), not NVDA alone. Real screen-reader verification is recommended later and is not a blocker for automated test-backed work.
 
 These AI-assisted summaries cover the diffs and descriptions available on that date, 96 comments, 27 reviews and 44 messages in code review threads. The links below each summary lead to nonempty messages grouped by type. Review counts include approvals without text. Test results reported by the author apply to the revision and environment they tested. Open pull requests may change.
 

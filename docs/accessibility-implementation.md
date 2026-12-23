@@ -144,8 +144,8 @@ evidence directory; the runner writes `test_log.txt` and ends with
 ```powershell
 $env:TDESKTOP_ACCESSIBILITY_SELF_TEST = '1'
 $env:QT_ACCESSIBILITY = '1'
-$env:TDESKTOP_TEST_EVIDENCE_DIR = 'D:/Temp/sleepygram-a11y-evidence'
-& .\out\Debug\SleepyGram.exe -testagent -workdir D:/Temp/sleepygram-a11y-portable
+$env:TDESKTOP_TEST_EVIDENCE_DIR = 'D:/Temp/saga-a11y-evidence'
+& .\out\Debug\SAGA.exe -testagent -workdir D:/Temp/saga-a11y-portable
 ```
 
 On Windows the test account fixture is not required for this self-test: an
@@ -167,5 +167,5 @@ always run.
   list are exposed but have no dedicated real-surface automated scenario yet.
 - Painted profile/media/call screens listed in the plan are not migrated yet.
 - Shared contributor guidance lives at
-  `.agents/skills/telegram-accessibility/SKILL.md` (pointed to from
+  `.opencode/skills/telegram-accessibility/SKILL.md` (pointed to from
   `AGENTS.md`); keep feature/verification notes in sync with it.

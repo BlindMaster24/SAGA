@@ -1,15 +1,15 @@
-# SleepyGram stable releases
+# SAGA stable releases
 
-SleepyGram checks GitHub Latest for a stable release. Version tags use
+SAGA checks GitHub Latest for a stable release. Version tags use
 `vMAJOR.MINOR.PATCH`, where the matching app version is defined in
 `Telegram/build/version` and `Telegram/SourceFiles/core/version.h`. The release
 has three signed update assets alongside the manual downloads.
 
 | Platform | Update asset | Manual downloads |
 | --- | --- | --- |
-| Linux x64 | `SleepyGram-update-linux-x64.tdup` | `SleepyGram-linux-x64.tar.xz` |
-| macOS arm64 | `SleepyGram-update-macos-arm64.tdup` | `SleepyGram-macos-arm64.dmg`, `SleepyGram-macos-arm64.zip` |
-| Windows x64 | `SleepyGram-update-windows-x64.tdup` | `SleepyGram-windows-x64.zip` |
+| Linux x64 | `SAGA-update-linux-x64.tdup` | `SAGA-linux-x64.tar.xz` |
+| macOS arm64 | `SAGA-update-macos-arm64.tdup` | `SAGA-macos-arm64.dmg`, `SAGA-macos-arm64.zip` |
+| Windows x64 | `SAGA-update-windows-x64.tdup` | `SAGA-windows-x64.zip` |
 
 Install the first build that embeds the production trust root using its manual
 download. Later releases signed for the same trust root can update it in-app.
@@ -18,13 +18,15 @@ feed. The workflow rejects these keys for publication.
 
 ## Configure GitHub once
 
-Protect the `dev` branch with reviewed changes. Create the `sleepygram-release`
-environment with deployment limited to `dev` and required approval from trusted
-release reviewers. The reviewer should inspect the exact dispatched commit and
-its three platform jobs before approving the job. Enable immutable releases in
-the repository so published tags and assets are locked by GitHub. If a tag
-ruleset restricts `v*` tag creation, provision the release tag on the exact
-commit before dispatch. [GitHub environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) · [Immutable releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#immutability)
+Protect the `dev` branch with reviewed changes when you want a review gate;
+the workflow itself only accepts manual release dispatches made directly on
+`refs/heads/dev` with `platform=all`, `publish_release=true`, and
+`ci_only=false`. Use the existing `sleepygram-release` environment (the legacy name is kept so the write-only signing secret does not need to be recreated) with deployment
+limited to `dev` and required approval from trusted release reviewers. The
+reviewer should inspect the exact dispatched commit and its three platform jobs
+before approving the job. Enable immutable releases in the repository so
+published tags and assets are locked by GitHub. If a tag ruleset restricts `v*`
+tag creation, provision the release tag on the exact commit before dispatch. [GitHub environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) · [Immutable releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#immutability)
 
 ## Generate the production trust bundle
 
@@ -50,8 +52,8 @@ x = base64.urlsafe_b64encode(public[len(prefix):]).rstrip(b"=").decode("ascii")
 manifest = {
     "format": 1,
     "manifest_version": 1,
-    "keys": [{"id": "sleepygram-stable-1", "alg": "Ed25519", "x": x}],
-    "channels": {"stable": [["sleepygram-stable-1"]]},
+    "keys": [{"id": "saga-stable-1", "alg": "Ed25519", "x": x}],
+    "channels": {"stable": [["saga-stable-1"]]},
     "revoked": [],
 }
 Path("manifest.min.json").write_bytes(json.dumps(manifest, separators=(",", ":")).encode("ascii"))
@@ -76,13 +78,13 @@ same stable group and increase `manifest_version` before signing with the root.
 Keep the root public key stable across versions to preserve the update path.
 
 ```bash
-gh variable set --repo slpkbt/SleepyGram SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE < public-bundle.json
-gh secret set --repo slpkbt/SleepyGram --env sleepygram-release SLEEPYGRAM_UPDATE_STABLE_KEY_PEM < stable-private.pem
+gh variable set --repo BlindMaster24/SAGA SAGA_UPDATE_PUBLIC_BUNDLE < public-bundle.json
+gh secret set --repo BlindMaster24/SAGA --env sleepygram-release SLEEPYGRAM_UPDATE_STABLE_KEY_PEM < stable-private.pem
 ```
 
 ## Publish the release
 
-Dispatch **Build SleepyGram** from protected `dev` with `platform=all` and
+Dispatch **Build SAGA** from protected `dev` with `platform=all` and
 `publish_release=true`. Choose a new app version greater than every published
 stable version. The workflow reads the tag from the checked-out version and
 requires all three native packages from that commit and workflow attempt to
@@ -98,11 +100,11 @@ been removed, and it always refuses to overwrite a published release.
 
 ## macOS distribution policy
 
-SleepyGram's TDUP signature authenticates update bytes but is not a substitute
+SAGA's TDUP signature authenticates update bytes but is not a substitute
 for Apple's Developer ID signature or notarization. macOS builds that include
 the preflight assess the verified replacement bundle before requesting a
 restart. A rejection leaves the running application in place and shows an
-explanation in Version and Updates next to the link to SleepyGram Releases.
+explanation in Version and Updates next to the link to SAGA Releases.
 That link does not override macOS policy and the manual package may be subject
 to the same policy. Older installed builds do not have this preflight.
 

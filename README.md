@@ -1,126 +1,111 @@
 <div align="center">
-  <img src="Telegram/Resources/art/sleepygram_1024.png" alt="SleepyGram" width="144" />
+  <img src="Telegram/Resources/art/saga_1024.png" alt="SAGA Desktop" width="144" />
 
-  <h1>SleepyGram Desktop</h1>
+  <h1>SAGA Desktop</h1>
 
   <p>
-    <strong>Fast, privacy-first, community-driven Telegram Desktop client.</strong><br />
-    Built for daily messaging with privacy controls, a local archive, and a customizable interface.
+    <strong>An accessibility-first, privacy-focused Telegram Desktop client built with and for blind and low-vision users.</strong><br />
+    Everyday Telegram with NVDA, JAWS, and Narrator support, optional Ghost Mode and local tools, and a customizable interface for everyone.
   </p>
 
   <p>
-    <a href="https://github.com/slpkbt/SleepyGram/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/slpkbt/SleepyGram/build.yml?branch=dev&style=flat-square&label=build" alt="Build Status" /></a>
-    <a href="https://github.com/telegramdesktop/tdesktop/releases/tag/v7.4.3"><img src="https://img.shields.io/badge/telegram_base-v7.4.3-26A5E4?style=flat-square&logo=telegram&logoColor=white" alt="Telegram Base v7.4.3" /></a>
-    <a href="https://github.com/slpkbt/SleepyGram/releases"><img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-181717?style=flat-square" alt="Platforms" /></a>
-    <a href="https://github.com/slpkbt/SleepyGram/issues"><img src="https://img.shields.io/badge/PRs%20%26%20Issues-welcome-10B981?style=flat-square" alt="PRs & Issues Welcome" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue?style=flat-square" alt="License GPLv3" /></a>
+    <a href="https://github.com/BlindMaster24/SAGA/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/BlindMaster24/SAGA/build.yml?branch=dev&amp;style=flat-square&amp;label=build" alt="Build status" /></a>
+    <a href="https://github.com/BlindMaster24/SAGA/releases"><img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-181717?style=flat-square" alt="Supported platforms" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue?style=flat-square" alt="GPLv3 license" /></a>
   </p>
 
   <p>
-    <a href="#downloads"><strong>Download</strong></a>
-    &nbsp;·&nbsp;
-    <a href="#why-sleepygram"><strong>Why SleepyGram</strong></a>
-    &nbsp;·&nbsp;
-    <a href="#highlights"><strong>Features</strong></a>
-    &nbsp;·&nbsp;
-    <a href="https://github.com/slpkbt/SleepyGram/issues"><strong>Report Issue / Request Feature</strong></a>
-    &nbsp;·&nbsp;
-    <a href="README-RU.md"><strong>Русский</strong></a>
+    <a href="#downloads"><strong>Download</strong></a> &nbsp;|&nbsp;
+    <a href="#features"><strong>Features</strong></a> &nbsp;|&nbsp;
+    <a href="README-RU.md"><strong>Русский</strong></a> &nbsp;|&nbsp;
+    <a href=".github/CONTRIBUTING.md"><strong>Contributing</strong></a>
   </p>
 
-  <p>
-    <a href="docs/assets/SleepyGram-7.5-EN.mp4?raw=true"><img src="docs/assets/SleepyGram-7.5-EN.webp" alt="SleepyGram 7.5 preview showing grouped notifications and Reply Later" width="864" /></a>
-    <br />
-    <a href="docs/assets/SleepyGram-7.5-EN.mp4?raw=true">Download the preview with sound</a> · MP4 · 0:21
-  </p>
 </div>
 
 ---
 
-## Why SleepyGram
+## About SAGA
 
-AyuGram brought some of the best privacy and message-preservation features to Telegram Desktop. We started **SleepyGram** because many features the community asked for never made it into AyuGram. Even requests for simple features sat open for months without a response or any visible progress from the maintainers.
+**SAGA is a community-built, accessibility-first Telegram Desktop client, created with and for blind and low-vision users as well as sighted people.** It is not a stripped-down "blind mode" client: it is a full desktop Telegram client where NVDA, JAWS, Windows Narrator, keyboard navigation, and everyday Telegram workflows work out of the box, while remaining comfortable and private for everyone.
 
-- **Improve the client for yourself and share your changes.** You can make the changes you need in your own copy of SleepyGram and submit them as a [pull request](https://github.com/slpkbt/SleepyGram/pulls) against `dev`. We respond to pull requests more actively and add new features based on what users ask for and build.
-- **Synced with modern Telegram Desktop.** Maintained cleanly against upstream `tdesktop` (`v7.4.3`) so you don't have to choose between privacy tools and new Telegram features.
-- **Built for heavy daily use.** Practical power-user upgrades, no forced self-updates, and an independent app profile that runs safely alongside other Telegram clients.
+SAGA is built on [Telegram Desktop](https://github.com/telegramdesktop/tdesktop) and continues the SleepyGram/AyuGram lineage. Our goal is parity in independence: features in the official Telegram Desktop client, including the newest official-only additions, should actually work with a screen reader in SAGA too: controls, labels, states, focus movement, and actions must be operable, not merely listed in the menu. We also learn from modern clients such as [Unigram](https://github.com/UnigramDev/Unigram), while keeping Telegram Desktop as the technical foundation. SAGA is independent and unofficial and is not affiliated with Telegram or Unigram. Blind and low-vision contributors use modern AI-assisted development where it helps us audit Telegram Desktop, close accessibility gaps, write tests, and ship features faster, while people review and verify the results.
 
----
+### Why SAGA is a fork, not only upstream pull requests
 
-## Highlights
+Official Telegram Desktop is developed by Telegram on its own roadmap and does not include SAGA's features. Ghost Mode with per-chat and folder exceptions, the local anti-recall archive, Reply Later reminders, auto-updated community translations, and the client accessibility Provider layer for painted lists and menus are not in the official client and are not planned to appear there. If official Telegram already provided them, this fork would make no sense. The author does not send changes upstream and does not wait for upstream review. SAGA develops, tests, and ships these optional features independently. Example: a focused accessibility fix or privacy option reaches users here now instead of waiting for an upstream PR that is not part of the plan.
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>👻 Stealth & Ghost Controls</h3>
-      <p>Granular control over read receipts, online status, typing/upload indicators, and story views — read on your own terms and explicitly send read marks only when you choose.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>🕓 Anti-Recall & Edit History</h3>
-      <p>Locally preserve deleted messages, disappearing media, and full message edit timelines so context never vanishes mid-conversation.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>⚡ Power-User Limits Unlocked</h3>
-      <p>Select and forward up to <strong>10,000 messages</strong> in one action — standard forwards are sent in API batches of up to 100.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>🎨 Clean UX & Customization</h3>
-      <p>Custom fonts, streamer mode, local interface unlocks, built-in translation, folder tweaks, and macOS Force Click media previews & quick reactions.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>🧭 Daily Workflow Power Tools</h3>
-      <p><strong>Reply Later</strong> local message reminders, <strong>SendGuard</strong> account badges & work-chat confirmations, remembered forward presets, and burst notification grouping.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>🗂️ Folders, Bulk Ops & Smart Export</h3>
-      <p>Virtual <strong>Mentions</strong> folder, per-folder sorting & badge controls, multi-select bulk chat actions, offline chat/topic export (updating an existing archive is temporarily disabled), topic/type download sorting, and multi-monitor auto-DPI.</p>
-    </td>
-  </tr>
-</table>
+**Accessibility is the baseline; everything else is optional.** Extra features such as Ghost Mode, Reply Later, local history, own translations, and future AI-agent/MCP automation are opt-in or easy to ignore. No one is forced to use extra features. If you do not want an integration, leave it off: planned MCP support, if it is added, will be **disabled by default** and require explicit permission so blind users can automate routine work while staying in control.
 
----
+**We are glad to receive contributions** from blind and low-vision users, sighted developers and testers, and AI-assisted contributors. If something is harder to operate with a screen reader, or works in official Telegram or another client but not here, please tell us. Accessibility must not regress just to make a visual change look nicer.
+
+**Clean independent identity.** SAGA starts fresh with its own application identifiers, profile directory, preference namespaces, update state, link scheme, and settings format. It does not import SleepyGram or AyuGram profiles, settings, archives, or updates. See [Independent identity](#independent-identity) below.
+
+## Features
+
+- **Screen-reader accessibility** - semantic roles, names, states and actions for NVDA, JAWS and Windows Narrator, with keyboard navigation for painted lists, pickers, menus and forwarding flows. See the [accessibility docs](docs/accessibility-plan.md) and [.opencode/skills/telegram-accessibility/SKILL.md](.opencode/skills/telegram-accessibility/SKILL.md).
+- **Ghost Mode and exceptions** - control read receipts, online status, typing/upload indicators and story views globally or per account, with chat and folder exceptions.
+- **Anti-recall and edit history** - keep deleted messages, disappearing media and edit timelines locally.
+- **Bulk operations** - select and forward large message sets, with remembered forward presets.
+- **Everyday tools** - Reply Later reminders, SendGuard account labels and work-chat confirmation, notification batching, a virtual Mentions folder, and folder sorting/badge controls.
+- **Customization** - fonts, streamer mode, local interface unlocks, built-in translation, and macOS Force Click previews and quick reactions.
+- **Own translations** - Ayu strings are overlaid from validated bundled and auto-updated locale packs; English and Russian are included.
 
 ## Downloads
 
-Prebuilt binaries are published on the [**Releases**](https://github.com/slpkbt/SleepyGram/releases) page. SleepyGram uses its own bundle identifier and data folder, so sessions in your other Telegram clients stay separate.
+Prebuilt binaries are published on the [**Releases**](https://github.com/BlindMaster24/SAGA/releases) page.
 
-| Platform | Architecture | Package | Status |
-| :--- | :--- | :--- | :--- |
-| **macOS** | Apple Silicon (`arm64`) | [`SleepyGram-macos-arm64.dmg`](https://github.com/slpkbt/SleepyGram/releases) | Disk image installer |
-| **Linux** | 64-bit (`x86_64`) | [`SleepyGram-linux-x64.tar.xz`](https://github.com/slpkbt/SleepyGram/releases) | Official Release |
-| **Windows** | 64-bit (`x86_64`) | [`SleepyGram-windows-x64.zip`](https://github.com/slpkbt/SleepyGram/releases) | Release Archive |
+| Platform | Architecture | Package |
+| :--- | :--- | :--- |
+| **macOS** | Apple Silicon (arm64) | SAGA-macos-arm64.dmg (DMG installer; ZIP also published) |
+| **Linux** | 64-bit (x86_64) | SAGA-linux-x64.tar.xz |
+| **Windows** | 64-bit (x86_64) | SAGA-windows-x64.zip |
 
 <details>
-<summary><strong>macOS First-Launch Note (Gatekeeper)</strong></summary>
+<summary><strong>macOS first-launch note (Gatekeeper)</strong></summary>
 
-<br />
-
-Open the DMG, drag **SleepyGram** onto **Applications** in Finder, and launch the copy in **Applications**. If you downloaded the ZIP, extract it and move **SleepyGram** to **Applications** in Finder before opening it.
-
-The builds use ad-hoc signing. If macOS requests approval on first launch, use **System Settings → Privacy & Security → Open Anyway** for the copy you downloaded from this repository. [Apple Support](https://support.apple.com/en-us/102445)
+Open the DMG, drag **SAGA** into **Applications**, and launch it from there. If macOS asks for approval on first launch, use **System Settings -> Privacy & Security -> Open Anyway** for the copy downloaded from this repository. See [Apple Support](https://support.apple.com/en-us/102445).
 
 </details>
 
----
+## Independent identity
 
-## Community & Contributing
+SAGA is an independent client fork, not a renamed profile of SleepyGram or AyuGram:
 
-Follow release news in the [SleepyGram channel](https://t.me/sleepy_gram).
+- Own application and package identifiers: `com.blindmaster24.saga` for the macOS bundle and Linux desktop/D-Bus/metainfo files, `BlindMaster24.SAGA` for the Windows AppUserModelID and UWP identity, and a new Windows installer AppId.
+- Own data locations and formats: the SAGA Desktop data directory (`SAGA Desktop` on Windows/macOS, `SAGADesktop` on Linux), `saga.*` and `saga-preferences` preference namespaces, `.saga-update` updater state, the `tg://sagasettings` link scheme, and `SAGA.settings` transfers.
+- No migration or fallback for SleepyGram/AyuGram profiles, settings, archives, links, or update state. Install SAGA as a new application and keep backups of any previous client data you still need.
+- Historical attribution to Telegram Desktop and the AyuGram/SleepyGram community remains in [LEGAL](LEGAL) and acknowledgements; code lineage does not imply data compatibility.
 
-1. **Request a feature or report a bug** via [GitHub Issues](https://github.com/slpkbt/SleepyGram/issues).
-2. **Open a Pull Request** against `dev` — clean UX improvements, bug fixes, and upstream sync helpers are always welcome.
-3. **Build from source** using platform guides in [`docs/`](docs/) ([macOS](docs/building-mac.md) · [Linux](docs/building-linux.md) · [Windows](docs/building-win.md)).
+## Build from source
 
----
+Platform guides are in [docs/](docs/):
 
-## Acknowledgements & License
+- [macOS](docs/building-mac.md)
+- [Linux](docs/building-linux.md)
+- [Windows](docs/building-win.md)
 
-SleepyGram stands on the shoulders of open-source work from:
+For the automated build, release, signing and troubleshooting pipeline, see [Release and CI guide](docs/releasing.md) and [.github/ci/README.md](.github/ci/README.md).
 
-- [**Telegram Desktop**](https://github.com/telegramdesktop/tdesktop) — official desktop client and upstream foundation
+## Contributing
 
-Licensed under [**GPLv3**](LICENSE) with OpenSSL exception. See [LEGAL](LEGAL) for full licensing details.
+SAGA is open to everyone who wants to make Telegram more usable and accessible. Contributions from blind and low-vision users, screen-reader testers, sighted developers, translators, and AI-assisted contributors are all welcome. You do not need to use AI; if you do, disclose it and verify the result. Accessibility reports and fixes are first-class contributions, not an afterthought.
+
+1. Search existing issues and choose the appropriate **[Issue Form](https://github.com/BlindMaster24/SAGA/issues/new/choose)** when reporting a bug or requesting a feature.
+2. Read [CONTRIBUTING.md](.github/CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and [SECURITY.md](.github/SECURITY.md) before sending a pull request.
+3. Open pull requests against dev and describe how you tested the change. Accessibility checks belong with new UI features.
+4. Keep the independent SAGA identifiers listed above intact and do not make visible UI changes for accessibility without discussing them first.
+
+## For AI agents and maintainers
+
+Project-local agent instructions live in [AGENTS.md](AGENTS.md), reusable skills in [.opencode/skills/](.opencode/skills/telegram-accessibility/SKILL.md), and project commands in [.opencode/commands/](.opencode/commands/ci-check.md).
+
+- Use the [accessibility skill](.opencode/skills/telegram-accessibility/SKILL.md) for any keyboard, screen-reader or UI Automation work.
+- Use the [release skill](.opencode/skills/saga-release/SKILL.md) before touching versions, workflows, signing or releases.
+- **Always verify external facts online** - current dependency versions, action tags, GitHub/Apple/Qt/TL documentation, and issue/PR status change often. Re-check before relying on memory, and record sources in the task report.
+
+## Acknowledgements and license
+
+SAGA is built on [Telegram Desktop](https://github.com/telegramdesktop/tdesktop) and continues work from the AyuGram/SleepyGram community. It is not an official Telegram application.
+
+Licensed under [GPLv3](https://www.gnu.org/licenses/gpl-3.0.html) with the OpenSSL exception; see [LICENSE](LICENSE) and [LEGAL](LEGAL) for full attribution and licensing details.

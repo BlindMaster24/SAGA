@@ -17,7 +17,7 @@ Go to ***BuildPath*** and run
 
     sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
-    git clone --recursive https://github.com/slpkbt/SleepyGram.git tdesktop
+    git clone --recursive https://github.com/BlindMaster24/SAGA.git tdesktop
     ./tdesktop/Telegram/build/prepare/mac.sh
 
 ### Building the project

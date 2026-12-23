@@ -1,7 +1,7 @@
 # Ayu translations
 
-SleepyGram ships its own translations for the SleepyGram strings
-(`ayu_*` and `lng_sleepy_*`) that upstream Telegram language packs do not
+SAGA ships its own translations for the SAGA strings
+(`ayu_*` and `lng_saga_*`) that upstream Telegram language packs do not
 contain. The English source remains in
 `Telegram/Resources/langs/lang.strings`. Localized values live in
 `Telegram/Resources/langs/ayu/<locale>.json` and are validated before every
@@ -53,11 +53,11 @@ python3 Telegram/build/test_ayu_languages.py
 
 ## Remote updates
 
-On startup, once every 12 hours, and when switching languages, SleepyGram
+On startup, once every 12 hours, and when switching languages, SAGA
 checks the manifest from (in order):
 
-1. `https://raw.githubusercontent.com/slpkbt/SleepyGram/l10n/ayu/manifest.json`
-2. `https://cdn.jsdelivr.net/gh/slpkbt/SleepyGram@l10n/ayu/manifest.json`
+1. `https://raw.githubusercontent.com/BlindMaster24/SAGA/l10n/ayu/manifest.json`
+2. `https://cdn.jsdelivr.net/gh/BlindMaster24/SAGA@l10n/ayu/manifest.json`
 
 The installed application requests the manifest with `If-None-Match` when
 it has an ETag. Manifest schema 1 contains:
@@ -82,7 +82,7 @@ Rules enforced by the client:
 - downloads are capped at 64 KiB for a manifest and 256 KiB for a pack;
 - the pack size and SHA-256 must match the manifest exactly;
 - the JSON pack goes through the same key/tag/placeholder validation, but
-  unknown SleepyGram keys from newer app versions are ignored;
+  unknown SAGA keys from newer app versions are ignored;
 - a failed pack download never replaces the previous working state. The new
   manifest is committed only after its pack is validated and written;
 - pack and state files are written with `QSaveFile` into
@@ -122,6 +122,6 @@ on their next manifest check without a new application release.
   Russian pack, overlay precedence/isolation, manifest/state validation, and
   a fake-transport update flow including ETag/304, SHA rejection, stale
   revisions, atomic cache files, and reload from cache.
-- Manual check: switch between Russian and English, open SleepyGram settings
+- Manual check: switch between Russian and English, open SAGA settings
   and Ghost Mode, edit a locale file and verify a published update appears
   after a manifest check, then corrupt a cached pack and confirm fallback.

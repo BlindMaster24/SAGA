@@ -1,8 +1,14 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Platform-wide issue
+  - name: Report a security vulnerability
+    url: https://github.com/BlindMaster24/SAGA/security/advisories/new
+    about: Report security problems and signing-key risks privately; never post secrets or private data in an issue.
+  - name: Build and release documentation
+    url: https://github.com/BlindMaster24/SAGA/blob/dev/docs/releasing.md
+    about: Read the release, signing, and CI guide before asking about builds or artifacts.
+  - name: Contributing guide
+    url: https://github.com/BlindMaster24/SAGA/blob/dev/.github/CONTRIBUTING.md
+    about: Review contribution rules, SAGA identity requirements, and testing expectations.
+  - name: Telegram platform issue
     url: https://bugs.telegram.org
-    about: Any bug report or feature request affecting more than only SleepyGram Desktop.
-  - name: Issue of other client
-    url: https://bugs.telegram.org
-    about: Any bug report or feature request not about SleepyGram Desktop.
+    about: Report bugs or feature requests that affect Telegram accounts or services beyond SAGA Desktop.

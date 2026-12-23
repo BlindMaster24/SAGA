@@ -60,11 +60,11 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "CompanyName", "SleepyGram"
-            VALUE "FileDescription", "SleepyGram Desktop"
+            VALUE "CompanyName", "SAGA"
+            VALUE "FileDescription", "SAGA Desktop"
             VALUE "FileVersion", "7.4.3.0"
             VALUE "LegalCopyright", "Copyright (C) 2014-2026"
-            VALUE "ProductName", "SleepyGram Desktop"
+            VALUE "ProductName", "SAGA Desktop"
             VALUE "ProductVersion", "7.4.3.0"
         END
     END

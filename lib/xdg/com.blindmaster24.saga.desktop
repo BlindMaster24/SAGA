@@ -1,11 +1,11 @@
 [Desktop Entry]
-Name=SleepyGram Desktop
-Comment=Desktop version of SleepyGram
-TryExec=SleepyGram
-Exec=env DESKTOPINTEGRATION=1 SleepyGram -- %U
-Icon=com.sleepygram.desktop
+Name=SAGA Desktop
+Comment=Desktop version of SAGA
+TryExec=SAGA
+Exec=env DESKTOPINTEGRATION=1 SAGA -- %U
+Icon=com.blindmaster24.saga
 Terminal=false
-StartupWMClass=SleepyGram
+StartupWMClass=SAGA
 Type=Application
 Categories=Chat;Network;InstantMessaging;Qt;
 MimeType=x-scheme-handler/tg;x-scheme-handler/tonsite;x-scheme-handler/ton;
@@ -17,6 +17,6 @@ X-GNOME-UsesNotifications=true
 X-GNOME-SingleWindow=true
 
 [Desktop Action quit]
-Exec=SleepyGram -quit
-Name=Quit SleepyGram
+Exec=SAGA -quit
+Name=Quit SAGA
 Icon=application-exit

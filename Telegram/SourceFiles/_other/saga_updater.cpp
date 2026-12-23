@@ -5,7 +5,7 @@ the official desktop application for the Telegram messaging service.
 For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
-#include "core/sleepy_update_install.h"
+#include "core/saga_update_install.h"
 
 #include <QtCore/QCoreApplication>
 
@@ -18,16 +18,16 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 int main(int argc, char *argv[]) {
 	const auto app = QCoreApplication(argc, argv);
 	auto error = QString();
-	const auto result = Core::Updates::RunSleepyUpdater(
+	const auto result = Core::Updates::RunSagaUpdater(
 		app.arguments().mid(1),
 		error);
 	if (!error.isEmpty()) {
 		const auto bytes = error.toUtf8();
-		fprintf(stderr, "SleepyGram update: %s\n", bytes.constData());
+		fprintf(stderr, "SAGA update: %s\n", bytes.constData());
 #ifdef Q_OS_MACOS
 		// Finder launches do not have a terminal to retain detached stderr.
 		// Only updater-owned diagnostic phrases and numeric status codes are reported.
-		const auto log = os_log_create("com.sleepygram.desktop", "update");
+		const auto log = os_log_create("com.blindmaster24.saga", "update");
 		os_log_error(log, "%{public}s", bytes.constData());
 #endif // Q_OS_MACOS
 	}

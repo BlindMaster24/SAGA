@@ -1,26 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <component type="desktop">
-    <id>com.sleepygram.desktop</id>
+    <id>com.blindmaster24.saga</id>
     <metadata_license>CC0-1.0</metadata_license>
     <project_license>GPL-3.0</project_license>
-    <name>SleepyGram Desktop</name>
-    <summary>Desktop version of SleepyGram</summary>
+    <name>SAGA Desktop</name>
+    <summary>Desktop version of SAGA</summary>
     <description>
-        <p>SleepyGram Desktop with Ghost Mode, Anti-Recall and enhanced appearance settings.</p>
+        <p>SAGA Desktop with Ghost Mode, Anti-Recall and enhanced appearance settings.</p>
     </description>
     <categories>
         <category>Network</category>
         <category>InstantMessaging</category>
     </categories>
-    <developer_name>SleepyGram</developer_name>
-    <url type="homepage">https://github.com/slpkbt/SleepyGram</url>
-    <url type="bugtracker">https://github.com/slpkbt/SleepyGram/issues</url>
-    <url type="vcs-browser">https://github.com/slpkbt/SleepyGram</url>
-    <screenshots>
-      <screenshot type="default">
-        <image>https://raw.githubusercontent.com/telegramdesktop/tdesktop/dev/docs/assets/preview.png</image>
-      </screenshot>
-    </screenshots>
+    <developer_name>SAGA</developer_name>
+    <url type="homepage">https://github.com/BlindMaster24/SAGA</url>
+    <url type="bugtracker">https://github.com/BlindMaster24/SAGA/issues</url>
+    <url type="vcs-browser">https://github.com/BlindMaster24/SAGA</url>
     <keywords>
         <keyword>tg</keyword>
         <keyword>telegram</keyword>
@@ -30,7 +25,7 @@
         <keyword>chat</keyword>
         <keyword>sms</keyword>
         <keyword>im</keyword>
-        <keyword>sleepygram</keyword>
+        <keyword>saga</keyword>
     </keywords>
     <requires>
         <display_length compare="ge">medium</display_length>
@@ -71,8 +66,8 @@
         <content_attribute id="money-gambling">none</content_attribute>
         <content_attribute id="money-advertising">moderate</content_attribute>
     </content_rating>
-    <launchable type="desktop-id">com.sleepygram.desktop.desktop</launchable>
+    <launchable type="desktop-id">com.blindmaster24.saga.desktop</launchable>
     <provides>
-        <binary>SleepyGram</binary>
+        <binary>SAGA</binary>
     </provides>
 </component>

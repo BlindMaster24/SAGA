@@ -1,5 +1,5 @@
 /*
-This file is part of SleepyGram Desktop,
+This file is part of SAGA Desktop,
 an unofficial client based on AyuGram Desktop and Telegram Desktop.
 
 For license and copyright information please follow this link:

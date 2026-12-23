@@ -30,7 +30,7 @@ struct ProtectedWebviewTokens final {
 [[nodiscard]] inline std::optional<ProtectedWebviewTokens> MakeProtectedWebviewTokens(
 		bytes::const_span accountKey) {
 	constexpr auto kTokenSize = size_t(16);
-	constexpr auto context = std::string_view("SleepyGram scoped Mini App storage v1");
+	constexpr auto context = std::string_view("SAGA scoped Mini App storage v1");
 	auto tokens = std::array<unsigned char, 2 * kTokenSize>();
 	if (!HkdfSha256(accountKey, {}, bytes::make_span(context), bytes::make_span(tokens))) {
 		return std::nullopt;

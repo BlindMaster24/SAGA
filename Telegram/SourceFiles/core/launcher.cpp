@@ -24,9 +24,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtCore/QStandardPaths>
 #include <QtCore/QLibraryInfo>
 
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
-#include "core/sleepy_update.h"
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
+#include "core/saga_update.h"
+#endif // SAGA_RELEASE_UPDATE
 
 extern "C" {
 #include <libavutil/log.h>
@@ -357,7 +357,7 @@ void Launcher::init() {
 	prepareSettings();
 	initQtMessageLogging();
 
-	QApplication::setApplicationName(u"SleepyGramDesktop"_q);
+	QApplication::setApplicationName(u"SAGADesktop"_q);
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 	// fallback session management is useless for tdesktop since it doesn't have
@@ -420,14 +420,14 @@ int Launcher::exec() {
 		return 0;
 	}
 
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
 	{
 		auto args = FilteredCommandLineArguments(_argc, _argv);
 		auto executable = base::Platform::CurrentExecutablePath(_argc, _argv);
 #ifdef Q_OS_MACOS
-		executable += u"/Contents/MacOS/SleepyGram"_q;
+		executable += u"/Contents/MacOS/SAGA"_q;
 #endif // Q_OS_MACOS
-		if (const auto recovery = CheckSleepyUpdateStartup(
+		if (const auto recovery = CheckSagaUpdateStartup(
 				executable,
 				_arguments,
 				args.count(),
@@ -435,7 +435,7 @@ int Launcher::exec() {
 			return *recovery;
 		}
 	}
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 
 	// Must be started before Platform is started.
 	Logs::start();
@@ -469,20 +469,20 @@ int Launcher::exec() {
 
 	DEBUG_LOG(("Telegram finished, result: %1").arg(result));
 
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
-	if (const auto applied = LaunchRequestedSleepyUpdate(); applied && !*applied) {
-		LOG(("Update Error: could not start the SleepyGram updater."));
+#ifdef SAGA_RELEASE_UPDATE
+	if (const auto applied = LaunchRequestedSagaUpdate(); applied && !*applied) {
+		LOG(("Update Error: could not start the SAGA updater."));
 		cSetRestarting(true);
 	}
 	if (cRestarting()) {
-#else // SLEEPYGRAM_RELEASE_UPDATE
+#else // SAGA_RELEASE_UPDATE
 	if (!UpdaterDisabled() && cRestartingUpdate()) {
 		DEBUG_LOG(("Sandbox Info: executing updater to install update."));
 		if (!launchUpdater(UpdaterLaunch::PerformUpdate)) {
 			base::Platform::DeleteDirectory(cWorkingDir() + u"tupdates/temp"_q);
 		}
 	} else if (cRestarting()) {
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 		DEBUG_LOG(("Sandbox Info: executing Telegram because of restart."));
 		launchUpdater(UpdaterLaunch::JustRelaunch);
 	}
@@ -657,11 +657,11 @@ void Launcher::processArguments() {
 		{ "-quit"           , KeyFormat::NoValues },
 		{ "-ghost"          , KeyFormat::NoValues },
 		{ "-workdir"        , KeyFormat::OneValue },
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
-		{ "-sleepy-update-probe", KeyFormat::OneValue },
-		{ "--sleepy-update-expected-version", KeyFormat::OneValue },
-		{ "-sleepy-update-cleanup", KeyFormat::OneValue },
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
+		{ "-saga-update-probe", KeyFormat::OneValue },
+		{ "--saga-update-expected-version", KeyFormat::OneValue },
+		{ "-saga-update-cleanup", KeyFormat::OneValue },
+#endif // SAGA_RELEASE_UPDATE
 		{ "--"              , KeyFormat::AllLeftValues },
 		{ "-scale"          , KeyFormat::OneValue },
 	};

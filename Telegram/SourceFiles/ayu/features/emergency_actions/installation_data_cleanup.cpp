@@ -49,7 +49,7 @@ constexpr auto kExecutionLock = std::string_view("profile-sets/emergency-journal
 
 constexpr auto kSettingsFiles = std::array<std::string_view, 6>{
 	"settingss", "settings0", "settings1",
-	"sleepy-preferencess", "sleepy-preferences0", "sleepy-preferences1",
+	"saga-preferencess", "saga-preferences0", "saga-preferences1",
 };
 constexpr auto kGlobalFiles = std::array<std::string_view, 17>{
 	"config", "prefix", "update-manifest", "withdebug", "devversion", "usertag",

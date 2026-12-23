@@ -709,7 +709,7 @@ void Filler::addGhostExceptionAction() {
 	const auto peerId = _peer->id.value;
 	const auto peers = AyuSettings::ghost(session).exceptionPeerIds();
 	const auto checked = ranges::contains(peers, peerId);
-	_addAction(PeerMenuCallback::Args{
+	auto action = _addAction(PeerMenuCallback::Args{
 		.text = checked
 			? tr::ayu_GhostExceptionsChatRemove(tr::now)
 			: tr::ayu_GhostExceptionsChatToggle(tr::now),

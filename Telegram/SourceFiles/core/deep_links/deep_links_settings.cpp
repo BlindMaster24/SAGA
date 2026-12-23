@@ -2153,7 +2153,7 @@ QString SettingsDeepLink(
 	const auto ayuPrefix = u"ayu/"_q;
 	if (controlId.size() > ayuPrefix.size()
 		&& controlId.startsWith(ayuPrefix)) {
-		return u"https://t.me/sleepySettings?s="_q
+		return u"https://t.me/sagaSettings?s="_q
 			+ controlId.mid(ayuPrefix.size());
 	}
 	const auto &router = Router::Instance();

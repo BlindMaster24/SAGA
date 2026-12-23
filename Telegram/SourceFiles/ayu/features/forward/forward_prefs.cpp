@@ -1,5 +1,5 @@
 /*
-This file is part of SleepyGram Desktop,
+This file is part of SAGA Desktop,
 an unofficial client based on AyuGram Desktop and Telegram Desktop.
 
 For license and copyright information please follow this link:
@@ -18,10 +18,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 namespace Ayu::ForwardPrefs {
 namespace {
 
-constexpr auto kLastKey = std::string_view("sleepygram.forward.lastOptions");
+constexpr auto kLastKey = std::string_view("saga.forward.lastOptions");
 
 [[nodiscard]] std::string PeerPrefKey(PeerId peerId) {
-	return "sleepygram.forward.peer." + std::to_string(peerId.value);
+	return "saga.forward.peer." + std::to_string(peerId.value);
 }
 
 [[nodiscard]] std::optional<Data::ForwardOptions> ParseValue(

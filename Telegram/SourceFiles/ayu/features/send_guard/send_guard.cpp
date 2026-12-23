@@ -1,5 +1,5 @@
 /*
-This file is part of SleepyGram Desktop,
+This file is part of SAGA Desktop,
 an unofficial client based on AyuGram Desktop and Telegram Desktop.
 
 For license and copyright information please follow this link:
@@ -34,9 +34,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 namespace Ayu::SendGuard {
 namespace {
 
-constexpr auto kLabelPrefKey = std::string_view("sleepygram.account.label");
-constexpr auto kColorPrefKey = std::string_view("sleepygram.account.color");
-constexpr auto kWorkPeersPrefKey = std::string_view("sleepygram.sendGuard.workPeers");
+constexpr auto kLabelPrefKey = std::string_view("saga.account.label");
+constexpr auto kColorPrefKey = std::string_view("saga.account.color");
+constexpr auto kWorkPeersPrefKey = std::string_view("saga.sendGuard.workPeers");
 
 rpl::event_stream<not_null<Main::Session*>> &ChangesStream() {
 	static auto stream = rpl::event_stream<not_null<Main::Session*>>();

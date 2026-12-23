@@ -65,28 +65,28 @@ if (WIN32)
 endif()
 
 include(cmake/generate_update_keys.cmake)
-option(SLEEPYGRAM_ENABLE_RELEASE_UPDATE "Build the SleepyGram release updater" OFF)
-set(SLEEPYGRAM_UPDATE_KEYS_DIR "" CACHE PATH "SleepyGram public release trust bundle")
-set(sleepygram_update_keys "${res_loc}/update")
-if (SLEEPYGRAM_ENABLE_RELEASE_UPDATE)
+option(SAGA_ENABLE_RELEASE_UPDATE "Build the SAGA release updater" OFF)
+set(SAGA_UPDATE_KEYS_DIR "" CACHE PATH "SAGA public release trust bundle")
+set(saga_update_keys "${res_loc}/update")
+if (SAGA_ENABLE_RELEASE_UPDATE)
     if (DESKTOP_APP_DISABLE_AUTOUPDATE OR build_macstore OR build_winstore)
-        message(FATAL_ERROR "SleepyGram release updates require the standalone updater")
+        message(FATAL_ERROR "SAGA release updates require the standalone updater")
     endif()
-    target_compile_definitions(Telegram PRIVATE SLEEPYGRAM_RELEASE_UPDATE)
-    if (SLEEPYGRAM_UPDATE_KEYS_DIR)
-        set(sleepygram_update_keys "${SLEEPYGRAM_UPDATE_KEYS_DIR}")
-        file(SHA256 "${sleepygram_update_keys}/root-public.pem" sleepygram_root_hash)
+    target_compile_definitions(Telegram PRIVATE SAGA_RELEASE_UPDATE)
+    if (SAGA_UPDATE_KEYS_DIR)
+        set(saga_update_keys "${SAGA_UPDATE_KEYS_DIR}")
+        file(SHA256 "${saga_update_keys}/root-public.pem" saga_root_hash)
         file(SHA256 "${res_loc}/update/root-public.pem" upstream_root_hash)
-        file(SHA256 "${res_loc}/update/sleepygram-test/root-public.pem" fixture_root_hash)
-        if (sleepygram_root_hash STREQUAL upstream_root_hash OR sleepygram_root_hash STREQUAL fixture_root_hash)
-            message(FATAL_ERROR "Production release updates require a dedicated SleepyGram root key")
+        file(SHA256 "${res_loc}/update/saga-test/root-public.pem" fixture_root_hash)
+        if (saga_root_hash STREQUAL upstream_root_hash OR saga_root_hash STREQUAL fixture_root_hash)
+            message(FATAL_ERROR "Production release updates require a dedicated SAGA root key")
         endif()
     else()
-        set(sleepygram_update_keys "${res_loc}/update/sleepygram-test")
-        target_compile_definitions(Telegram PRIVATE SLEEPYGRAM_UPDATE_TEST_TRUST)
+        set(saga_update_keys "${res_loc}/update/saga-test")
+        target_compile_definitions(Telegram PRIVATE SAGA_UPDATE_TEST_TRUST)
     endif()
 endif()
-generate_update_keys(Telegram "${sleepygram_update_keys}")
+generate_update_keys(Telegram "${saga_update_keys}")
 
 if (DESKTOP_APP_TEST_APPS OR TDESKTOP_BUILD_UPDATE_TESTS)
     include(cmake/test_update_verify.cmake)
@@ -442,8 +442,8 @@ if (NOT DESKTOP_APP_DISABLE_SWIFT6)
     telegram_add_apple_swift_runtime(Telegram)
 endif()
 
-option(SLEEPYGRAM_CI_CCACHE "Compile the Linux client with ccache and a textual prefix header" OFF)
-if (SLEEPYGRAM_CI_CCACHE AND LINUX)
+option(SAGA_CI_CCACHE "Compile the Linux client with ccache and a textual prefix header" OFF)
+if (SAGA_CI_CCACHE AND LINUX)
     target_compile_options(Telegram PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${src_loc}/stdafx.h>")
 else()
     target_precompile_headers(Telegram PRIVATE $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:${src_loc}/stdafx.h>)
@@ -3098,7 +3098,7 @@ elseif (APPLE)
     target_link_frameworks(Telegram PRIVATE CoreBluetooth WebKit Security)
     target_link_frameworks_weak(Telegram PRIVATE UserNotifications)
 
-    set(app_icon "${CMAKE_CURRENT_SOURCE_DIR}/Resources/art/SleepyGram.icns")
+    set(app_icon "${CMAKE_CURRENT_SOURCE_DIR}/Resources/art/SAGA.icns")
     set_source_files_properties("${app_icon}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
     target_add_resource(Telegram "${app_icon}")
 
@@ -3173,9 +3173,9 @@ if (build_macstore)
         COMMAND rm -rf $<TARGET_FILE_DIR:Telegram>/../Frameworks/Breakpad.framework/Resources/Inspector
     )
 else()
-    set(bundle_identifier "com.sleepygram.desktop")
+    set(bundle_identifier "com.blindmaster24.saga")
     set(bundle_entitlements "Telegram.entitlements")
-    set(output_name "SleepyGram")
+    set(output_name "SAGA")
 endif()
 
 if (CMAKE_GENERATOR STREQUAL Xcode)
@@ -3221,7 +3221,7 @@ get_property(is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 if (APPLE
     OR is_multi_config
     OR NOT CMAKE_EXECUTABLE_SUFFIX STREQUAL ""
-    OR NOT "${output_name}" STREQUAL "SleepyGram")
+    OR NOT "${output_name}" STREQUAL "SAGA")
     set(output_folder ${CMAKE_BINARY_DIR})
 else()
     set(output_folder ${CMAKE_BINARY_DIR}/bin)
@@ -3329,9 +3329,9 @@ if (Python3_EXECUTABLE)
 endif()
 
 find_package(Threads REQUIRED)
-add_executable(SleepyGramRemovalHelper)
-init_non_host_target(SleepyGramRemovalHelper)
-nice_target_sources(SleepyGramRemovalHelper ${src_loc} PRIVATE
+add_executable(SAGARemovalHelper)
+init_non_host_target(SAGARemovalHelper)
+nice_target_sources(SAGARemovalHelper ${src_loc} PRIVATE
     ayu/features/emergency_actions/emergency_action_plan.cpp
     ayu/features/emergency_actions/emergency_action_journal.cpp
     ayu/features/emergency_actions/installation_data_cleanup.cpp
@@ -3339,21 +3339,21 @@ nice_target_sources(SleepyGramRemovalHelper ${src_loc} PRIVATE
     ayu/features/emergency_actions/installation_removal_handoff.cpp
     ayu/features/emergency_actions/installation_removal_main.cpp
 )
-target_include_directories(SleepyGramRemovalHelper PRIVATE ${src_loc})
-target_link_libraries(SleepyGramRemovalHelper PRIVATE desktop-app::external_openssl Threads::Threads)
+target_include_directories(SAGARemovalHelper PRIVATE ${src_loc})
+target_link_libraries(SAGARemovalHelper PRIVATE desktop-app::external_openssl Threads::Threads)
 target_link_libraries(Telegram PRIVATE Threads::Threads ${CMAKE_DL_LIBS})
-set_target_properties(SleepyGramRemovalHelper PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${output_folder})
+set_target_properties(SAGARemovalHelper PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${output_folder})
 if (WIN32)
-    target_link_libraries(SleepyGramRemovalHelper PRIVATE advapi32)
+    target_link_libraries(SAGARemovalHelper PRIVATE advapi32)
     target_link_libraries(Telegram PRIVATE advapi32)
     if (NOT MSVC)
-        target_link_options(SleepyGramRemovalHelper PRIVATE -municode)
+        target_link_options(SAGARemovalHelper PRIVATE -municode)
     endif()
 endif()
-add_dependencies(Telegram SleepyGramRemovalHelper)
+add_dependencies(Telegram SAGARemovalHelper)
 
 if (NOT DESKTOP_APP_DISABLE_AUTOUPDATE AND NOT build_macstore AND NOT build_winstore)
-    if (SLEEPYGRAM_ENABLE_RELEASE_UPDATE)
+    if (SAGA_ENABLE_RELEASE_UPDATE)
         add_executable(Updater)
     else()
         add_executable(Updater WIN32)
@@ -3362,19 +3362,19 @@ if (NOT DESKTOP_APP_DISABLE_AUTOUPDATE AND NOT build_macstore AND NOT build_wins
 
     add_dependencies(Telegram Updater)
 
-    if (SLEEPYGRAM_ENABLE_RELEASE_UPDATE)
+    if (SAGA_ENABLE_RELEASE_UPDATE)
         nice_target_sources(Telegram ${src_loc}
         PRIVATE
-            core/sleepy_update.cpp
-            core/sleepy_update.h
-            core/sleepy_update_install.cpp
-            core/sleepy_update_install.h
+            core/saga_update.cpp
+            core/saga_update.h
+            core/saga_update_install.cpp
+            core/saga_update_install.h
         )
         nice_target_sources(Updater ${src_loc}
         PRIVATE
-            _other/sleepy_updater.cpp
-            core/sleepy_update_install.cpp
-            core/sleepy_update_install.h
+            _other/saga_updater.cpp
+            core/saga_update_install.cpp
+            core/saga_update_install.h
             core/update_keys.cpp
             core/update_unpack.cpp
             core/update_verify.cpp
@@ -3406,7 +3406,7 @@ if (NOT DESKTOP_APP_DISABLE_AUTOUPDATE AND NOT build_macstore AND NOT build_wins
         RUNTIME_OUTPUT_DIRECTORY ${output_folder}
     )
 
-    if (WIN32 AND NOT SLEEPYGRAM_ENABLE_RELEASE_UPDATE)
+    if (WIN32 AND NOT SAGA_ENABLE_RELEASE_UPDATE)
         get_filename_component(lib_base_loc lib_base REALPATH)
         nice_target_sources(Updater ${lib_base_loc}
         PRIVATE
@@ -3443,7 +3443,7 @@ if (NOT DESKTOP_APP_DISABLE_AUTOUPDATE AND NOT build_macstore AND NOT build_wins
         )
     endif()
 
-    if (DESKTOP_APP_SPECIAL_TARGET OR SLEEPYGRAM_ENABLE_RELEASE_UPDATE)
+    if (DESKTOP_APP_SPECIAL_TARGET OR SAGA_ENABLE_RELEASE_UPDATE)
         add_executable(Packer)
         init_target(Packer)
 
@@ -3470,7 +3470,7 @@ if (NOT DESKTOP_APP_DISABLE_AUTOUPDATE AND NOT build_macstore AND NOT build_wins
         if (DESKTOP_APP_USE_PACKAGED)
             target_compile_definitions(Packer PRIVATE PACKER_USE_PACKAGED)
         endif()
-        if (SLEEPYGRAM_ENABLE_RELEASE_UPDATE)
+        if (SAGA_ENABLE_RELEASE_UPDATE)
             target_compile_definitions(Packer PRIVATE PACKER_DISABLE_PRIVATE)
         endif()
 
@@ -3500,28 +3500,28 @@ endif()
 
 if (LINUX AND DESKTOP_APP_USE_PACKAGED)
     include(GNUInstallDirs)
-    configure_file("../lib/xdg/com.sleepygram.desktop.service" "${CMAKE_CURRENT_BINARY_DIR}/com.sleepygram.desktop.service" @ONLY)
-    configure_file("../lib/xdg/com.sleepygram.desktop.metainfo.xml" "${CMAKE_CURRENT_BINARY_DIR}/com.sleepygram.desktop.metainfo.xml" @ONLY)
-    generate_appstream_changelog(Telegram "${CMAKE_SOURCE_DIR}/changelog.txt" "${CMAKE_CURRENT_BINARY_DIR}/com.sleepygram.desktop.metainfo.xml")
+    configure_file("../lib/xdg/com.blindmaster24.saga.service" "${CMAKE_CURRENT_BINARY_DIR}/com.blindmaster24.saga.service" @ONLY)
+    configure_file("../lib/xdg/com.blindmaster24.saga.metainfo.xml" "${CMAKE_CURRENT_BINARY_DIR}/com.blindmaster24.saga.metainfo.xml" @ONLY)
+    generate_appstream_changelog(Telegram "${CMAKE_SOURCE_DIR}/changelog.txt" "${CMAKE_CURRENT_BINARY_DIR}/com.blindmaster24.saga.metainfo.xml")
     install(TARGETS Telegram RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" BUNDLE DESTINATION "${CMAKE_INSTALL_BINDIR}")
-    install(FILES "Resources/art/icon16.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/16x16/apps" RENAME "com.sleepygram.desktop.png")
-    install(FILES "Resources/art/icon16@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/16x16@2/apps" RENAME "com.sleepygram.desktop.png")
-    install(FILES "Resources/art/icon32.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/32x32/apps" RENAME "com.sleepygram.desktop.png")
-    install(FILES "Resources/art/icon32@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/32x32@2/apps" RENAME "com.sleepygram.desktop.png")
-    install(FILES "Resources/art/icon48.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/48x48/apps" RENAME "com.sleepygram.desktop.png")
-    install(FILES "Resources/art/icon48@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/48x48@2/apps" RENAME "com.sleepygram.desktop.png")
-    install(FILES "Resources/art/icon64.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/64x64/apps" RENAME "com.sleepygram.desktop.png")
-    install(FILES "Resources/art/icon64@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/64x64@2/apps" RENAME "com.sleepygram.desktop.png")
-    install(FILES "Resources/art/icon128.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/128x128/apps" RENAME "com.sleepygram.desktop.png")
-    install(FILES "Resources/art/icon128@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/128x128@2/apps" RENAME "com.sleepygram.desktop.png")
-    install(FILES "Resources/art/icon256.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/256x256/apps" RENAME "com.sleepygram.desktop.png")
-    install(FILES "Resources/art/icon256@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/256x256@2/apps" RENAME "com.sleepygram.desktop.png")
-    install(FILES "Resources/art/icon512.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/512x512/apps" RENAME "com.sleepygram.desktop.png")
-    install(FILES "Resources/art/icon512@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/512x512@2/apps" RENAME "com.sleepygram.desktop.png")
-    install(FILES "Resources/icons/tray_monochrome.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "com.sleepygram.desktop-symbolic.svg")
-    install(FILES "Resources/icons/tray_monochrome_attention.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "com.sleepygram.desktop-attention-symbolic.svg")
-    install(FILES "Resources/icons/tray_monochrome_mute.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "com.sleepygram.desktop-mute-symbolic.svg")
-    install(FILES "../lib/xdg/com.sleepygram.desktop.desktop" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications")
-    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/com.sleepygram.desktop.service" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/services")
-    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/com.sleepygram.desktop.metainfo.xml" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/metainfo")
+    install(FILES "Resources/art/icon16.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/16x16/apps" RENAME "com.blindmaster24.saga.png")
+    install(FILES "Resources/art/icon16@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/16x16@2/apps" RENAME "com.blindmaster24.saga.png")
+    install(FILES "Resources/art/icon32.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/32x32/apps" RENAME "com.blindmaster24.saga.png")
+    install(FILES "Resources/art/icon32@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/32x32@2/apps" RENAME "com.blindmaster24.saga.png")
+    install(FILES "Resources/art/icon48.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/48x48/apps" RENAME "com.blindmaster24.saga.png")
+    install(FILES "Resources/art/icon48@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/48x48@2/apps" RENAME "com.blindmaster24.saga.png")
+    install(FILES "Resources/art/icon64.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/64x64/apps" RENAME "com.blindmaster24.saga.png")
+    install(FILES "Resources/art/icon64@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/64x64@2/apps" RENAME "com.blindmaster24.saga.png")
+    install(FILES "Resources/art/icon128.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/128x128/apps" RENAME "com.blindmaster24.saga.png")
+    install(FILES "Resources/art/icon128@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/128x128@2/apps" RENAME "com.blindmaster24.saga.png")
+    install(FILES "Resources/art/icon256.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/256x256/apps" RENAME "com.blindmaster24.saga.png")
+    install(FILES "Resources/art/icon256@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/256x256@2/apps" RENAME "com.blindmaster24.saga.png")
+    install(FILES "Resources/art/icon512.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/512x512/apps" RENAME "com.blindmaster24.saga.png")
+    install(FILES "Resources/art/icon512@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/512x512@2/apps" RENAME "com.blindmaster24.saga.png")
+    install(FILES "Resources/icons/tray_monochrome.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "com.blindmaster24.saga-symbolic.svg")
+    install(FILES "Resources/icons/tray_monochrome_attention.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "com.blindmaster24.saga-attention-symbolic.svg")
+    install(FILES "Resources/icons/tray_monochrome_mute.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "com.blindmaster24.saga-mute-symbolic.svg")
+    install(FILES "../lib/xdg/com.blindmaster24.saga.desktop" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications")
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/com.blindmaster24.saga.service" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/services")
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/com.blindmaster24.saga.metainfo.xml" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/metainfo")
 endif()

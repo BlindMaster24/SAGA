@@ -86,9 +86,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 // AyuGram includes
 #include "core/click_handler_types.h"
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
-#include "core/sleepy_update.h"
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
+#include "core/saga_update.h"
+#endif // SAGA_RELEASE_UPDATE
 
 
 namespace Settings {
@@ -1096,17 +1096,17 @@ void ShowDownloadProgress(
 	downloading->fire(true);
 }
 
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
-[[nodiscard]] rpl::producer<QString> SleepyUpdateButtonTitle() {
+#ifdef SAGA_RELEASE_UPDATE
+[[nodiscard]] rpl::producer<QString> SagaUpdateButtonTitle() {
 	const auto checker = Core::UpdateChecker();
 	return rpl::single() | rpl::then(checker.available()) | rpl::map([=] {
 		const auto version = checker.availableVersion();
 		return version.isEmpty()
-			? tr::lng_sleepy_download_update(tr::now)
-			: tr::lng_sleepy_update_to(tr::now, lt_version, version);
+			? tr::lng_saga_download_update(tr::now)
+			: tr::lng_saga_update_to(tr::now, lt_version, version);
 	});
 }
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 
 void SetDefaultStatus(
 		const Core::UpdateChecker &checker,
@@ -1119,17 +1119,17 @@ void SetDefaultStatus(
 	switch (state) {
 	case State::MacUpdateBlocked:
 		update->hide();
-		texts->fire(tr::lng_sleepy_update_mac_blocked(tr::now));
+		texts->fire(tr::lng_saga_update_mac_blocked(tr::now));
 		downloading->fire(false);
 		break;
 	case State::Available:
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
-		if (!checker.hasPackage() || !Core::CanInstallSleepyUpdate()) {
-			texts->fire(tr::lng_sleepy_update_manual(tr::now));
+#ifdef SAGA_RELEASE_UPDATE
+		if (!checker.hasPackage() || !Core::CanInstallSagaUpdate()) {
+			texts->fire(tr::lng_saga_update_manual(tr::now));
 			break;
 		}
-#endif // SLEEPYGRAM_RELEASE_UPDATE
-		texts->fire(tr::lng_sleepy_update_available(tr::now));
+#endif // SAGA_RELEASE_UPDATE
+		texts->fire(tr::lng_saga_update_available(tr::now));
 		update->show();
 		break;
 	case State::Download:
@@ -1158,14 +1158,14 @@ void SubscribeToUpdateChecker(
 		not_null<Ui::SettingsButton*> update) {
 	checker.available() | rpl::on_next([=] {
 		options->setAttribute(Qt::WA_TransparentForMouseEvents, false);
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
-		if (!checker.hasPackage() || !Core::CanInstallSleepyUpdate()) {
-			texts->fire(tr::lng_sleepy_update_manual(tr::now));
+#ifdef SAGA_RELEASE_UPDATE
+		if (!checker.hasPackage() || !Core::CanInstallSagaUpdate()) {
+			texts->fire(tr::lng_saga_update_manual(tr::now));
 			downloading->fire(false);
 			return;
 		}
-#endif // SLEEPYGRAM_RELEASE_UPDATE
-		texts->fire(tr::lng_sleepy_update_available(tr::now));
+#endif // SAGA_RELEASE_UPDATE
+		texts->fire(tr::lng_saga_update_available(tr::now));
 		update->show();
 		downloading->fire(false);
 	}, options->lifetime());
@@ -1193,13 +1193,13 @@ void SubscribeToUpdateChecker(
 	checker.busy() | rpl::on_next([=] {
 		update->hide();
 		options->setAttribute(Qt::WA_TransparentForMouseEvents, false);
-		texts->fire(tr::lng_sleepy_update_busy(tr::now));
+		texts->fire(tr::lng_saga_update_busy(tr::now));
 		downloading->fire(false);
 	}, options->lifetime());
 	checker.macUpdateBlocked() | rpl::on_next([=] {
 		update->hide();
 		options->setAttribute(Qt::WA_TransparentForMouseEvents, false);
-		texts->fire(tr::lng_sleepy_update_mac_blocked(tr::now));
+		texts->fire(tr::lng_saga_update_mac_blocked(tr::now));
 		downloading->fire(false);
 	}, options->lifetime());
 	checker.failed() | rpl::on_next([=] {
@@ -1219,11 +1219,11 @@ void SubscribeToUpdateChecker(
 void BuildUpdateSection(SectionBuilder &builder, bool atTop) {
 	if (Core::UpdaterDisabled()) {
 		builder.addButton({
-			.id = u"advanced/sleepy_releases"_q,
-			.title = tr::lng_sleepy_releases(),
+			.id = u"advanced/saga_releases"_q,
+			.title = tr::lng_saga_releases(),
 			.st = &st::settingsButtonNoIcon,
 			.onClick = [] {
-				UrlClickHandler::Open("https://github.com/slpkbt/SleepyGram/releases");
+				UrlClickHandler::Open("https://github.com/BlindMaster24/SAGA/releases");
 			},
 		});
 		return;
@@ -1285,20 +1285,20 @@ void BuildUpdateSection(SectionBuilder &builder, bool atTop) {
 			downloading->events_starting_with(
 				checker.state() == Core::UpdateChecker::State::Download)
 		) | rpl::map([]([[maybe_unused]] bool check, bool downloading) {
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
 			return !downloading;
-#else // SLEEPYGRAM_RELEASE_UPDATE
+#else // SAGA_RELEASE_UPDATE
 			return check && !downloading;
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 		});
 	}
 	auto options = (Ui::SlideWrap<Ui::VerticalLayout>*)nullptr;
 	auto install = (Ui::SettingsButton*)nullptr;
 	auto check = (Ui::SettingsButton*)nullptr;
 	builder.scope([&] {
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
 		install = nullptr;
-#else // SLEEPYGRAM_RELEASE_UPDATE
+#else // SAGA_RELEASE_UPDATE
 		install = (cAlphaVersion()
 			|| Core::BuildIsCanary
 			|| KSandbox::isInside())
@@ -1311,19 +1311,19 @@ void BuildUpdateSection(SectionBuilder &builder, bool atTop) {
 				.keywords = { u"beta"_q, u"update"_q, u"version"_q },
 			});
 
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 		check = builder.addButton({
 			.id = u"advanced/check_update"_q,
 			.title = tr::lng_settings_check_now(),
 			.st = &st::settingsButtonNoIcon,
 			.onClick = [] {
 				Core::UpdateChecker checker;
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
 				checker.checkNow();
-#else // SLEEPYGRAM_RELEASE_UPDATE
+#else // SAGA_RELEASE_UPDATE
 				cSetLastUpdateCheck(0);
 				checker.start();
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 			},
 			.keywords = { u"check"_q, u"update"_q, u"version"_q },
 		});
@@ -1334,11 +1334,11 @@ void BuildUpdateSection(SectionBuilder &builder, bool atTop) {
 	if (check && container) {
 		const auto update = Ui::CreateChild<Ui::SettingsButton>(
 			check,
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
-			SleepyUpdateButtonTitle(),
-#else // SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
+			SagaUpdateButtonTitle(),
+#else // SAGA_RELEASE_UPDATE
 			tr::lng_update_telegram(),
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 			st::settingsUpdate);
 		update->hide();
 		check->widthValue() | rpl::on_next([=](int width) {
@@ -1382,27 +1382,27 @@ void BuildUpdateSection(SectionBuilder &builder, bool atTop) {
 		SetDefaultStatus(checker, texts, downloading, update, version);
 
 		update->setClickedCallback([] {
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
 			Core::UpdateChecker().download();
-#else // SLEEPYGRAM_RELEASE_UPDATE
+#else // SAGA_RELEASE_UPDATE
 			if (!Core::UpdaterDisabled()) {
 				Core::checkReadyUpdate();
 			}
 			Core::Restart();
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 		});
 	}
 
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
 	builder.addButton({
-		.id = u"advanced/sleepy_releases"_q,
-		.title = tr::lng_sleepy_releases(),
+		.id = u"advanced/saga_releases"_q,
+		.title = tr::lng_saga_releases(),
 		.st = &st::settingsButtonNoIcon,
 		.onClick = [] {
-			UrlClickHandler::Open("https://github.com/slpkbt/SleepyGram/releases");
+			UrlClickHandler::Open("https://github.com/BlindMaster24/SAGA/releases");
 		},
 	});
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 	builder.addSkip();
 	if (atTop) {
 		builder.addDivider();
@@ -1580,10 +1580,10 @@ void SetupUpdate(not_null<Ui::VerticalLayout*> container) {
 	if (Core::UpdaterDisabled()) {
 		const auto releases = container->add(object_ptr<Button>(
 			container,
-			tr::lng_sleepy_releases(),
+			tr::lng_saga_releases(),
 			st::settingsButtonNoIcon));
 		releases->addClickHandler([] {
-			UrlClickHandler::Open("https://github.com/slpkbt/SleepyGram/releases");
+			UrlClickHandler::Open("https://github.com/BlindMaster24/SAGA/releases");
 		});
 		return;
 	}
@@ -1610,9 +1610,9 @@ void SetupUpdate(not_null<Ui::VerticalLayout*> container) {
 			container,
 			object_ptr<Ui::VerticalLayout>(container)));
 	const auto inner = options->entity();
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
 	const auto install = (Button*)nullptr;
-#else // SLEEPYGRAM_RELEASE_UPDATE
+#else // SAGA_RELEASE_UPDATE
 	const auto install = (cAlphaVersion()
 		|| Core::BuildIsCanary
 		|| KSandbox::isInside())
@@ -1622,18 +1622,18 @@ void SetupUpdate(not_null<Ui::VerticalLayout*> container) {
 			tr::lng_settings_install_beta(),
 			st::settingsButtonNoIcon));
 
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 	const auto check = inner->add(object_ptr<Button>(
 		inner,
 		tr::lng_settings_check_now(),
 		st::settingsButtonNoIcon));
 	const auto update = Ui::CreateChild<Button>(
 		check,
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
-		SleepyUpdateButtonTitle(),
-#else // SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
+		SagaUpdateButtonTitle(),
+#else // SAGA_RELEASE_UPDATE
 		tr::lng_update_telegram(),
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 		st::settingsUpdate);
 	update->hide();
 	check->widthValue() | rpl::on_next([=](int width) {
@@ -1692,11 +1692,11 @@ void SetupUpdate(not_null<Ui::VerticalLayout*> container) {
 		downloading->events_starting_with(
 			checker.state() == Core::UpdateChecker::State::Download)
 	) | rpl::map([]([[maybe_unused]] bool check, bool downloading) {
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
 		return !downloading;
-#else // SLEEPYGRAM_RELEASE_UPDATE
+#else // SAGA_RELEASE_UPDATE
 		return check && !downloading;
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 	}));
 
 	SubscribeToUpdateChecker(checker, options, texts, downloading, update);
@@ -1705,31 +1705,31 @@ void SetupUpdate(not_null<Ui::VerticalLayout*> container) {
 	check->addClickHandler([] {
 		Core::UpdateChecker checker;
 
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
 		checker.checkNow();
-#else // SLEEPYGRAM_RELEASE_UPDATE
+#else // SAGA_RELEASE_UPDATE
 		cSetLastUpdateCheck(0);
 		checker.start();
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 	});
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
 	const auto releases = inner->add(object_ptr<Button>(
 		inner,
-		tr::lng_sleepy_releases(),
+		tr::lng_saga_releases(),
 		st::settingsButtonNoIcon));
 	releases->addClickHandler([] {
-		UrlClickHandler::Open("https://github.com/slpkbt/SleepyGram/releases");
+		UrlClickHandler::Open("https://github.com/BlindMaster24/SAGA/releases");
 	});
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 	update->addClickHandler([] {
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
 		Core::UpdateChecker().download();
-#else // SLEEPYGRAM_RELEASE_UPDATE
+#else // SAGA_RELEASE_UPDATE
 		if (!Core::UpdaterDisabled()) {
 			Core::checkReadyUpdate();
 		}
 		Core::Restart();
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 	});
 }
 

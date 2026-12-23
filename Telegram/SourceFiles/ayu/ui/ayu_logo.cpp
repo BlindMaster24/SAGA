@@ -16,7 +16,7 @@ namespace AyuAssets {
 namespace {
 
 [[nodiscard]] QString resourcePath(const QString &name, const QString &extension) {
-	return u":/gui/art/sleepygram/"_q + name + extension;
+	return u":/gui/art/saga/"_q + name + extension;
 }
 
 } // namespace
@@ -35,13 +35,13 @@ const QString &normalizeIcon(const QString &name) {
 }
 
 const QImage &brandLogo() {
-	static const auto logo = QImage(u":/gui/art/sleepygram_1024.png"_q);
+	static const auto logo = QImage(u":/gui/art/saga_1024.png"_q);
 	return logo;
 }
 
 QString appIcoPath() {
 	return cWorkingDir()
-		+ u"tdata/SleepyGram-"_q
+		+ u"tdata/SAGA-"_q
 		+ AyuSettings::getInstance().appIcon()
 		+ u".ico"_q;
 }
@@ -60,7 +60,7 @@ void loadAppIco() {
 		|| !destination.open(QIODevice::WriteOnly)
 		|| destination.write(bytes) != bytes.size()
 		|| !destination.commit()) {
-		LOG(("Could not save SleepyGram taskbar icon."));
+		LOG(("Could not save SAGA taskbar icon."));
 	}
 }
 

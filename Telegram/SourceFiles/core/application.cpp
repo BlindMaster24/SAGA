@@ -1737,7 +1737,7 @@ bool Application::openInternalUrl(const QString &url, QVariant context) {
 }
 
 QString Application::changelogLink() const {
-	return u"https://github.com/slpkbt/SleepyGram/releases"_q;
+	return u"https://github.com/BlindMaster24/SAGA/releases"_q;
 }
 
 bool Application::openCustomUrl(
@@ -2684,7 +2684,7 @@ void Application::RegisterUrlScheme() {
 		.arguments = arguments,
 		.protocol = u"tg"_q,
 		.protocolName = u"Telegram Link"_q,
-		.shortAppName = u"SleepyGram"_q,
+		.shortAppName = u"SAGA"_q,
 		.longAppName = QCoreApplication::applicationName(),
 		.displayAppName = AppName.utf16(),
 		.displayAppDescription = AppName.utf16(),
@@ -2752,10 +2752,10 @@ void SetLaunchState(LaunchState state) {
 }
 
 void Restart() {
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
    cSetRestarting(true);
    cSetRestartingToSettings(true);
-#else // SLEEPYGRAM_RELEASE_UPDATE
+#else // SAGA_RELEASE_UPDATE
    const auto updateReady = !UpdaterDisabled()
 	   && (UpdateChecker().state() == UpdateChecker::State::Ready);
    if (updateReady) {
@@ -2764,7 +2764,7 @@ void Restart() {
 	   cSetRestarting(true);
 	   cSetRestartingToSettings(true);
    }
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
    Quit();
 }
 

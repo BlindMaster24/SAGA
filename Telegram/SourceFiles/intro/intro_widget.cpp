@@ -186,7 +186,7 @@ Widget::Widget(
 		}, lifetime());
 	}
 
-	_footer->setText(QString("SleepyGram Desktop v%1").arg(currentVersionText()));
+	_footer->setText(QString("SAGA Desktop v%1").arg(currentVersionText()));
 }
 
 rpl::producer<> Widget::showSettingsRequested() const {

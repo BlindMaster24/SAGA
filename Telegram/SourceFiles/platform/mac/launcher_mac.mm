@@ -18,9 +18,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <sys/sysctl.h>
 
 // AyuGram includes
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
-#include "core/sleepy_update.h"
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
+#include "core/saga_update.h"
+#endif // SAGA_RELEASE_UPDATE
 
 
 namespace Platform {
@@ -37,7 +37,7 @@ bool Launcher::launchUpdater(UpdaterLaunch action) {
 	if (cExeName().isEmpty()) {
 		return false;
 	}
-#ifdef SLEEPYGRAM_RELEASE_UPDATE
+#ifdef SAGA_RELEASE_UPDATE
 	if (action != UpdaterLaunch::JustRelaunch) {
 		return false;
 	}
@@ -56,11 +56,11 @@ bool Launcher::launchUpdater(UpdaterLaunch action) {
 	}
 	Logs::closeMain();
 	CrashReports::Finish();
-	return Core::RestartSleepyGram(
-		cExeDir() + cExeName() + u"/Contents/MacOS/SleepyGram"_q,
+	return Core::RestartSAGA(
+		cExeDir() + cExeName() + u"/Contents/MacOS/SAGA"_q,
 		customWorkingDir() ? cWorkingDir() : QString(),
 		flags);
-#else // SLEEPYGRAM_RELEASE_UPDATE
+#else // SAGA_RELEASE_UPDATE
 	@autoreleasepool {
 
 	if (action == UpdaterLaunch::JustRelaunch) {
@@ -118,7 +118,7 @@ bool Launcher::launchUpdater(UpdaterLaunch action) {
 
 	}
 	return true;
-#endif // SLEEPYGRAM_RELEASE_UPDATE
+#endif // SAGA_RELEASE_UPDATE
 }
 
 } // namespace Platform

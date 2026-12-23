@@ -464,7 +464,7 @@ std::optional<OpenedProfileGeneration> AuthenticateCommittedRevocableProfileGene
 }
 
 SetId RevocableEnrollmentSetId(QByteArrayView installationId, QByteArrayView operationTag) {
-	return EnrollmentId("SleepyGram revocable enrollment set v3", installationId, operationTag);
+	return EnrollmentId("SAGA revocable enrollment set v3", installationId, operationTag);
 }
 
 std::optional<OpenedProfileGeneration> OpenRevocableEmergencyEnrollment(
@@ -507,14 +507,14 @@ std::optional<OpenedProfileGeneration> OpenRevocableEmergencyEnrollment(
 		}
 		const auto future = RevocableEnrollmentSetId(committed.installationId, operationTag);
 		const auto transient = EnrollmentId(
-			"SleepyGram revocable enrollment settings scope v3",
+			"SAGA revocable enrollment settings scope v3",
 			committed.installationId, operationTag);
 		if (!future || !transient || future == transient) {
 			return false;
 		}
 		auto settings = QByteArray(kProfileVaultKeySize, Qt::Uninitialized);
 		const auto wipeSettings = gsl::finally([&] { Cleanse(settings); });
-		const auto context = QByteArray("SleepyGram revocable enrollment temporary settings key v3")
+		const auto context = QByteArray("SAGA revocable enrollment temporary settings key v3")
 			+ committed.installationId + operationTag.toByteArray();
 		if (!Storage::HkdfSha256(bytes::make_span(credential.key.constData(), credential.key.size()),
 				{}, bytes::make_span(context.constData(), context.size()),

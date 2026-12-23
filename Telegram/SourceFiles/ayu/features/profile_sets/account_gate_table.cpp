@@ -19,9 +19,9 @@ namespace {
 constexpr auto kTableMagic = QByteArrayView("SGGT1");
 constexpr auto kHandleMagic = QByteArrayView("SGGH1");
 constexpr auto kPermitMagic = QByteArrayView("SGGP1");
-constexpr auto kReadContext = QByteArrayView("SleepyGram account gate read v1");
-constexpr auto kRevokeContext = QByteArrayView("SleepyGram account gate revoke v1");
-constexpr auto kWrapContext = QByteArrayView("SleepyGram account gate wrap v1");
+constexpr auto kReadContext = QByteArrayView("SAGA account gate read v1");
+constexpr auto kRevokeContext = QByteArrayView("SAGA account gate revoke v1");
+constexpr auto kWrapContext = QByteArrayView("SAGA account gate wrap v1");
 constexpr auto kIdSize = qsizetype(16);
 constexpr auto kSecretSize = qsizetype(32);
 constexpr auto kCommitmentSize = qsizetype(32);

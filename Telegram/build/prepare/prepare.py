@@ -23,8 +23,8 @@ def nativeToolsError():
 win = (sys.platform == 'win32')
 mac = (sys.platform == 'darwin')
 macRust27 = False
-sleepygramMacTgOwtArm64Release = (
-    mac and os.environ.get('SLEEPYGRAM_MAC_TG_OWT_ARM64_RELEASE') == '1')
+sagaMacTgOwtArm64Release = (
+    mac and os.environ.get('SAGA_MAC_TG_OWT_ARM64_RELEASE') == '1')
 
 if win and not 'Platform' in os.environ:
     nativeToolsError()
@@ -1991,7 +1991,7 @@ release:
     lipo -create Release.arm64/libtg_owt.a Release.x86_64/libtg_owt.a -output Release/libtg_owt.a
 """
 
-if sleepygramMacTgOwtArm64Release:
+if sagaMacTgOwtArm64Release:
     tgOwtMacCommands = """mac_release:
     MOZJPEG_PATH=$USED_PREFIX/include
     OPUS_PATH=$USED_PREFIX/include/opus

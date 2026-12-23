@@ -315,7 +315,7 @@ const auto kMeta = BuildHelper({
 	builder.addSkip();
 	BuildQoLToggles(builder, ayu);
 	builder.addSkip();
-	BuildSleepyTools(builder);
+	BuildSagaTools(builder);
 });
 
 } // namespace

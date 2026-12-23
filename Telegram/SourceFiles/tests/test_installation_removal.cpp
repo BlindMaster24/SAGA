@@ -89,11 +89,11 @@ constexpr auto kKind =
 
 const auto kExecutable = Path(
 #ifdef __APPLE__
-	"Contents/MacOS/SleepyGram"
+	"Contents/MacOS/SAGA"
 #elif defined(_WIN32)
-	"SleepyGram.exe"
+	"SAGA.exe"
 #else
-	"SleepyGram"
+	"SAGA"
 #endif
 );
 const auto kManifest = Path(
@@ -113,7 +113,7 @@ public:
 		if (RAND_bytes(nonce.data(), int(nonce.size())) != 1) {
 			return;
 		}
-		auto name = std::wstring(L"sleepygram-windows-removal-");
+		auto name = std::wstring(L"saga-windows-removal-");
 		constexpr auto digits = std::wstring_view(L"0123456789abcdef");
 		for (const auto byte : nonce) {
 			name.append({ digits[byte >> 4], digits[byte & 15] });
@@ -125,7 +125,7 @@ public:
 #else
 		auto pattern = (std::filesystem::canonical(
 			std::filesystem::temp_directory_path())
-			/ "sleepygram-package-fixture.XXXXXX").native();
+			/ "saga-package-fixture.XXXXXX").native();
 		if (mkdtemp(pattern.data())) {
 			path = Path(pattern);
 		}
@@ -168,7 +168,7 @@ std::optional<VerifiedInstallationReceipt> ReadFixtureReceipt(const Path &root) 
 	auto files = std::vector<Path>{ kExecutable, kManifest, kLicense };
 #ifdef __APPLE__
 	files.emplace_back("Contents/Info.plist");
-	files.emplace_back("Contents/Resources/SleepyGram.icns");
+	files.emplace_back("Contents/Resources/SAGA.icns");
 	files.emplace_back("Contents/Resources/Telegram.rcc");
 #elif defined(_WIN32)
 	files.emplace_back("modules/x64/d3d/d3dcompiler_47.dll");
@@ -349,7 +349,7 @@ bool RunFixture(const Path &runner, std::string_view scenario) {
 		return false;
 	}
 	const auto bundle = directory.path / (kKind == InstallationPackageKind::MacBundle
-		? "SleepyGram.app" : "portable");
+		? "SAGA.app" : "portable");
 	const auto binary = bundle / kExecutable;
 	const auto report = directory.path / "report";
 	const auto neighbor = directory.path / "neighbor";
@@ -369,7 +369,7 @@ bool RunFixture(const Path &runner, std::string_view scenario) {
 	}
 #ifdef __APPLE__
 	if (!Write(bundle / "Contents/Info.plist", "temporary bundle metadata")
-		|| !Write(bundle / "Contents/Resources/SleepyGram.icns", "temporary icon")
+		|| !Write(bundle / "Contents/Resources/SAGA.icns", "temporary icon")
 		|| !Write(bundle / "Contents/Resources/Telegram.rcc", "temporary resources")) {
 		return false;
 	}
@@ -540,7 +540,7 @@ bool Elevated() {
 
 bool FixturePath(const Path &root) {
 	return root.filename() == L"portable"
-		&& root.parent_path().filename().native().starts_with(L"sleepygram-windows-removal-")
+		&& root.parent_path().filename().native().starts_with(L"saga-windows-removal-")
 		&& std::filesystem::is_regular_file(root.parent_path() / L"fixture-marker");
 }
 

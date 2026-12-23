@@ -310,7 +310,7 @@ void ScopedProfileLockWindow::authenticationDone(
 			cSetPasscodeBadTries(0);
 			showForm(u"Enter your passcode."_q);
 		} else if (error == ProfileSets::ProfileGenerationError::EmergencyRecoveryRequired) {
-			_status->setText(u"Restart SleepyGram to continue."_q);
+			_status->setText(u"Restart SAGA to continue."_q);
 		} else if (error == ProfileSets::ProfileGenerationError::WrongPassword) {
 			cSetPasscodeBadTries(cPasscodeBadTries() + 1);
 			cSetPasscodeLastTry(crl::now());

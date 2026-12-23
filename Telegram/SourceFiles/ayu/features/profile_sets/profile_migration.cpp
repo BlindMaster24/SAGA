@@ -49,15 +49,15 @@ constexpr auto kStageManifestVersion = 1;
 constexpr auto kGenerationManifestVersion = 2;
 constexpr auto kRevocableManifestVersion = 3;
 constexpr auto kWorkspaceMarkerName = ".migration-workspace";
-constexpr auto kWorkspaceMarker = "sleepygram-isolated-migration-workspace-v1\n";
-constexpr auto kWorkspacePrefix = "sleepygram-migration-fixture-";
+constexpr auto kWorkspaceMarker = "saga-isolated-migration-workspace-v1\n";
+constexpr auto kWorkspacePrefix = "saga-migration-fixture-";
 constexpr auto kProfileDirectoryName = "profile-sets";
 constexpr auto kLegacyProfileMarker
-	= "sleepygram-profile-migration-workspace-v1\n";
+	= "saga-profile-migration-workspace-v1\n";
 constexpr auto kPreparingProfileMarker
-	= "sleepygram-profile-migration-workspace-v2 preparing\n";
+	= "saga-profile-migration-workspace-v2 preparing\n";
 constexpr auto kCutoverProfileMarker
-	= "sleepygram-profile-migration-workspace-v2 cutover-started ";
+	= "saga-profile-migration-workspace-v2 cutover-started ";
 constexpr auto kAccountsDirectoryName = "accounts";
 constexpr auto kEmergencyJournalName = "emergency-journal";
 constexpr auto kSettingsDirectoryName = "set-settings";
@@ -349,7 +349,7 @@ QByteArray SerializeManifest(const Manifest &manifest) {
 		entries.push_back(ManifestEntry(entry));
 	}
 	auto object = QJsonObject{
-		{ u"format"_q, u"sleepygram-profile-migration"_q },
+		{ u"format"_q, u"saga-profile-migration"_q },
 		{ u"version"_q, manifest.version },
 		{ u"transaction_id"_q, Hex(manifest.transactionId) },
 		{ u"entries"_q, entries },
@@ -384,7 +384,7 @@ bool ParseManifest(
 	}
 	const auto object = document.object();
 	if (object.value(u"format"_q).toString()
-			!= u"sleepygram-profile-migration"_q
+			!= u"saga-profile-migration"_q
 		|| !object.value(u"version"_q).isDouble()) {
 		return false;
 	}

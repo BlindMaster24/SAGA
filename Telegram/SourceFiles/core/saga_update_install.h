@@ -26,20 +26,20 @@ enum class MacUpdatePreflight {
 	QString &error);
 #endif // Q_OS_MACOS
 
-[[nodiscard]] QString SleepyUpdateTransactionPath(const QString &executable);
+[[nodiscard]] QString SagaUpdateTransactionPath(const QString &executable);
 
-[[nodiscard]] bool SleepyUpdateInstallationSupported(
+[[nodiscard]] bool SagaUpdateInstallationSupported(
 	const QString &executable,
 	const QString &workDir);
 
-[[nodiscard]] bool SleepyUpdateProbeDirectoryValid(
+[[nodiscard]] bool SagaUpdateProbeDirectoryValid(
 	const QString &executable,
 	const QString &directory);
 
-[[nodiscard]] QString CreateSleepyUpdateHelperDirectory();
+[[nodiscard]] QString CreateSagaUpdateHelperDirectory();
 
-bool RemoveSleepyUpdateHelperDirectory(const QString &directory);
+bool RemoveSagaUpdateHelperDirectory(const QString &directory);
 
-[[nodiscard]] int RunSleepyUpdater(const QStringList &args, QString &error);
+[[nodiscard]] int RunSagaUpdater(const QStringList &args, QString &error);
 
 } // namespace Core::Updates

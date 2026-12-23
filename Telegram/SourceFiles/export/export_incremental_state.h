@@ -16,7 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 namespace Export {
 
 inline constexpr auto kIncrementalStateFilename
-	= "sleepygram_export_state.json";
+	= "saga_export_state.json";
 
 struct IncrementalFileEntry {
 	uint64 type = 0;

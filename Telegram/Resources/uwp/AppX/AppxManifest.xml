@@ -7,14 +7,14 @@
    xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
    xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
    IgnorableNamespaces="uap uap2 uap3 desktop rescap">
-  <Identity Name="SleepyGram.SleepyGramDesktop"
+  <Identity Name="BlindMaster24.SAGA"
     ProcessorArchitecture="ARCHITECTURE"
     Publisher="CN=536BC709-8EE1-4478-AF22-F0F0F26FF64A"
     Version="7.4.3.0" />
   <Properties>
-    <DisplayName>SleepyGram Desktop</DisplayName>
-    <PublisherDisplayName>SleepyGram</PublisherDisplayName>
-    <Description>SleepyGram Desktop messenger</Description>
+    <DisplayName>SAGA Desktop</DisplayName>
+    <PublisherDisplayName>SAGA</PublisherDisplayName>
+    <Description>SAGA Desktop messenger</Description>
     <Logo>Assets\logo\logo.png</Logo>
   </Properties>
   <Resources>
@@ -27,13 +27,13 @@
     <rescap:Capability Name="runFullTrust"/>
   </Capabilities>
   <Applications>
-    <Application Id="SleepyGram.SleepyGramDesktop.Store" Executable="SleepyGram.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="BlindMaster24.SAGA.Store" Executable="SAGA.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
        BackgroundColor="#1e94d0"
-       DisplayName="SleepyGram Desktop"
+       DisplayName="SAGA Desktop"
        Square150x150Logo="Assets\logo150\logo150.png"
        Square44x44Logo="Assets\logo44\logo44.png"
-       Description="SleepyGram Desktop messenger" />
+       Description="SAGA Desktop messenger" />
       <Extensions>
         <uap3:Extension Category="windows.protocol">
           <uap3:Protocol Name="tg" Parameters="-- &quot;%1&quot;" />
@@ -49,9 +49,9 @@
           Executable="StartupTask.exe"
           EntryPoint="Windows.FullTrustApplication">
           <desktop:StartupTask
-            TaskId="SleepyGramStartupTask"
+            TaskId="SAGAStartupTask"
             Enabled="false"
-            DisplayName="SleepyGram Desktop" />
+            DisplayName="SAGA Desktop" />
         </desktop:Extension>
       </Extensions>
     </Application>

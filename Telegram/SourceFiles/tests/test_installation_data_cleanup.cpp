@@ -30,7 +30,7 @@ public:
 		if (RAND_bytes(nonce.data(), int(nonce.size())) != 1) {
 			return;
 		}
-		auto label = std::string("sleepygram-data-cleanup-fixture-");
+		auto label = std::string("saga-data-cleanup-fixture-");
 		constexpr auto digits = std::string_view("0123456789abcdef");
 		for (const auto byte : nonce) {
 			label.push_back(digits[byte >> 4]);
@@ -97,12 +97,12 @@ void OnlyAuthorizedFilesAndCorrectPhaseAreRemoved() {
 	const auto filesReady = Write(root / "settingss", "verified settings")
 		&& Write(root / "ayu_settings.json", "verified preferences")
 		&& Write(root / "working", "")
-		&& Write(set / "sleepy-preferencess", "verified set")
+		&& Write(set / "saga-preferencess", "verified set")
 		&& Write(generation / "emergency-recovery.bin", "replay record")
 		&& Write(generation / "profile-vault.bin", "sealed profile")
 		&& Write(workspace / ".cutover/active", "active generation")
 		&& Write(set / "Manual export.txt", "user-owned export")
-		&& Write(unknownSet / "sleepy-preferencess", "unknown set")
+		&& Write(unknownSet / "saga-preferencess", "unknown set")
 		&& Write(root / "tdld/downloaded.bin", "download")
 		&& Write(root / "offline-history/export.json", "legacy user export")
 		&& Write(root / "custom.dat", "unknown local file")
@@ -144,7 +144,7 @@ void OnlyAuthorizedFilesAndCorrectPhaseAreRemoved() {
 		&& !std::filesystem::exists(root / "settingss")
 		&& !std::filesystem::exists(root / "ayu_settings.json")
 		&& !std::filesystem::exists(root / "working")
-		&& !std::filesystem::exists(set / "sleepy-preferencess"));
+		&& !std::filesystem::exists(set / "saga-preferencess"));
 	auto store = FileJournalStore(journal);
 	Check("normal-cleanup-preserves-journal-and-commit-authority",
 		std::filesystem::exists(generation / "emergency-recovery.bin")
@@ -164,7 +164,7 @@ void OnlyAuthorizedFilesAndCorrectPhaseAreRemoved() {
 	Check("cleanup-preserves-shared-paths-exports-unknown-sets-and-root",
 		std::filesystem::is_directory(root) && std::filesystem::is_directory(set)
 		&& std::filesystem::exists(set / "Manual export.txt")
-		&& std::filesystem::exists(unknownSet / "sleepy-preferencess")
+		&& std::filesystem::exists(unknownSet / "saga-preferencess")
 		&& std::filesystem::exists(root / "custom.dat")
 		&& std::filesystem::exists(root / "tdld/downloaded.bin")
 		&& std::filesystem::exists(root / "offline-history/export.json")

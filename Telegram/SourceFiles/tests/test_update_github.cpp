@@ -30,11 +30,11 @@ QByteArray Release(const QString &tag, const QString &name, const QString &url) 
 } // namespace
 
 int main() {
-	const auto name = QStringLiteral("SleepyGram-update-linux-x64.tdup");
+	const auto name = QStringLiteral("SAGA-update-linux-x64.tdup");
 	const auto tag = QStringLiteral("v7.4.4");
 	const auto url = QStringLiteral(
-		"https://github.com/slpkbt/SleepyGram/releases/download/"
-		"v7.4.4/SleepyGram-update-linux-x64.tdup");
+		"https://github.com/BlindMaster24/SAGA/releases/download/"
+		"v7.4.4/SAGA-update-linux-x64.tdup");
 	const auto parse = [&](const QString &version, const QString &asset,
 			const QString &address, quint32 current = 7004003) {
 		return Core::Updates::ParseGithubRelease(

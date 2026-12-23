@@ -34,7 +34,7 @@ void Check(const char *label, bool condition) {
 class Fixture final {
 public:
 	Fixture()
-	: root(Fs::canonical(Fs::temp_directory_path()) / ("sleepy-scoped-clear-"
+	: root(Fs::canonical(Fs::temp_directory_path()) / ("saga-scoped-clear-"
 		+ std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())))
 	, owned(Fs::create_directory(root)) {
 	}

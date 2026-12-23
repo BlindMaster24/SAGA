@@ -9218,7 +9218,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 // AyuGram keys generated
 
-"lng_sleepy_preferences" = "SleepyGram Preferences";
+"lng_saga_preferences" = "SAGA Preferences";
 "ayu_DocsText" = "Documentation";
 "ayu_CategoryGeneral" = "General";
 "ayu_CategoryAppearance" = "Appearance";
@@ -9286,7 +9286,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "ayu_ExportDatabaseButton" = "Export Database";
 "ayu_ImportDatabaseButton" = "Import Database";
 "ayu_QoLTogglesHeader" = "Useful features";
-"ayu_KeepAliveService" = "SleepyGram Push Service";
+"ayu_KeepAliveService" = "SAGA Push Service";
 "ayu_KeepAliveServiceNote" = "We recommend migrating to **FCM** version.";
 "ayu_DisableAds" = "Disable Ads";
 "ayu_DisableStories" = "Disable Stories";
@@ -9308,24 +9308,24 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "ayu_TranslationProvider" = "Translation Provider";
 "ayu_LinksHeader" = "Links";
 "ayu_LinksChannel" = "Channel";
-"lng_sleepy_source_code" = "Source Code";
-"lng_sleepy_report_issue" = "Report an Issue";
-"lng_sleepy_releases" = "SleepyGram Releases";
-"lng_sleepy_avatar_preview" = "Preview avatar shape";
-"lng_sleepy_archive_and_transfer" = "Archive and Transfer";
-"lng_sleepy_maintenance" = "Maintenance";
+"lng_saga_source_code" = "Source Code";
+"lng_saga_report_issue" = "Report an Issue";
+"lng_saga_releases" = "SAGA Releases";
+"lng_saga_avatar_preview" = "Preview avatar shape";
+"lng_saga_archive_and_transfer" = "Archive and Transfer";
+"lng_saga_maintenance" = "Maintenance";
 "ayu_CategoriesHeader" = "Categories";
 "ayu_CrashReporting" = "Crash Reporting";
 "ayu_CrashReportingDescription" = "When this option is enabled, you'll be prompted to send a report after the app crashes. You can decide whether to send it or not.";
 "ayu_ResetSettings" = "Reset Settings";
-"ayu_ResetSettingsConfirmation" = "Are you sure you want to reset **all** SleepyGram preferences to their defaults?";
-"ayu_SettingsExport" = "Export SleepyGram Settings";
-"ayu_SettingsImport" = "Import SleepyGram Settings";
-"ayu_SettingsImportConfirmation" = "Import these settings? Existing SleepyGram app preferences and device-wide filters will be replaced. Device-wide filters affect all accounts. Local ghost-read markers are never copied; importing a disabled remember-read option clears local markers for the affected accounts.";
+"ayu_ResetSettingsConfirmation" = "Are you sure you want to reset **all** SAGA preferences to their defaults?";
+"ayu_SettingsExport" = "Export SAGA Settings";
+"ayu_SettingsImport" = "Import SAGA Settings";
+"ayu_SettingsImportConfirmation" = "Import these settings? Existing SAGA app preferences and device-wide filters will be replaced. Device-wide filters affect all accounts. Local ghost-read markers are never copied; importing a disabled remember-read option clears local markers for the affected accounts.";
 "ayu_SettingsImportPreview" = "%1 app preferences, account ghost-mode preferences, %2 device-global filters (%3 chat-specific), and %4 exclusions will be imported. Device-global filters affect every account; chat-specific rules retain Telegram dialog IDs as mapping data. %5";
 "ayu_SettingsImportGhostGlobal" = "Ghost-mode preferences will be shared across all accounts.";
 "ayu_SettingsImportGhostAccount" = "Ghost-mode preferences will apply to the active account.";
-"ayu_SettingsImportSuccess" = "SleepyGram settings imported";
+"ayu_SettingsImportSuccess" = "SAGA settings imported";
 "ayu_SettingsTransferFailure" = "Could not read or apply the settings file";
 "ayu_DisableColorfulCover" = "Disable adaptive color";
 "ayu_EnableColorfulCover" = "Enable adaptive color";
@@ -9385,14 +9385,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "ayu_SettingsBiggerWindow" = "Bigger Window";
 "ayu_SettingsIncreaseWebviewHeight" = "Increase Content Height";
 "ayu_SettingsIncreaseWebviewWidth" = "Increase Content Width";
-"ayu_ExportDataTitle" = "Export SleepyGram Database?";
+"ayu_ExportDataTitle" = "Export SAGA Database?";
 "ayu_ExportDataDescription" = "It will be exported to the public folder under Saved Attachments.";
 "ayu_ExportDataConfirm" = "Yes, export";
 "ayu_ExportDataCancel" = "No, close window";
 "ayu_ExportDataSuccess" = "Database exported successfully.";
 "ayu_ExportDataFailure" = "Failed to export database.";
 "ayu_ImportDataNotFound" = "No database to import.";
-"ayu_ImportDataTitle" = "Import SleepyGram Database?";
+"ayu_ImportDataTitle" = "Import SAGA Database?";
 "ayu_ImportDataDescription" = "It will replace the current database.";
 "ayu_ImportDataConfirm" = "Yes, replace existing";
 "ayu_ImportDataCancel" = "No, close window";
@@ -9462,8 +9462,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "ayu_AppIconHeader" = "App Icon";
 "ayu_WALMode" = "Enable WAL mode";
 "ayu_PushNotificationCount" = "FCM notifications received";
-"ayu_AyuAttachments" = "SleepyGram Attachments Folder";
-"ayu_AyuDatabase" = "SleepyGram Messages Database";
+"ayu_AyuAttachments" = "SAGA Attachments Folder";
+"ayu_AyuDatabase" = "SAGA Messages Database";
 "ayu_TelegramCacheDatabase" = "Telegram Messages Database";
 "ayu_ConfirmationsTitle" = "Send Confirmations";
 "ayu_StickerConfirmation" = "Stickers";
@@ -9533,7 +9533,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "ayu_WhyHiddenMenuText" = "Why hidden";
 "ayu_WhyHiddenDialogFilter" = "Hidden by this chat's filter: {rule}";
 "ayu_WhyHiddenSharedFilter" = "Hidden by a shared filter: {rule}";
-"ayu_WhyHiddenBlocked" = "Hidden because the sender is blocked and SleepyGram is set to hide blocked senders.";
+"ayu_WhyHiddenBlocked" = "Hidden because the sender is blocked and SAGA is set to hide blocked senders.";
 "ayu_WhyHiddenShadowBan" = "Hidden by a local shadow ban.";
 "ayu_WhyHiddenNoLongerApplies" = "This message is no longer hidden by an active filter.";
 "ayu_OpenFilterSettings" = "Open filter settings";
@@ -9566,7 +9566,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "ayu_SuggestGhostModeStoryText" = "Do you want to enable **Ghost Mode** before viewing the story?";
 "ayu_SuggestGhostModeStoryActionTextYes" = "Yes";
 "ayu_SuggestGhostModeStoryActionTextNo" = "No";
-"ayu_FirstLaunchAlert" = "SleepyGram is **free** software and should only be obtained from our **official sources**. You assume **full responsibility** for using this application with your account.";
+"ayu_FirstLaunchAlert" = "SAGA is **free** software and should only be obtained from our **official sources**. You assume **full responsibility** for using this application with your account.";
 "ayu_HideNextViewsDescriptionAyu" = "Hide my views forever, until Ghost Mode is disabled.";
 "ayu_EnableGhostModeStories" = "Enable Ghost Mode";
 "ayu_GhostModeIsActive" = "Ghost Mode is Active";
@@ -9640,20 +9640,20 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "ayu_PluginVersion" = "Version";
 "ayu_PluginNoDescription" = "No description provided.";
 "ayu_PluginNoAuthor" = "Unknown Author";
-"ayu_PluginsNotAvailable" = "Plugins are not supported by SleepyGram Desktop yet.";
+"ayu_PluginsNotAvailable" = "Plugins are not supported by SAGA Desktop yet.";
 "ayu_SessionTerminated" = "Session **{item}** was terminated. You may still browse cached messages.";
 "ayu_InvalidConnectionLayerNote" = "You should re-login due to an error during the update.";
 "ayu_MutualContactInfo" = "This contact is mutual.";
 "ayu_SessionInfoOfficialApp" = "Official app";
-"ayu_SettingsWatermark" = "SleepyGram is maintained by SleepyGram.";
+"ayu_SettingsWatermark" = "SAGA is maintained by SAGA.";
 "ayu_SettingsDescription" = "A customizable Telegram client with Ghost Mode and a local message archive.";
 "ayu_ConfirmationSticker" = "Do you want to send this sticker?";
 "ayu_ConfirmationGIF" = "Do you want to send this GIF?";
 "ayu_ConfirmationVoice" = "Do you want to send this voice message?";
 "ayu_ConfirmationRound" = "Do you want to send this round video?";
-"ayu_IntroAbout" = "Welcome to SleepyGram Desktop.\nMake Telegram your own.";
-"ayu_AboutText1" = "SleepyGram is a desktop messaging client built on the {api_link}.";
-"ayu_UpdateAyuGram" = "Update SleepyGram";
+"ayu_IntroAbout" = "Welcome to SAGA Desktop.\nMake Telegram your own.";
+"ayu_AboutText1" = "SAGA is a desktop messaging client built on the {api_link}.";
+"ayu_UpdateAyuGram" = "Update SAGA";
 "ayu_UtilityRestartRequired" = "The app will close in 5 seconds.";
 
 "ayu_ArchiveBackupExportTitle" = "Export encrypted archive";
@@ -9678,18 +9678,18 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_ayu_chat_pin_wait" = "Please wait before trying the PIN again.";
 
 "ayu_AccountTransferTitle" = "Move account to another computer";
-"ayu_AccountTransferInstructions" = "On the destination computer, install SleepyGram and use Add Account > Log in by QR code to sign in through Telegram. Then import the settings JSON and encrypted archive files there. This wizard exports settings and archived text only; it never exports login credentials or authorization data. Keep the archive password safe.";
+"ayu_AccountTransferInstructions" = "On the destination computer, install SAGA and use Add Account > Log in by QR code to sign in through Telegram. Then import the settings JSON and encrypted archive files there. This wizard exports settings and archived text only; it never exports login credentials or authorization data. Keep the archive password safe.";
 "ayu_AccountTransferPrepare" = "Export transfer files";
-"ayu_AccountTransferComplete" = "Both files are ready. Transfer them to the destination computer and sign in using a QR code. Import the settings JSON and encrypted archive in Settings > SleepyGram Preferences > General > Archive and Transfer.";
+"ayu_AccountTransferComplete" = "Both files are ready. Transfer them to the destination computer and sign in using a QR code. Import the settings JSON and encrypted archive in Settings > SAGA Preferences > General > Archive and Transfer.";
 
 "lng_ayu_chat_locked_preview" = "Protected chat";
 
-"lng_sleepy_update_available" = "A new version is available";
-"lng_sleepy_download_update" = "Download update";
-"lng_sleepy_update_to" = "Update to {version}";
-"lng_sleepy_update_busy" = "Finish the current call or account operation and try again";
-"lng_sleepy_update_mac_blocked" = "macOS blocked the update. SleepyGram is still running. You can download a new copy from GitHub Releases.";
-"lng_sleepy_update_manual" = "Download the update from SleepyGram Releases";
+"lng_saga_update_available" = "A new version is available";
+"lng_saga_download_update" = "Download update";
+"lng_saga_update_to" = "Update to {version}";
+"lng_saga_update_busy" = "Finish the current call or account operation and try again";
+"lng_saga_update_mac_blocked" = "macOS blocked the update. SAGA is still running. You can download a new copy from GitHub Releases.";
+"lng_saga_update_manual" = "Download the update from SAGA Releases";
 
 "lng_context_reply_later" = "Reply later";
 "lng_reply_later_title" = "Reply Later";

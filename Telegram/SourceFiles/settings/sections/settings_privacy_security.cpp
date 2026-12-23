@@ -637,7 +637,7 @@ void BuildSecuritySection(
 			.icon = { &st::menuIconLock },
 			.onClick = [=] {
 				controller->show(Ui::MakeConfirmBox({
-					.text = u"Double Bottom protects your accounts with passcodes for separate sets. SleepyGram will restart to open setup."_q,
+					.text = u"Double Bottom protects your accounts with passcodes for separate sets. SAGA will restart to open setup."_q,
 					.confirmed = [] { Core::App().beginProfileSetup(); },
 					.confirmText = u"Continue"_q,
 				}));

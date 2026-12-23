@@ -281,7 +281,7 @@ bool DeriveAccountLocalStorageKey(
 		bytes::span output) {
 	return DeriveScopedKey(
 		account,
-		"SleepyGram profile account local storage v1",
+		"SAGA profile account local storage v1",
 		kAccountLocalStorageKeySize,
 		output);
 }
@@ -289,7 +289,7 @@ bool DeriveAccountLocalStorageKey(
 bool DeriveAccountArchiveKey(const AccountKey &account, bytes::span output) {
 	return DeriveScopedKey(
 		account,
-		"SleepyGram profile account archive v1",
+		"SAGA profile account archive v1",
 		kAccountArchiveKeySize,
 		output);
 }

@@ -34,7 +34,7 @@ const auto icons = std::array{
 };
 
 const auto names = std::array{
-	u"SleepyGram"_q,
+	u"SAGA"_q,
 	u"Moonlight"_q,
 	u"Midnight"_q,
 	u"Aurora"_q,

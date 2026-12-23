@@ -20,7 +20,7 @@ namespace {
 using namespace Ayu::ProfileSets;
 
 constexpr auto kChildCrashCode = 41;
-constexpr auto kFixturePrefix = "sleepygram-revocable-generation-fixture-";
+constexpr auto kFixturePrefix = "saga-revocable-generation-fixture-";
 
 struct Fixture final {
 	DerivedCredential admin = { QByteArray(32, 'a'), QByteArray(32, 'A') };
@@ -141,7 +141,7 @@ int EndAroundPublication(const QString &dataDirectory, bool after, bool pendingO
 	const auto activePath = root.filePath(u"migration.manifest.committed"_q);
 	const auto oldManifest = Read(activePath);
 	if (pendingOnly) {
-		qputenv("SLEEPYGRAM_FIXTURE_STOP_BEFORE_ACTIVE_RENAME", QByteArray("1"));
+		qputenv("SAGA_FIXTURE_STOP_BEFORE_ACTIVE_RENAME", QByteArray("1"));
 	}
 	const auto promoted = PromoteCommittedRevocableProfileGeneration(
 		*workspace, current->proof(), candidate->vault, candidate->gates, fixture.admin,

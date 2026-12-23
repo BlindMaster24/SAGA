@@ -138,10 +138,10 @@ bool SafePath(const Path &path, bool absolute) {
 Path NativeExecutableName(InstallationPackageKind kind) {
 #if defined(__APPLE__)
 	return (kind == InstallationPackageKind::MacBundle)
-		? Path("Contents/MacOS/SleepyGram") : Path();
+		? Path("Contents/MacOS/SAGA") : Path();
 #else
 	return (kind == InstallationPackageKind::LinuxPortable)
-		? Path("SleepyGram") : Path();
+		? Path("SAGA") : Path();
 #endif
 }
 
@@ -150,10 +150,10 @@ bool AllowedArtifact(const VerifiedInstallationReceipt &receipt, const Path &pat
 		return false;
 	}
 	if (receipt.kind == InstallationPackageKind::MacBundle) {
-		return receipt.packageRoot.filename() == "SleepyGram.app"
+		return receipt.packageRoot.filename() == "SAGA.app"
 			&& *path.begin() == "Contents" && path.has_parent_path();
 	}
-	return path == "SleepyGram" || path == "Updater" || path == "SleepyGramRemovalHelper"
+	return path == "SAGA" || path == "Updater" || path == "SAGARemovalHelper"
 		|| path == "build-manifest.json" || path == "LICENSE-SQLCipher.txt";
 }
 
@@ -164,7 +164,7 @@ bool RequiredArtifacts(
 	return files.contains(executable)
 		&& ((receipt.kind == InstallationPackageKind::MacBundle)
 			? files.contains("Contents/Info.plist")
-				&& files.contains("Contents/Resources/SleepyGram.icns")
+				&& files.contains("Contents/Resources/SAGA.icns")
 				&& files.contains("Contents/Resources/Telegram.rcc")
 				&& files.contains("Contents/Resources/BuildManifest.json")
 				&& files.contains("Contents/Resources/LICENSE-SQLCipher.txt")
@@ -672,7 +672,7 @@ bool WindowsPortablePaths(const VerifiedInstallationReceipt &receipt, const Path
 		Path(L"LICENSE-SQLCipher.txt"),
 		Path(L"Updater.exe"),
 		Path(L"modules/x64/d3d/d3dcompiler_47.dll"),
-		Path(L"SleepyGramRemovalHelper.exe"),
+		Path(L"SAGARemovalHelper.exe"),
 	};
 	for (const auto &artifact : receipt.artifacts) {
 		if (std::ranges::find(packaged, artifact.relativePath) == packaged.end()
@@ -726,7 +726,7 @@ std::optional<ApprovedFile> InspectWindowsArtifact(
 }
 
 std::optional<Inspection> Inspect(const VerifiedInstallationReceipt &receipt, bool forDeletion) {
-	const auto executable = Path(L"SleepyGram.exe");
+	const auto executable = Path(L"SAGA.exe");
 	const auto root = WindowsDrivePath(receipt.packageRoot);
 	const auto owner = ProcessOwner(GetCurrentProcess());
 	if (receipt.kind != InstallationPackageKind::WindowsPortable
@@ -841,7 +841,7 @@ std::optional<Digest> TicketAuthentication(
 		|| !SafeIdentity(ticket.operationId.value)) {
 		return std::nullopt;
 	}
-	auto transcript = std::string("SleepyGram installation removal handoff v1");
+	auto transcript = std::string("SAGA installation removal handoff v1");
 	AppendString(transcript, receipt.installationId.value);
 	AppendNumber(transcript, uint8_t(receipt.kind));
 	AppendPath(transcript, receipt.packageRoot);

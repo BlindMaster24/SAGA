@@ -460,13 +460,13 @@ void ChatFilters::clear() {
 
 bool ChatFilters::mentionsFolderEnabled() const {
 	return _owner->session().local().readPref<bool>(
-		"sleepygram.mentionsFolder.enabled",
+		"saga.mentionsFolder.enabled",
 		true);
 }
 
 bool ChatFilters::mentionsFolderIncludeMuted() const {
 	return _owner->session().local().readPref<bool>(
-		"sleepygram.mentionsFolder.includeMuted",
+		"saga.mentionsFolder.includeMuted",
 		true);
 }
 
@@ -475,7 +475,7 @@ void ChatFilters::setMentionsFolderEnabled(bool enabled) {
 		return;
 	}
 	_owner->session().local().writePref<bool>(
-		"sleepygram.mentionsFolder.enabled",
+		"saga.mentionsFolder.enabled",
 		enabled);
 	refreshMentionsFolder();
 }
@@ -485,7 +485,7 @@ void ChatFilters::setMentionsFolderIncludeMuted(bool includeMuted) {
 		return;
 	}
 	_owner->session().local().writePref<bool>(
-		"sleepygram.mentionsFolder.includeMuted",
+		"saga.mentionsFolder.includeMuted",
 		includeMuted);
 	refreshMentionsFolder();
 }

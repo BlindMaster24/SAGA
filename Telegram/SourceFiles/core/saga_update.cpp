@@ -1,7 +1,7 @@
-#include "core/sleepy_update.h"
+#include "core/saga_update.h"
 
 #include "core/application.h"
-#include "core/sleepy_update_install.h"
+#include "core/saga_update_install.h"
 #include "core/update_checker.h"
 #include "core/version.h"
 #include "storage/localstorage.h"
@@ -60,7 +60,7 @@ std::optional<UpdateRequest> PendingUpdate;
 		|| source.canonicalFilePath() != source.absoluteFilePath()) {
 		return false;
 	}
-	const auto staging = Updates::CreateSleepyUpdateHelperDirectory();
+	const auto staging = Updates::CreateSagaUpdateHelperDirectory();
 	if (staging.isEmpty()) {
 		return false;
 	}
@@ -70,7 +70,7 @@ std::optional<UpdateRequest> PendingUpdate;
 			QDir(staging).filePath(u"held-manifest"_q),
 			heldManifest))
 		|| !QProcess::startDetached(program, arguments, staging)) {
-		if (!Updates::RemoveSleepyUpdateHelperDirectory(staging)) {
+		if (!Updates::RemoveSagaUpdateHelperDirectory(staging)) {
 			LOG(("Update Error: could not clean up the inactive updater."));
 		}
 		return false;
@@ -115,20 +115,20 @@ std::optional<UpdateRequest> PendingUpdate;
 
 } // namespace
 
-bool CanInstallSleepyUpdate() {
+bool CanInstallSagaUpdate() {
 	const auto executable = QCoreApplication::applicationFilePath();
 	return !UpdaterDisabled() && !cManyInstance()
 		&& cDataFile().size() <= 255
 		&& QFileInfo(HelperSource(executable)).isExecutable()
-		&& Updates::SleepyUpdateInstallationSupported(executable, cWorkingDir());
+		&& Updates::SagaUpdateInstallationSupported(executable, cWorkingDir());
 }
 
-bool IsSleepyUpdateBusy() {
+bool IsSagaUpdateBusy() {
 	return Quitting() || !IsAppLaunched() || !App().canInstallReleaseUpdate();
 }
 
-bool RequestSleepyUpdate(const QString &package, quint32 version) {
-	if (!CanInstallSleepyUpdate() || IsSleepyUpdateBusy()
+bool RequestSagaUpdate(const QString &package, quint32 version) {
+	if (!CanInstallSagaUpdate() || IsSagaUpdateBusy()
 		|| PendingUpdate || version <= AppVersion
 		|| cRestarting() || cRestartingUpdate()) {
 		return false;
@@ -157,33 +157,33 @@ bool RequestSleepyUpdate(const QString &package, quint32 version) {
 	return true;
 }
 
-std::optional<int> CheckSleepyUpdateStartup(
+std::optional<int> CheckSagaUpdateStartup(
 		const QString &executable,
 		const QStringList &arguments,
 		int argc,
 		char **argv) {
-	const auto probe = arguments.indexOf(u"-sleepy-update-probe"_q);
+	const auto probe = arguments.indexOf(u"-saga-update-probe"_q);
 	if (probe > 0) {
-		const auto version = arguments.indexOf(u"--sleepy-update-expected-version"_q);
+		const auto version = arguments.indexOf(u"--saga-update-expected-version"_q);
 		const auto directory = arguments.value(probe + 1);
 		if (version <= 0 || arguments.value(version + 1) != QString::number(AppVersion)
-			|| !Updates::SleepyUpdateProbeDirectoryValid(executable, directory)) {
+			|| !Updates::SagaUpdateProbeDirectoryValid(executable, directory)) {
 			return 1;
 		}
 		return Probe(directory, argc, argv) ? 0 : 1;
 	}
 #ifdef Q_OS_WIN
-	if (const auto cleanup = arguments.indexOf(u"-sleepy-update-cleanup"_q); cleanup > 0) {
+	if (const auto cleanup = arguments.indexOf(u"-saga-update-cleanup"_q); cleanup > 0) {
 		const auto directory = arguments.value(cleanup + 1);
 		for (auto retry = 0; retry != 10; ++retry) {
-			if (Updates::RemoveSleepyUpdateHelperDirectory(directory)) {
+			if (Updates::RemoveSagaUpdateHelperDirectory(directory)) {
 				break;
 			}
 			QThread::msleep(kProbeWait);
 		}
 	}
 #endif // Q_OS_WIN
-	const auto transaction = QFileInfo(Updates::SleepyUpdateTransactionPath(executable));
+	const auto transaction = QFileInfo(Updates::SagaUpdateTransactionPath(executable));
 	if (!transaction.exists() && !transaction.isSymLink()) {
 		return std::nullopt;
 	}
@@ -197,7 +197,7 @@ std::optional<int> CheckSleepyUpdateStartup(
 	return LaunchHelper(executable, command) ? 0 : 1;
 }
 
-std::optional<bool> LaunchRequestedSleepyUpdate() {
+std::optional<bool> LaunchRequestedSagaUpdate() {
 	if (!PendingUpdate) {
 		return std::nullopt;
 	}
@@ -216,7 +216,7 @@ std::optional<bool> LaunchRequestedSleepyUpdate() {
 	if (!LaunchHelper(request.executable, command, request.heldManifest)) {
 		return false;
 	}
-	const auto intent = QDir(Updates::SleepyUpdateTransactionPath(request.executable))
+	const auto intent = QDir(Updates::SagaUpdateTransactionPath(request.executable))
 		.filePath(u"journal"_q);
 	auto elapsed = QElapsedTimer();
 	elapsed.start();
@@ -226,7 +226,7 @@ std::optional<bool> LaunchRequestedSleepyUpdate() {
 	return QFileInfo::exists(intent);
 }
 
-bool RestartSleepyGram(
+bool RestartSAGA(
 		const QString &executable,
 		const QString &workdir,
 		const QStringList &flags) {

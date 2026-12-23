@@ -30,7 +30,7 @@ MTP::AuthKeyPtr ProfileAccountStorageKey(const AccountKey &key) {
 }
 
 MTP::AuthKeyPtr ProfileSettingsStorageKey(const QByteArray &key) {
-	constexpr auto info = std::string_view("SleepyGram profile settings file v1");
+	constexpr auto info = std::string_view("SAGA profile settings file v1");
 	if (key.size() != kProfileVaultKeySize
 		|| std::ranges::all_of(key, [](char value) { return value == 0; })) {
 		return nullptr;

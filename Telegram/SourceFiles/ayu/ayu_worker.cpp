@@ -75,7 +75,7 @@ void runOnce() {
 					)).send();
 					state[id] = false;
 
-					DEBUG_LOG(("[SleepyGram] Sent offline for account with id %1").arg(id));
+					DEBUG_LOG(("[SAGA] Sent offline for account with id %1").arg(id));
 				}
 			}
 		}

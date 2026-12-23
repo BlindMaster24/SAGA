@@ -81,11 +81,11 @@ std::optional<Layout> InspectLayout(const QString &executable) {
 	layout = {
 		.kind = EA::InstallationPackageKind::MacBundle,
 		.root = QDir::cleanPath(file.absolutePath() + u"/../.."_q),
-		.helper = u"Contents/Helpers/SleepyGramRemovalHelper"_q,
+		.helper = u"Contents/Helpers/SAGARemovalHelper"_q,
 	};
 	const auto manifest = ReadManifest(layout.root + u"/Contents/Resources/BuildManifest.json"_q, u"macos-arm64");
 	const auto inventory = manifest.value(u"package"_q).toObject().value(u"removal_inventory"_q).toArray();
-	if (executable != layout.root + u"/Contents/MacOS/SleepyGram"_q || inventory.isEmpty()) {
+	if (executable != layout.root + u"/Contents/MacOS/SAGA"_q || inventory.isEmpty()) {
 		return std::nullopt;
 	}
 	auto signature = QProcess();
@@ -121,8 +121,8 @@ std::optional<Layout> InspectLayout(const QString &executable) {
 	layout = {
 		.kind = EA::InstallationPackageKind::WindowsPortable,
 		.root = file.absolutePath(),
-		.helper = u"SleepyGramRemovalHelper.exe"_q,
-		.files = { u"SleepyGram.exe"_q, u"build-manifest.json"_q, u"LICENSE-SQLCipher.txt"_q },
+		.helper = u"SAGARemovalHelper.exe"_q,
+		.files = { u"SAGA.exe"_q, u"build-manifest.json"_q, u"LICENSE-SQLCipher.txt"_q },
 	};
 	if (file.fileName() != layout.files.front()
 		|| ReadManifest(layout.root + u"/build-manifest.json"_q, u"windows-x64").isEmpty()) {
@@ -139,8 +139,8 @@ std::optional<Layout> InspectLayout(const QString &executable) {
 	layout = {
 		.kind = EA::InstallationPackageKind::LinuxPortable,
 		.root = file.absolutePath(),
-		.helper = u"SleepyGramRemovalHelper"_q,
-		.files = { u"SleepyGram"_q, u"build-manifest.json"_q, u"LICENSE-SQLCipher.txt"_q },
+		.helper = u"SAGARemovalHelper"_q,
+		.files = { u"SAGA"_q, u"build-manifest.json"_q, u"LICENSE-SQLCipher.txt"_q },
 	};
 	if (file.fileName() != layout.files.front()
 		|| ReadManifest(layout.root + u"/build-manifest.json"_q, u"linux-x64").isEmpty()) {

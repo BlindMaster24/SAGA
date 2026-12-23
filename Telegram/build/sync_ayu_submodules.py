@@ -67,9 +67,9 @@ def main() -> int:
         run(
             path,
             "-c",
-            "user.name=SleepyGram Builder",
+            "user.name=SAGA Builder",
             "-c",
-            "user.email=builder@sleepygram.local",
+            "user.email=builder@saga.local",
             "merge",
             "--no-edit",
             commit,

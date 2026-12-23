@@ -120,7 +120,7 @@ void SendProgressManager::send(const Key &key, int progress) {
 
 	// AyuGram sendUploadProgress
 	if (!Ayu::GhostExceptions::ShouldSendUploadProgress(_session, key.history)) {
-		DEBUG_LOG(("[SleepyGram] Don't send upload progress"));
+		DEBUG_LOG(("[SAGA] Don't send upload progress"));
 		return;
 	}
 

@@ -1,5 +1,5 @@
 /*
-This file is part of SleepyGram Desktop,
+This file is part of SAGA Desktop,
 an unofficial client based on AyuGram Desktop and Telegram Desktop.
 
 For license and copyright information please follow this link:
@@ -49,7 +49,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 namespace Ayu::ReplyLater {
 namespace {
 
-constexpr auto kPrefKey = std::string_view("sleepygram.replyLater.v1");
+constexpr auto kPrefKey = std::string_view("saga.replyLater.v1");
 constexpr auto kPollIntervalMs = crl::time(15 * 1000);
 
 rpl::event_stream<not_null<Main::Session*>> &ChangesStream() {

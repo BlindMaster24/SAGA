@@ -16,7 +16,7 @@ namespace Builder {
 class SectionBuilder;
 } // namespace Builder
 
-void BuildSleepyTools(Builder::SectionBuilder &builder);
+void BuildSagaTools(Builder::SectionBuilder &builder);
 void ShowAccountTransferWizard(not_null<Window::SessionController*> controller);
 
 } // namespace Settings

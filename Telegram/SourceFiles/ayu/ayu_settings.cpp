@@ -379,10 +379,10 @@ bool parseSettingsTransfer(
 			"format", "version", "settings", "accountSettings", "filters", "exclusions",
 		};
 		if (!hasExactKeys(bundle, rootKeys)
-			|| bundle.at("format") != "SleepyGram.settings"
+			|| bundle.at("format") != "SAGA.settings"
 			|| !bundle.at("version").is_number_integer()
 			|| bundle.at("version") != 1) {
-			*error = u"This is not a supported SleepyGram settings file."_q;
+			*error = u"This is not a supported SAGA settings file."_q;
 			return false;
 		}
 		const auto &preferences = bundle.at("settings");
@@ -984,17 +984,17 @@ void AyuSettings::load() {
 			});
 			p["useGlobalGhostMode"] = true;
 
-			LOG(("SleepyGram settings: migrated ghost mode settings to per-account format"));
+			LOG(("SAGA settings: migrated ghost mode settings to per-account format"));
 		}
 
 		try {
 			from_json(p, settings);
 			settings._scopedGlobalWritable = scoped;
 		} catch (...) {
-			LOG(("SleepyGram settings: failed to parse settings file"));
+			LOG(("SAGA settings: failed to parse settings file"));
 		}
 	} catch (...) {
-		LOG(("SleepyGram settings: failed to read settings file (not json-like)"));
+		LOG(("SAGA settings: failed to read settings file (not json-like)"));
 	}
 
 	if (cGhost()) {
@@ -1029,7 +1029,7 @@ void AyuSettings::save() {
 		const auto globals = QByteArray::fromStdString(p.dump());
 		if (!Ayu::Preferences::ValidateScopedGlobalPreferences(globals)
 			|| !Local::writeScopedPreferences(globals)) {
-			LOG(("SleepyGram settings: failed to save scoped settings"));
+			LOG(("SAGA settings: failed to save scoped settings"));
 		}
 		return;
 	}
@@ -1086,7 +1086,7 @@ QByteArray AyuSettings::exportTransfer(uint64 accountId) {
 		}
 	}
 	return QByteArray::fromStdString(json{
-		{ "format", "SleepyGram.settings" },
+		{ "format", "SAGA.settings" },
 		{ "version", 1 },
 		{ "settings", std::move(preferences) },
 		{ "accountSettings", {{ "ghostMode", ghostSettings }} },
@@ -1187,7 +1187,7 @@ bool AyuSettings::applyTransfer(const QByteArray &data, uint64 accountId) {
 	}
 	if (!AyuDatabase::replaceAllRegexFilters(parsed.filters, parsed.exclusions)) {
 		if (!restoreSettingsFile(previousSettingsFileExists, previousSettingsFile)) {
-			LOG(("SleepyGram settings: could not restore settings file after filter import failure"));
+			LOG(("SAGA settings: could not restore settings file after filter import failure"));
 		}
 		return false;
 	}
@@ -1235,13 +1235,13 @@ bool AyuSettings::applyTransfer(const QByteArray &data, uint64 accountId) {
 				settings._ghostAccounts.erase(liveGhostKey);
 			}
 		} catch (const std::exception &) {
-			LOG(("SleepyGram settings: failed to restore live settings after apply failure"));
+			LOG(("SAGA settings: failed to restore live settings after apply failure"));
 		}
 		if (!AyuDatabase::replaceAllRegexFilters(previousFilters, previousExclusions)) {
-			LOG(("SleepyGram settings: failed to restore filters after settings apply failure"));
+			LOG(("SAGA settings: failed to restore filters after settings apply failure"));
 		}
 		if (!restoreSettingsFile(previousSettingsFileExists, previousSettingsFile)) {
-			LOG(("SleepyGram settings: failed to restore settings after apply failure"));
+			LOG(("SAGA settings: failed to restore settings after apply failure"));
 		}
 		return false;
 	}
@@ -1379,7 +1379,7 @@ void AyuSettings::saveScopedAccounts() {
 			binding.root, userId, local->scopedPreferencesKey(), payload)) {
 			binding.persisted = std::move(payload);
 		} else {
-			LOG(("SleepyGram settings: failed to save scoped account preferences"));
+			LOG(("SAGA settings: failed to save scoped account preferences"));
 		}
 	}
 }

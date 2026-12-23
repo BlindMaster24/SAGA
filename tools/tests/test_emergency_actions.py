@@ -38,7 +38,7 @@ def main() -> None:
         [*pkg_config, "--libs", "libcrypto"], text=True,
     ))
     flags = ["-std=c++20", "-pthread", "-I", str(ROOT), *crypto_flags]
-    with tempfile.TemporaryDirectory(prefix="sleepygram-emergency-tests-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="saga-emergency-tests-") as temporary:
         directory = Path(temporary)
         objects = []
         for name in MODEL_SOURCES:

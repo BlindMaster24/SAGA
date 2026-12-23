@@ -28,14 +28,14 @@ namespace {
 using namespace Ayu::ProfileSets;
 
 constexpr auto kCrashCode = 41;
-constexpr auto kProfileFixturePrefix = "sleepygram-migration-cas-fixture-";
+constexpr auto kProfileFixturePrefix = "saga-migration-cas-fixture-";
 constexpr auto kLegacyProfileMarker
-	= "sleepygram-profile-migration-workspace-v1\n";
+	= "saga-profile-migration-workspace-v1\n";
 
 std::filesystem::path NewWorkspacePath(const char *label) {
 	const auto suffix = std::chrono::steady_clock::now()
 		.time_since_epoch().count();
-	const auto name = std::string("sleepygram-migration-fixture-")
+	const auto name = std::string("saga-migration-fixture-")
 		+ label
 		+ '-'
 		+ std::to_string(suffix);

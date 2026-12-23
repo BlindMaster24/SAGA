@@ -1,9 +1,9 @@
-#define MyAppShortName "SleepyGram"
-#define MyAppName "SleepyGram Desktop"
-#define MyAppPublisher "SleepyGram"
-#define MyAppURL "https://github.com/slpkbt/SleepyGram"
-#define MyAppExeName "SleepyGram.exe"
-#define MyAppId "09F8EFBD-99A0-4326-9A2F-2694574B75CB"
+#define MyAppShortName "SAGA"
+#define MyAppName "SAGA Desktop"
+#define MyAppPublisher "SAGA"
+#define MyAppURL "https://github.com/BlindMaster24/SAGA"
+#define MyAppExeName "SAGA.exe"
+#define MyAppId "C36DD448-0DD7-4EEF-B2AB-EE4DD490D378"
 #define CurrentYear GetDateTimeString('yyyy','','')
 
 [Setup]
@@ -19,12 +19,13 @@ AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 DefaultDirName={userappdata}\{#MyAppName}
+UsePreviousAppDir=no
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 OutputDir={#ReleasePath}
 SetupIconFile={#SourcePath}..\Resources\art\icon256.ico
 UninstallDisplayName={#MyAppName}
-UninstallDisplayIcon={app}\SleepyGram.exe
+UninstallDisplayIcon={app}\SAGA.exe
 Compression=lzma
 SolidCompression=yes
 DisableStartupPrompt=yes
@@ -38,11 +39,11 @@ SignTool=sha256
 
 #ifndef MyOutputBaseFilename
   #if MyBuildTarget == "winarm"
-    #define MyOutputBaseFilename "sleepygramsetup-arm64." + MyAppVersionFull
+    #define MyOutputBaseFilename "sagasetup-arm64." + MyAppVersionFull
   #elif MyBuildTarget == "win64"
-    #define MyOutputBaseFilename "sleepygramsetup-x64." + MyAppVersionFull
+    #define MyOutputBaseFilename "sagasetup-x64." + MyAppVersionFull
   #else
-    #define MyOutputBaseFilename "sleepygramsetup." + MyAppVersionFull
+    #define MyOutputBaseFilename "sagasetup." + MyAppVersionFull
   #endif
 #endif
 OutputBaseFilename={#MyOutputBaseFilename}
@@ -78,7 +79,7 @@ Name: "ua";      MessagesFile: "compiler:Languages\Ukrainian.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "{#ReleasePath}\SleepyGram.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#ReleasePath}\SAGA.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#ReleasePath}\Updater.exe"; DestDir: "{app}"; Flags: ignoreversion
 #if MyBuildTarget != "winarm"
 Source: "{#ReleasePath}\{#ModulesFolder}\d3d\d3dcompiler_47.dll"; DestDir: "{app}\{#ModulesFolder}\d3d"; Flags: ignoreversion

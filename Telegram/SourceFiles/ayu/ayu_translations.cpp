@@ -1,9 +1,9 @@
-// This is the source code of SleepyGram for Desktop.
+// This is the source code of SAGA for Desktop.
 //
 // We do not and cannot prevent the use of our code,
 // but be respectful and credit the original author.
 //
-// Copyright @SleepyGram, 2026
+// Copyright @SAGA, 2026
 #include "ayu/ayu_translations.h"
 
 #include "base/basic_types.h"
@@ -57,7 +57,7 @@ const auto kPackResourcePrefix = u":/gui/langs/ayu/"_q;
 const auto kStateFileName = u"state.json"_q;
 const auto kPacksDirectoryName = u"packs"_q;
 const auto kAyuPrefix = "ayu_"_cs;
-const auto kSleepyPrefix = "lng_sleepy_"_cs;
+const auto kSagaPrefix = "lng_saga_"_cs;
 
 [[nodiscard]] QString CanonicalLocale(QString value) {
 	return value.trimmed().toLower();
@@ -129,7 +129,7 @@ const auto kSleepyPrefix = "lng_sleepy_"_cs;
 [[nodiscard]] bool IsCanonicalKey(const QByteArray &key) {
 	if (key.size() > kMaxKeyLength
 		|| (!key.startsWith(kAyuPrefix)
-			&& !key.startsWith(kSleepyPrefix))) {
+			&& !key.startsWith(kSagaPrefix))) {
 		return false;
 	}
 	for (const auto ch : key) {
@@ -395,7 +395,7 @@ public:
 		auto request = QNetworkRequest(url);
 		request.setHeader(
 			QNetworkRequest::UserAgentHeader,
-			u"SleepyGram/"_q + QString::fromLatin1(AppVersionStr));
+			u"SAGA/"_q + QString::fromLatin1(AppVersionStr));
 		request.setTransferTimeout(
 			url.path().endsWith(u"manifest.json"_q)
 				? kManifestTimeout
@@ -724,8 +724,8 @@ std::optional<Lang::Instance::Overlay> ParsePack(
 	for (auto i = object->begin(); i != object->end(); ++i) {
 		const auto keyText = i.key();
 		if (!keyText.startsWith(u"ayu_"_q)
-			&& !keyText.startsWith(u"lng_sleepy_"_q)) {
-			return fail(u"Pack key is outside SleepyGram namespace"_q);
+			&& !keyText.startsWith(u"lng_saga_"_q)) {
+			return fail(u"Pack key is outside SAGA namespace"_q);
 		}
 		const auto key = keyText.toLatin1();
 		if (keyText.size() > kMaxKeyLength
@@ -769,7 +769,7 @@ std::optional<Lang::Instance::Overlay> ParsePack(
 		++count;
 	}
 	if (count == 0) {
-		return fail(u"Pack has no known SleepyGram keys"_q);
+		return fail(u"Pack has no known SAGA keys"_q);
 	}
 	if (knownKeys) {
 		*knownKeys = count;
@@ -782,8 +782,8 @@ std::optional<Lang::Instance::Overlay> ParsePack(
 
 std::vector<QUrl> DefaultManifestUrls() {
 	return {
-		QUrl(u"https://raw.githubusercontent.com/slpkbt/SleepyGram/l10n/ayu/manifest.json"_q),
-		QUrl(u"https://cdn.jsdelivr.net/gh/slpkbt/SleepyGram@l10n/ayu/manifest.json"_q),
+		QUrl(u"https://raw.githubusercontent.com/BlindMaster24/SAGA/l10n/ayu/manifest.json"_q),
+		QUrl(u"https://cdn.jsdelivr.net/gh/BlindMaster24/SAGA@l10n/ayu/manifest.json"_q),
 	};
 }
 

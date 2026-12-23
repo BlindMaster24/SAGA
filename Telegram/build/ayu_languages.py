@@ -20,14 +20,14 @@ import tempfile
 from pathlib import Path
 
 SCHEMA = 1
-CUSTOM_PREFIXES = ("ayu_", "lng_sleepy_")
+CUSTOM_PREFIXES = ("ayu_", "lng_saga_")
 PLURAL_FORMS = ("zero", "one", "two", "few", "many", "other")
 MAX_PACK_SIZE = 256 * 1024
 MAX_VALUE_SIZE = 8192
 MAX_MANIFEST_SIZE = 64 * 1024
 LOCALE_RE = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
 KEY_RE = re.compile(
-    r"^(?:ayu_|lng_sleepy_)[A-Za-z0-9_]+"
+    r"^(?:ayu_|lng_saga_)[A-Za-z0-9_]+"
     r"(?:#(?:zero|one|two|few|many|other))?$"
 )
 

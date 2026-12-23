@@ -47,21 +47,21 @@ struct Fixture final {
 		auto paths = std::vector<std::u8string>();
 		switch (kind) {
 		case Kind::WindowsPortable:
-			receipt.packageRoot = Path(u8"C:\\Synthetic Location\\SleepyGram");
-			paths = { u8"SleepyGram.exe", u8"build-manifest.json", u8"LICENSE-SQLCipher.txt",
+			receipt.packageRoot = Path(u8"C:\\Synthetic Location\\SAGA");
+			paths = { u8"SAGA.exe", u8"build-manifest.json", u8"LICENSE-SQLCipher.txt",
 				u8"modules/x64/d3d/d3dcompiler_47.dll" };
 			break;
 		case Kind::MacBundle:
-			receipt.packageRoot = Path(u8"/synthetic user/Сон/SleepyGram.app");
-			paths = { u8"Contents/MacOS/SleepyGram", u8"Contents/Info.plist",
+			receipt.packageRoot = Path(u8"/synthetic user/Сон/SAGA.app");
+			paths = { u8"Contents/MacOS/SAGA", u8"Contents/Info.plist",
 				u8"Contents/Resources/BuildManifest.json",
 				u8"Contents/Resources/LICENSE-SQLCipher.txt",
-				u8"Contents/Resources/SleepyGram.icns",
+				u8"Contents/Resources/SAGA.icns",
 				u8"Contents/Resources/Telegram.rcc" };
 			break;
 		default:
 			receipt.packageRoot = Path(u8"/synthetic user/portable");
-			paths = { u8"SleepyGram", u8"build-manifest.json", u8"LICENSE-SQLCipher.txt" };
+			paths = { u8"SAGA", u8"build-manifest.json", u8"LICENSE-SQLCipher.txt" };
 			break;
 		}
 		for (const auto &path : paths) {
@@ -139,30 +139,30 @@ void RejectUnsafeReceipts() {
 	portable.receipt.artifacts.pop_back();
 	Check("encoder-requires-package-identity-artifacts", !portable.encode());
 	auto mac = Fixture(Kind::MacBundle);
-	mac.receipt.packageRoot = Path("/synthetic//SleepyGram.app");
+	mac.receipt.packageRoot = Path("/synthetic//SAGA.app");
 	Check("encoder-rejects-repeated-separators", !mac.encode());
-	mac.receipt.packageRoot = Path("/synthetic/../SleepyGram.app");
+	mac.receipt.packageRoot = Path("/synthetic/../SAGA.app");
 	Check("encoder-rejects-imported-root-traversal", !mac.encode());
 	mac.receipt.packageRoot = Path("/synthetic/Another.app");
 	Check("encoder-requires-the-supported-mac-bundle-name", !mac.encode());
-	mac.receipt.packageRoot = Path("/synthetic/SleepyGram.app");
+	mac.receipt.packageRoot = Path("/synthetic/SAGA.app");
 	mac.receipt.artifacts.push_back({ Path("Contents/../foreign"), Marker(99) });
 	Check("encoder-rejects-cross-bundle-traversal", !mac.encode());
 
 	auto windows = Fixture(Kind::WindowsPortable);
-	windows.receipt.packageRoot = Path(u8"\\\\server\\share\\SleepyGram");
+	windows.receipt.packageRoot = Path(u8"\\\\server\\share\\SAGA");
 	Check("encoder-rejects-windows-unc-root", !windows.encode());
-	windows.receipt.packageRoot = Path(u8"\\\\?\\C:\\Synthetic\\SleepyGram");
+	windows.receipt.packageRoot = Path(u8"\\\\?\\C:\\Synthetic\\SAGA");
 	Check("encoder-rejects-windows-device-root-spelling", !windows.encode());
-	windows.receipt.packageRoot = Path(u8"C:/Synthetic/SleepyGram");
+	windows.receipt.packageRoot = Path(u8"C:/Synthetic/SAGA");
 	Check("encoder-rejects-alternate-windows-root-separators", !windows.encode());
 	windows.receipt.packageRoot = Path(u8"C:\\Synthetic\\CON.txt");
 	Check("encoder-rejects-windows-reserved-device-components", !windows.encode());
-	windows.receipt.packageRoot = Path(u8"C:\\Synthetic\\SleepyGram:alternate");
+	windows.receipt.packageRoot = Path(u8"C:\\Synthetic\\SAGA:alternate");
 	Check("encoder-rejects-windows-alternate-data-stream-names", !windows.encode());
-	windows.receipt.packageRoot = Path(u8"C:\\Synthetic\\SleepyGram.");
+	windows.receipt.packageRoot = Path(u8"C:\\Synthetic\\SAGA.");
 	Check("encoder-rejects-windows-trailing-dot-alias", !windows.encode());
-	windows.receipt.packageRoot = Path(u8"C:\\Synthetic\\SleepyGram");
+	windows.receipt.packageRoot = Path(u8"C:\\Synthetic\\SAGA");
 	windows.receipt.artifacts.back().relativePath = Path(u8"modules\\x64\\d3d\\d3dcompiler_47.dll");
 	Check("encoder-rejects-noncanonical-artifact-separators", !windows.encode());
 

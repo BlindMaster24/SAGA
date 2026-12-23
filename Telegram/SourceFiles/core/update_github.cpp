@@ -70,7 +70,7 @@ std::optional<GithubRelease> ParseGithubRelease(
 	if (!suffix) {
 		return GithubRelease{ quint32(version), {} };
 	}
-	const auto name = QStringLiteral("SleepyGram-update-") + QString::fromLatin1(suffix)
+	const auto name = QStringLiteral("SAGA-update-") + QString::fromLatin1(suffix)
 		+ QStringLiteral(".tdup");
 	auto found = QUrl();
 	for (const auto &entry : object.value(QStringLiteral("assets")).toArray()) {
@@ -82,7 +82,7 @@ std::optional<GithubRelease> ParseGithubRelease(
 			continue;
 		}
 		const auto url = QUrl(asset.value(QStringLiteral("browser_download_url")).toString());
-		const auto path = QStringLiteral("/slpkbt/SleepyGram/releases/download/")
+		const auto path = QStringLiteral("/BlindMaster24/SAGA/releases/download/")
 			+ tag + '/' + name;
 		if (!found.isEmpty()
 			|| !url.isValid()

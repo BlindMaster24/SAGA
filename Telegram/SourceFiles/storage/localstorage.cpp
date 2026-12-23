@@ -94,7 +94,7 @@ int32 _oldSettingsVersion = 0;
 bool _settingsRewriteNeeded = false;
 bool _settingsWriteAllowed = false;
 bool _scopedSettings = false;
-const auto kScopedPreferencesName = u"sleepy-preferences"_q;
+const auto kScopedPreferencesName = u"saga-preferences"_q;
 
 enum class WriteMapWhen {
 	Now,
@@ -678,7 +678,7 @@ const QString &readAutoupdatePrefixRaw() {
 			return AutoupdatePrefix(value);
 		}
 	}
-	return AutoupdatePrefix("https://updates.sleepygram.invalid/");
+	return AutoupdatePrefix("https://updates.saga.invalid/");
 }
 
 void writeAutoupdatePrefix(const QString &prefix) {
@@ -687,7 +687,7 @@ void writeAutoupdatePrefix(const QString &prefix) {
 	}
 
 	const auto current = readAutoupdatePrefixRaw();
-    const auto fixedPrefix = QString::fromStdString("https://updates.sleepygram.invalid/");
+    const auto fixedPrefix = QString::fromStdString("https://updates.saga.invalid/");
 	if (current != fixedPrefix) {
 		AutoupdatePrefix(fixedPrefix);
 		QFile f(autoupdatePrefixFile());

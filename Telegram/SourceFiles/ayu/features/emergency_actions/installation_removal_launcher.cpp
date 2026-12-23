@@ -107,7 +107,7 @@ int Remaining(Clock::time_point deadline) {
 #if defined(__APPLE__) || defined(__linux__)
 using Stat = struct stat;
 constexpr auto kDirectoryFlags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
-constexpr auto kHelperFilename = "sleepygram-remove";
+constexpr auto kHelperFilename = "saga-remove";
 
 class Descriptor final {
 public:
@@ -223,7 +223,7 @@ std::unique_ptr<StagedHelper> StageHelper(
 	if (ec || !SafePath(parent) || Within(parent, package)) {
 		return nullptr;
 	}
-	auto name = (parent / "sleepygram-remove.XXXXXX").native();
+	auto name = (parent / "saga-remove.XXXXXX").native();
 	if (!mkdtemp(name.data())) {
 		return nullptr;
 	}
@@ -524,7 +524,7 @@ Result LaunchNative(
 }
 #elif defined(_WIN32)
 
-constexpr auto kHelperFilename = L"sleepygram-remove.exe";
+constexpr auto kHelperFilename = L"saga-remove.exe";
 constexpr auto kParentAccess = SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION;
 
 class Handle final {
@@ -761,7 +761,7 @@ std::shared_ptr<StagedHelper> StageHelper(
 		return nullptr;
 	}
 	constexpr auto digits = std::wstring_view(L"0123456789abcdef");
-	auto name = std::wstring(L"sleepygram-remove.");
+	auto name = std::wstring(L"saga-remove.");
 	for (const auto byte : nonce) {
 		name.push_back(digits[byte >> 4]);
 		name.push_back(digits[byte & 15]);

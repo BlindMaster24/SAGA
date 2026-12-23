@@ -5,7 +5,7 @@ the official desktop application for the Telegram messaging service.
 For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
-#include "core/sleepy_update_install.h"
+#include "core/saga_update_install.h"
 
 #include "core/update_channel.h"
 #include "core/update_keys.h"
@@ -58,22 +58,22 @@ constexpr auto kProbeTimeout = 60000;
 constexpr auto kReleaseTimeout = 15000;
 constexpr auto kPollInterval = 100;
 
-constexpr auto kStateName = u".sleepy-update";
+constexpr auto kStateName = u".saga-update";
 constexpr auto kTransactionName = u"transaction";
 constexpr auto kJournalName = u"journal";
 constexpr auto kStageName = u"stage";
 constexpr auto kBackupName = u"backup";
-constexpr auto kTempPrefix = u"sleepygram-updater-";
+constexpr auto kTempPrefix = u"saga-updater-";
 
 #ifdef Q_OS_MACOS
-constexpr auto kBundleName = u"SleepyGram.app";
-constexpr auto kExecutableName = u"Contents/MacOS/SleepyGram";
+constexpr auto kBundleName = u"SAGA.app";
+constexpr auto kExecutableName = u"Contents/MacOS/SAGA";
 constexpr auto kUpdaterName = u"Contents/Frameworks/Updater";
 #elif defined Q_OS_WIN
-constexpr auto kExecutableName = u"SleepyGram.exe";
+constexpr auto kExecutableName = u"SAGA.exe";
 constexpr auto kUpdaterName = u"Updater.exe";
 constexpr auto kAppFiles = std::array{
-	u"SleepyGramRemovalHelper.exe",
+	u"SAGARemovalHelper.exe",
 	u"LICENSE-SQLCipher.txt",
 	u"build-manifest.json",
 	u"modules/x64/d3d/d3dcompiler_47.dll",
@@ -86,10 +86,10 @@ constexpr auto kAppDirectories = std::array{
 	u"modules/x64/d3d",
 };
 #else // Q_OS_MACOS || Q_OS_WIN
-constexpr auto kExecutableName = u"SleepyGram";
+constexpr auto kExecutableName = u"SAGA";
 constexpr auto kUpdaterName = u"Updater";
 constexpr auto kAppFiles = std::array{
-	u"SleepyGramRemovalHelper",
+	u"SAGARemovalHelper",
 	u"LICENSE-SQLCipher.txt",
 	u"build-manifest.json",
 	kUpdaterName,
@@ -520,7 +520,7 @@ struct HelperDirectoryCleanup {
 
 HelperDirectoryCleanup::~HelperDirectoryCleanup() {
 	if (!path.isEmpty()) {
-		RemoveSleepyUpdateHelperDirectory(path);
+		RemoveSagaUpdateHelperDirectory(path);
 	}
 }
 
@@ -640,7 +640,7 @@ HelperDirectoryCleanup::~HelperDirectoryCleanup() {
 #ifdef Q_OS_WIN
 	const auto helperDirectory = QCoreApplication::applicationDirPath();
 	if (IsTemporaryHelperDirectory(helperDirectory)) {
-		args << QStringLiteral("-sleepy-update-cleanup") << helperDirectory;
+		args << QStringLiteral("-saga-update-cleanup") << helperDirectory;
 	}
 #endif // Q_OS_WIN
 	const auto cwd = workDir.isEmpty() ? QDir::homePath() : workDir;
@@ -673,7 +673,7 @@ HelperDirectoryCleanup::~HelperDirectoryCleanup() {
 	auto validPid = false;
 	const auto pid = args[3].toLongLong(&validPid);
 	const auto key = args[4];
-	const auto suffix = QStringLiteral("/Contents/MacOS/SleepyGram");
+	const auto suffix = QStringLiteral("/Contents/MacOS/SAGA");
 	const auto bundle = executable.chopped(
 		executable.endsWith(suffix) ? suffix.size() : 0);
 	if (bundle == executable
@@ -683,7 +683,7 @@ HelperDirectoryCleanup::~HelperDirectoryCleanup() {
 		|| (!args[2].isEmpty() && !QFileInfo(workDir).isDir())
 		|| !validPid
 		|| !ValidKey(key)) {
-		error = QStringLiteral("The SleepyGram restart arguments are invalid.");
+		error = QStringLiteral("The SAGA restart arguments are invalid.");
 		return 1;
 	}
 	auto launch = AppArguments(workDir, key);
@@ -692,7 +692,7 @@ HelperDirectoryCleanup::~HelperDirectoryCleanup() {
 			&& flag != QStringView(u"-autostart")
 			&& flag != QStringView(u"-debug")
 			&& flag != QStringView(u"-startintray")) {
-			error = QStringLiteral("An unsupported SleepyGram restart option was requested.");
+			error = QStringLiteral("An unsupported SAGA restart option was requested.");
 			return 1;
 		}
 		launch.append(flag);
@@ -700,7 +700,7 @@ HelperDirectoryCleanup::~HelperDirectoryCleanup() {
 	const auto cwd = workDir.isEmpty() ? QDir::homePath() : workDir;
 	if (!WaitForParent(pid)
 		|| !QProcess::startDetached(executable, launch, cwd)) {
-		error = QStringLiteral("Could not restart SleepyGram.");
+		error = QStringLiteral("Could not restart SAGA.");
 		return 1;
 	}
 	return 0;
@@ -853,7 +853,7 @@ HelperDirectoryCleanup::~HelperDirectoryCleanup() {
 			QStringLiteral("--verify"),
 			QStringLiteral("--deep"),
 			QStringLiteral("--strict"),
-			QStringLiteral("-R=identifier \"com.sleepygram.desktop\""),
+			QStringLiteral("-R=identifier \"com.blindmaster24.saga\""),
 			bundle,
 		});
 	if (!codesign.waitForFinished(30000)) {
@@ -891,7 +891,7 @@ HelperDirectoryCleanup::~HelperDirectoryCleanup() {
 		QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
 	const auto staged = StagedBundle(location);
 	if (entries != QStringList{ QStringView(kBundleName).toString() }) {
-		return Fail(error, "The staged macOS update must contain one SleepyGram bundle.");
+		return Fail(error, "The staged macOS update must contain one SAGA bundle.");
 	}
 	if (!CheckBundle(staged, true, error) || !CheckBundle(location.bundle, false, error)) {
 		return false;
@@ -938,7 +938,7 @@ HelperDirectoryCleanup::~HelperDirectoryCleanup() {
 	if (OriginalBundle(location.bundle, journal)) {
 		return SyncDirectory(location.root) && SyncDirectory(location.stage);
 	} else if (!OriginalBundle(StagedBundle(location), journal)) {
-		return Fail(error, "The original SleepyGram bundle could not be located.");
+		return Fail(error, "The original SAGA bundle could not be located.");
 	}
 	return SwapBundle(location, error);
 }
@@ -1246,8 +1246,8 @@ HelperDirectoryCleanup::~HelperDirectoryCleanup() {
 		quint64 targetVersion,
 		QString &error) {
 	auto probeArgs = AppArguments(journal.workDir, journal.key);
-	probeArgs << QStringLiteral("-sleepy-update-probe") << location.transaction
-		<< QStringLiteral("--sleepy-update-expected-version") << QString::number(targetVersion);
+	probeArgs << QStringLiteral("-saga-update-probe") << location.transaction
+		<< QStringLiteral("--saga-update-expected-version") << QString::number(targetVersion);
 	auto probe = QProcess();
 	probe.setProgram(location.executable);
 	probe.setArguments(probeArgs);
@@ -1297,7 +1297,7 @@ HelperDirectoryCleanup::~HelperDirectoryCleanup() {
 		const QString &key,
 		QString &error) {
 	if (!SafeInstallation(location) || !SafeWorkDir(location, workDir)) {
-		return Fail(error, "This SleepyGram installation cannot update in place.");
+		return Fail(error, "This SAGA installation cannot update in place.");
 	}
 	if (!CreatePrivateDirectory(location.stage)
 		|| !CreatePrivateDirectory(location.backup)) {
@@ -1363,12 +1363,12 @@ MacUpdatePreflight PreflightMacUpdate(const VerifiedUpdate &update, QString &err
 }
 #endif // Q_OS_MACOS
 
-QString SleepyUpdateTransactionPath(const QString &executable) {
+QString SagaUpdateTransactionPath(const QString &executable) {
 	const auto location = GetLocation(executable);
 	return location ? location->transaction : QString();
 }
 
-bool SleepyUpdateInstallationSupported(
+bool SagaUpdateInstallationSupported(
 		const QString &executable,
 		const QString &workDir) {
 	const auto location = GetLocation(executable);
@@ -1380,7 +1380,7 @@ bool SleepyUpdateInstallationSupported(
 		&& PathKind(location->transaction) == Kind::Missing;
 }
 
-bool SleepyUpdateProbeDirectoryValid(const QString &executable, const QString &directory) {
+bool SagaUpdateProbeDirectoryValid(const QString &executable, const QString &directory) {
 	const auto location = GetLocation(executable);
 	if (!location || Absolute(directory) != location->transaction || !PrivateTree(*location)) {
 		return false;
@@ -1389,7 +1389,7 @@ bool SleepyUpdateProbeDirectoryValid(const QString &executable, const QString &d
 	return journal && journal->phase == Phase::Prepared;
 }
 
-QString CreateSleepyUpdateHelperDirectory() {
+QString CreateSagaUpdateHelperDirectory() {
 	const auto temp = TempDirectory();
 	if (temp.isEmpty() || !SafeDirectories(temp)) {
 		return {};
@@ -1401,7 +1401,7 @@ QString CreateSleepyUpdateHelperDirectory() {
 	return CreatePrivateDirectory(path) ? path : QString();
 }
 
-bool RemoveSleepyUpdateHelperDirectory(const QString &directory) {
+bool RemoveSagaUpdateHelperDirectory(const QString &directory) {
 	const auto path = Absolute(directory);
 	if (!IsTemporaryHelperDirectory(path)) {
 		return !path.isEmpty() && PathKind(path) == Kind::Missing;
@@ -1421,7 +1421,7 @@ bool RemoveSleepyUpdateHelperDirectory(const QString &directory) {
 	return QDir().rmdir(path);
 }
 
-int RunSleepyUpdater(const QStringList &args, QString &error) {
+int RunSagaUpdater(const QStringList &args, QString &error) {
 	const auto cleanup = HelperDirectoryCleanup{ QCoreApplication::applicationDirPath() };
 #ifdef Q_OS_MACOS
 	if (!args.isEmpty() && args.front() == QStringView(u"--restart")) {
@@ -1469,7 +1469,7 @@ int RunSleepyUpdater(const QStringList &args, QString &error) {
 			error = QStringLiteral("Could not create the update journal directory.");
 			if (PathKind(location->transaction) == Kind::Missing
 				&& !Relaunch(*location, workDir, key)) {
-				error = QStringLiteral("Could not create the journal or restart SleepyGram.");
+				error = QStringLiteral("Could not create the journal or restart SAGA.");
 			}
 			return 1;
 		}
@@ -1493,7 +1493,7 @@ int RunSleepyUpdater(const QStringList &args, QString &error) {
 			return 1;
 		}
 		if (!WaitForParent(pid)) {
-			error = QStringLiteral("SleepyGram did not exit before the update deadline.");
+			error = QStringLiteral("SAGA did not exit before the update deadline.");
 			auto cleanupError = QString();
 			if (!Retire(*location, cleanupError) || !cleanupError.isEmpty()) {
 				error = cleanupError;
@@ -1511,7 +1511,7 @@ int RunSleepyUpdater(const QStringList &args, QString &error) {
 			error = QStringLiteral("Could not complete the requested update.");
 		}
 	} else if (apply && !WaitForParent(pid)) {
-		error = QStringLiteral("SleepyGram did not exit before the recovery deadline.");
+		error = QStringLiteral("SAGA did not exit before the recovery deadline.");
 		return 1;
 	}
 	if (PathKind(location->transaction) != Kind::Missing) {
@@ -1524,7 +1524,7 @@ int RunSleepyUpdater(const QStringList &args, QString &error) {
 		}
 	}
 	if (!Relaunch(*location, workDir, key)) {
-		error = QStringLiteral("Could not restart SleepyGram.");
+		error = QStringLiteral("Could not restart SAGA.");
 		return 1;
 	}
 	if (apply && !applied) {

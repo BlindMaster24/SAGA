@@ -18,9 +18,9 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-TRUST = ROOT / "Telegram/Resources/update/sleepygram-test"
-SIGNER = ROOT / "tools/tests/fixtures/sleepygram-update-leaf.pem"
-KEY_ID = b"sleepygram-ci-fixture"
+TRUST = ROOT / "Telegram/Resources/update/saga-test"
+SIGNER = ROOT / "tools/tests/fixtures/saga-update-leaf.pem"
+KEY_ID = b"saga-ci-fixture"
 APP_SOURCE = r"""
 #include <stdio.h>
 #include <string.h>
@@ -65,7 +65,7 @@ int ENTRY(int argc, arg_t **argv) {
     const arg_t *workdir = NULL;
     const arg_t *key = NULL;
     for (int i = 1; i + 1 < argc; ++i) {
-        if (!CMP(argv[i], ARG("-sleepy-update-probe"))) probe = argv[i + 1];
+        if (!CMP(argv[i], ARG("-saga-update-probe"))) probe = argv[i + 1];
         if (!CMP(argv[i], ARG("-workdir"))) workdir = argv[i + 1];
         if (!CMP(argv[i], ARG("-key"))) key = argv[i + 1];
     }
@@ -161,9 +161,9 @@ def exercise(helper: Path, openssl: str, cc: str, packer: Path | None = None) ->
     running = int(re.search(r"AppVersion = (\d+)", version_file.read_text()).group(1))
     target = (1, 2 if arch == "arm64" else 1) if mac else (2, 1)
     suffix = ".exe" if windows else ""
-    relative_exe = Path("SleepyGram.app/Contents/MacOS/SleepyGram" if mac else "SleepyGram" + suffix)
-    relative_helper = Path("SleepyGram.app/Contents/Frameworks/Updater" if mac else "Updater" + suffix)
-    with tempfile.TemporaryDirectory(prefix="sleepy-updater-test-") as temporary:
+    relative_exe = Path("SAGA.app/Contents/MacOS/SAGA" if mac else "SAGA" + suffix)
+    relative_helper = Path("SAGA.app/Contents/Frameworks/Updater" if mac else "Updater" + suffix)
+    with tempfile.TemporaryDirectory(prefix="saga-updater-test-") as temporary:
         base = Path(temporary).resolve()
         app_source = base / "fixture.c"
         parents = subprocess.Popen([sys.executable, "-c", "pass"])
@@ -186,9 +186,9 @@ def exercise(helper: Path, openssl: str, cc: str, packer: Path | None = None) ->
             updater.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(helper, updater)
             if mac:
-                bundle = source / "SleepyGram.app"
-                plist = dict(CFBundleIdentifier="com.sleepygram.desktop",
-                             CFBundleExecutable="SleepyGram", CFBundlePackageType="APPL")
+                bundle = source / "SAGA.app"
+                plist = dict(CFBundleIdentifier="com.blindmaster24.saga",
+                             CFBundleExecutable="SAGA", CFBundlePackageType="APPL")
                 with (bundle / "Contents/Info.plist").open("wb") as file:
                     plistlib.dump(plist, file)
                 subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(bundle)],
@@ -204,16 +204,16 @@ def exercise(helper: Path, openssl: str, cc: str, packer: Path | None = None) ->
         if mac:
             install = base / "ordinary-restart"
             install.mkdir()
-            bundle = install / "Renamed SleepyGram.app"
-            shutil.copytree(generations["old"] / "SleepyGram.app", bundle)
-            executable = bundle / "Contents/MacOS/SleepyGram"
+            bundle = install / "Renamed SAGA.app"
+            shutil.copytree(generations["old"] / "SAGA.app", bundle)
+            executable = bundle / "Contents/MacOS/SAGA"
             workdir = install / "profile"
             workdir.mkdir()
             command = [str(helper), "--restart", str(executable), str(workdir), dead_pid,
                        "profile-test", "-debug", "-tosettings"]
             subprocess.run(command, check=True, capture_output=True, timeout=45)
             assert wait_for(workdir / "relaunch") == b"old"
-            assert not (install / ".sleepy-update").exists()
+            assert not (install / ".saga-update").exists()
             print("ordinary_restart: ok", flush=True)
 
         scenarios = [
@@ -247,13 +247,13 @@ def exercise(helper: Path, openssl: str, cc: str, packer: Path | None = None) ->
                 (module.parent / "custom.txt").write_bytes(b"custom")
             link = None
             if scenario == "linked_destination":
-                link = (install / "SleepyGram.app/Contents/Link" if mac
+                link = (install / "SAGA.app/Contents/Link" if mac
                         else install / "LICENSE-SQLCipher.txt")
                 if not mac:
                     link.unlink()
                 link.symlink_to(neighbor)
             executable = install / relative_exe
-            transaction = install / ".sleepy-update" / "transaction"
+            transaction = install / ".saga-update" / "transaction"
             package = base / f"{scenario}.tdup"
             requested = running if scenario == "downgrade" else running + 1
             signed_target = (0, 1) if scenario == "wrong_target" else target

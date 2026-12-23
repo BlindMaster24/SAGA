@@ -247,8 +247,8 @@ void ShowTranslocationError() {
 
 	NSAlert *alert = [[NSAlert alloc] init];
 	alert.alertStyle = NSAlertStyleCritical;
-	alert.messageText = @"Move SleepyGram to Applications";
-	alert.informativeText = @"In Finder, drag SleepyGram to the Applications "
+	alert.messageText = @"Move SAGA to Applications";
+	alert.informativeText = @"In Finder, drag SAGA to the Applications "
 		@"folder, then open it from there.";
 	[alert addButtonWithTitle:@"Quit"];
 	[alert runModal];

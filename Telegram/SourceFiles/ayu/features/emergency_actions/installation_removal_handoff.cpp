@@ -193,7 +193,7 @@ bool ValidRoot(Kind kind, std::u8string_view root) {
 		&& root.size() <= kMaxPosixPathBytes
 		&& root.starts_with(u8"/") && root.find(u8'\\') == std::u8string_view::npos
 		&& SafeComponents(root.substr(1), u8'/', false)
-		&& (kind != Kind::MacBundle || root.ends_with(u8"/SleepyGram.app"));
+		&& (kind != Kind::MacBundle || root.ends_with(u8"/SAGA.app"));
 }
 
 bool ValidArtifact(Kind kind, std::u8string_view path) {
@@ -204,12 +204,12 @@ bool ValidArtifact(Kind kind, std::u8string_view path) {
 	}
 	switch (kind) {
 	case Kind::LinuxPortable:
-		return path == u8"SleepyGram" || path == u8"Updater"
-			|| path == u8"SleepyGramRemovalHelper"
+		return path == u8"SAGA" || path == u8"Updater"
+			|| path == u8"SAGARemovalHelper"
 			|| path == u8"build-manifest.json" || path == u8"LICENSE-SQLCipher.txt";
 	case Kind::WindowsPortable:
-		return path == u8"SleepyGram.exe" || path == u8"Updater.exe"
-			|| path == u8"SleepyGramRemovalHelper.exe"
+		return path == u8"SAGA.exe" || path == u8"Updater.exe"
+			|| path == u8"SAGARemovalHelper.exe"
 			|| path == u8"build-manifest.json" || path == u8"LICENSE-SQLCipher.txt"
 			|| path == u8"modules/x64/d3d/d3dcompiler_47.dll";
 	case Kind::MacBundle:
@@ -223,13 +223,13 @@ bool RequiredArtifacts(Kind kind, const auto &paths) {
 	switch (kind) {
 	case Kind::LinuxPortable:
 	case Kind::WindowsPortable:
-		return paths.contains(kind == Kind::LinuxPortable ? u8"SleepyGram" : u8"SleepyGram.exe")
+		return paths.contains(kind == Kind::LinuxPortable ? u8"SAGA" : u8"SAGA.exe")
 			&& paths.contains(u8"build-manifest.json") && paths.contains(u8"LICENSE-SQLCipher.txt");
 	case Kind::MacBundle:
-		return paths.contains(u8"Contents/MacOS/SleepyGram") && paths.contains(u8"Contents/Info.plist")
+		return paths.contains(u8"Contents/MacOS/SAGA") && paths.contains(u8"Contents/Info.plist")
 			&& paths.contains(u8"Contents/Resources/BuildManifest.json")
 			&& paths.contains(u8"Contents/Resources/LICENSE-SQLCipher.txt")
-			&& paths.contains(u8"Contents/Resources/SleepyGram.icns")
+			&& paths.contains(u8"Contents/Resources/SAGA.icns")
 			&& paths.contains(u8"Contents/Resources/Telegram.rcc");
 	default:
 		return false;

@@ -430,8 +430,8 @@ void ExportArchiveBackup(
 			FileDialog::GetWritePath(
 				controller->widget().get(),
 				tr::ayu_ArchiveBackupExportTitle(tr::now),
-				u"SleepyGram archive (*.sgarchive)"_q,
-				u"sleepygram-archive.sgarchive"_q,
+				u"SAGA archive (*.sgarchive)"_q,
+				u"saga-archive.sgarchive"_q,
 				crl::guard(controller, [=](QString &&path) {
 					if (path.isEmpty() || !AyuDatabase::IsArchiveReadCurrent(read)) {
 						return;
@@ -465,7 +465,7 @@ void ImportArchiveBackup(not_null<Window::SessionController*> controller) {
 	FileDialog::GetOpenPath(
 		controller->widget().get(),
 		tr::ayu_ArchiveBackupImportTitle(tr::now),
-		u"SleepyGram archive (*.sgarchive);;All files (*)"_q,
+		u"SAGA archive (*.sgarchive);;All files (*)"_q,
 		crl::guard(controller, [=](FileDialog::OpenResult &&result) {
 			if (result.paths.isEmpty() || !AyuDatabase::IsArchiveReadCurrent(read)) {
 				return;
@@ -532,7 +532,7 @@ void ExportTransferSettings(
 		controller->widget().get(),
 		tr::ayu_SettingsExport(tr::now),
 		u"JSON files (*.json)"_q,
-		u"sleepygram-settings.json"_q,
+		u"saga-settings.json"_q,
 		crl::guard(controller, [=](QString &&path) {
 			if (path.isEmpty()) return;
 			auto file = QSaveFile(path);
@@ -549,7 +549,7 @@ void ExportTransferSettings(
 void BuildTools(SectionBuilder &builder, AyuSectionBuilder &ayu) {
 	const auto controller = builder.controller();
 
-	builder.addSubsectionTitle(tr::lng_sleepy_archive_and_transfer());
+	builder.addSubsectionTitle(tr::lng_saga_archive_and_transfer());
 	builder.addButton({
 		.id = u"ayu/archiveSearch"_q,
 		.title = tr::ayu_ArchiveSearchTitle(),
@@ -581,7 +581,7 @@ void BuildTools(SectionBuilder &builder, AyuSectionBuilder &ayu) {
 				controller->widget().get(),
 				tr::ayu_SettingsExport(tr::now),
 				u"JSON files (*.json)"_q,
-				u"sleepygram-settings.json"_q,
+				u"saga-settings.json"_q,
 				crl::guard(controller, [=](QString &&path) {
 					if (path.isEmpty()) {
 						return;
@@ -654,7 +654,7 @@ void BuildTools(SectionBuilder &builder, AyuSectionBuilder &ayu) {
 	builder.addSkip();
 	builder.addDivider();
 	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_sleepy_maintenance());
+	builder.addSubsectionTitle(tr::lng_saga_maintenance());
 	BuildCrashReporting(builder, ayu);
 	builder.addButton({
 		.id = u"ayu/registerUrlScheme"_q,
@@ -687,7 +687,7 @@ void BuildTools(SectionBuilder &builder, AyuSectionBuilder &ayu) {
 
 } // namespace
 
-void BuildSleepyTools(Builder::SectionBuilder &builder) {
+void BuildSagaTools(Builder::SectionBuilder &builder) {
 	auto ayu = AyuSectionBuilder(builder);
 	builder.addDivider();
 	builder.addSkip();

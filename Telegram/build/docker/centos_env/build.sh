@@ -2,7 +2,7 @@
 set -e
 
 configure_flags=()
-if [[ "${SLEEPYGRAM_CI_CCACHE:-}" == 1 ]]; then
+if [[ "${SAGA_CI_CCACHE:-}" == 1 ]]; then
     unset CCACHE_DISABLE
     export CCACHE_COMPILERCHECK=content
     export CCACHE_CONFIGPATH=/dev/null
@@ -11,7 +11,7 @@ if [[ "${SLEEPYGRAM_CI_CCACHE:-}" == 1 ]]; then
     ccache --version
     ccache --zero-stats
     trap 'ccache --show-stats && du -sh "$CCACHE_DIR"' EXIT
-    configure_flags+=(-D SLEEPYGRAM_CI_CCACHE=ON)
+    configure_flags+=(-D SAGA_CI_CCACHE=ON)
 fi
 
 cd Telegram

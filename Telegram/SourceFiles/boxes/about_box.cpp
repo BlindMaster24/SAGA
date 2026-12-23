@@ -45,18 +45,18 @@ rpl::producer<TextWithEntities> Text() {
 		lt_gpl_link,
 		rpl::single(Ui::Text::Link(
 			"GNU GPL",
-			"https://github.com/slpkbt/SleepyGram/blob/dev/LICENSE")),
+			"https://github.com/BlindMaster24/SAGA/blob/dev/LICENSE")),
 		lt_github_link,
 		rpl::single(Ui::Text::Link(
 			"GitHub",
-			"https://github.com/slpkbt/SleepyGram")),
+			"https://github.com/BlindMaster24/SAGA")),
 		tr::marked);
 }
 
 } // namespace
 
 void AboutBox(not_null<Ui::GenericBox*> box, Window::SessionController*) {
-	box->setTitle(rpl::single(u"SleepyGram Desktop"_q));
+	box->setTitle(rpl::single(u"SAGA Desktop"_q));
 
 	auto layout = box->verticalLayout();
 
@@ -95,7 +95,7 @@ void AboutBox(not_null<Ui::GenericBox*> box, Window::SessionController*) {
 		[box]
 		{
 			box->closeBox();
-			File::OpenUrl(u"https://github.com/slpkbt/SleepyGram"_q);
+			File::OpenUrl(u"https://github.com/BlindMaster24/SAGA"_q);
 		});
 
 	box->setWidth(st::aboutWidth);

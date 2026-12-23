@@ -139,29 +139,29 @@ void BuildLinks(SectionBuilder &builder) {
 		.id = u"ayu/channel"_q,
 		.title = tr::ayu_LinksChannel(),
 		.icon = { &st::menuIconChannel },
-		.label = rpl::single(u"@sleepy_gram"_q),
+		.label = rpl::single(u"@saga_gram"_q),
 		.onClick = [=] {
 			controller->showPeerByLink(Window::PeerByLinkInfo{
-				.usernameOrId = u"sleepy_gram"_q,
+				.usernameOrId = u"saga_gram"_q,
 			});
 		},
 	});
 	builder.addButton({
-		.id = u"sleepy/source"_q,
-		.title = tr::lng_sleepy_source_code(),
+		.id = u"saga/source"_q,
+		.title = tr::lng_saga_source_code(),
 		.icon = { &st::menuIconIpAddress },
 		.onClick = [] {
 			QDesktopServices::openUrl(
-				QUrl(u"https://github.com/slpkbt/SleepyGram"_q));
+				QUrl(u"https://github.com/BlindMaster24/SAGA"_q));
 		},
 	});
 	builder.addButton({
-		.id = u"sleepy/issues"_q,
-		.title = tr::lng_sleepy_report_issue(),
+		.id = u"saga/issues"_q,
+		.title = tr::lng_saga_report_issue(),
 		.icon = { &st::menuIconChats },
 		.onClick = [] {
 			QDesktopServices::openUrl(
-				QUrl(u"https://github.com/slpkbt/SleepyGram/issues"_q));
+				QUrl(u"https://github.com/BlindMaster24/SAGA/issues"_q));
 		},
 	});
 
@@ -171,8 +171,8 @@ void BuildLinks(SectionBuilder &builder) {
 const auto kMeta = BuildHelper({
 	.id = AyuMain::Id(),
 	.parentId = MainId(),
-	.title = &tr::lng_sleepy_preferences,
-	.icon = &st::menuIconSleepyGram,
+	.title = &tr::lng_saga_preferences,
+	.icon = &st::menuIconSAGA,
 }, [](SectionBuilder &builder) {
 	BuildLogo(builder);
 	builder.addSkip();

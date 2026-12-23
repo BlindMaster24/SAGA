@@ -363,10 +363,10 @@ void BuildSectionButtons(SectionBuilder &builder) {
 	const auto showOther = builder.showOther();
 
 	builder.addSectionButton({
-		.title = tr::lng_sleepy_preferences(),
+		.title = tr::lng_saga_preferences(),
 		.targetSection = AyuMain::Id(),
-		.icon = { &st::menuIconSleepyGram },
-		.keywords = { u"sleepy"_q, u"sleepygram"_q },
+		.icon = { &st::menuIconSAGA },
+		.keywords = { u"saga"_q, u"saga"_q },
 	});
 	builder.addSkip();
 	builder.addDivider();

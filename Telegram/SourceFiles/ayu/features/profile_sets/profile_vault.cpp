@@ -43,12 +43,12 @@ constexpr auto kArgon2id = quint32(1);
 constexpr auto kScrypt = quint32(2);
 
 constexpr char kVaultEnvelopeContext[]
-	= "SleepyGram profile-vault envelope v1";
-constexpr char kVerifierContext[] = "SleepyGram account-set verifier v2";
-constexpr char kCredentialContext[] = "SleepyGram account-set credential v2";
-constexpr char kEncryptionContext[] = "SleepyGram profile-vault grant key v2";
-constexpr char kAdminContext[] = "SleepyGram profile-vault admin keyring v2";
-constexpr char kSetKeyringContext[] = "SleepyGram profile-vault set keyring v2";
+	= "SAGA profile-vault envelope v1";
+constexpr char kVerifierContext[] = "SAGA account-set verifier v2";
+constexpr char kCredentialContext[] = "SAGA account-set credential v2";
+constexpr char kEncryptionContext[] = "SAGA profile-vault grant key v2";
+constexpr char kAdminContext[] = "SAGA profile-vault admin keyring v2";
+constexpr char kSetKeyringContext[] = "SAGA profile-vault set keyring v2";
 // v1 truncated the derivation context using the 64-bit pointer size.
 constexpr auto kLegacyContextSize = 7;
 constexpr auto kAdminPayloadContext = quint32(1);
@@ -793,7 +793,7 @@ QByteArray ScopedSettingsKey(
 		const ProfileVault &vault,
 		SetId id,
 		const DerivedCredential &admin) {
-	auto label = QByteArray("SleepyGram scoped settings v1");
+	auto label = QByteArray("SAGA scoped settings v1");
 	label.append(vault.id);
 	AppendUint64(label, id.high);
 	AppendUint64(label, id.low);
@@ -1543,7 +1543,7 @@ QByteArray details::RevocableProfileEnvelopeKey(
 	auto base = GrantKey(credential, envelope, id ? kSetPayloadContext : kAdminPayloadContext, id);
 	const auto wipe = gsl::finally([&] { OPENSSL_cleanse(base.data(), base.size()); });
 	return (base.size() == kProfileVaultKeySize && !AllZero(base))
-		? HmacSha256(base, QByteArray("SleepyGram profile-vault revocable grant key v3"))
+		? HmacSha256(base, QByteArray("SAGA profile-vault revocable grant key v3"))
 		: QByteArray();
 }
 

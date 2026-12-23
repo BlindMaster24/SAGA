@@ -1,8 +1,8 @@
 /*
-This file is part of SleepyGram Desktop.
+This file is part of SAGA Desktop.
 
 For license and copyright information please follow this link:
-https://github.com/slpkbt/SleepyGram/blob/dev/LEGAL
+https://github.com/BlindMaster24/SAGA/blob/dev/LEGAL
 */
 #include "ui/accessibility/accessibility.h"
 

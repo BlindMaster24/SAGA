@@ -98,6 +98,6 @@
   </qresource>
   <qresource prefix="/misc">
     <file alias="default_shortcuts-custom.json">../../default_shortcuts-custom.json</file>
-    <file alias="com.sleepygram.desktop.desktop">../../../../lib/xdg/com.sleepygram.desktop.desktop</file>
+    <file alias="com.blindmaster24.saga.desktop">../../../../lib/xdg/com.blindmaster24.saga.desktop</file>
   </qresource>
 </RCC>

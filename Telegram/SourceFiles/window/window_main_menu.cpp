@@ -117,7 +117,7 @@ constexpr auto kPlayStatusLimit = 12;
 
 [[nodiscard]] rpl::producer<TextWithEntities> SetStatusLabel(
 		not_null<Main::Session*> session) {
-	return tr::lng_sleepy_preferences() | rpl::map([](const QString& text) {
+	return tr::lng_saga_preferences() | rpl::map([](const QString& text) {
 		return tr::link(text);
 	});
 }
@@ -389,8 +389,8 @@ MainMenu::MainMenu(
 	parentResized();
 
 	_telegram->setMarkedText(tr::link(
-		u"SleepyGram Desktop"_q,
-		u"https://github.com/slpkbt/SleepyGram"_q));
+		u"SAGA Desktop"_q,
+		u"https://github.com/BlindMaster24/SAGA"_q));
 	_telegram->setLinksTrusted();
 	// The canary version is too long for the "Version {version}" form.
 	_version->setMarkedText(

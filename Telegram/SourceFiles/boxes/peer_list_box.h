@@ -1263,6 +1263,7 @@ public:
 	void appendQueryChangedCallback(Fn<void(QString)>);
 	void refreshAccessibilityStructure();
 	void setAccessibilityName(const QString &name);
+	void clearSearchQuery();
 
 protected:
 	void prepare() override;

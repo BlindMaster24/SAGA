@@ -169,6 +169,12 @@ void PeerListBox::setAccessibilityName(const QString &name) {
 	Ui::Accessibility::NameChanged(content());
 }
 
+void PeerListBox::clearSearchQuery() {
+	if (_select) {
+		_select->entity()->clearQuery();
+	}
+}
+
 void PeerListBox::setAddedTopScrollSkip(int skip, bool aboveSearch) {
 	_addedTopScrollSkip = skip;
 	_addedTopScrollAboveSearch = aboveSearch;

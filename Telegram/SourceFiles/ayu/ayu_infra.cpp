@@ -7,6 +7,7 @@
 #include "ayu/ayu_infra.h"
 
 #include "ayu/ayu_settings.h"
+#include "ayu/ayu_translations.h"
 #include "ayu/ayu_ui_settings.h"
 #include "ayu/ayu_worker.h"
 #include "ayu/data/ayu_database.h"
@@ -57,6 +58,7 @@ void init() {
 	initIcon();
 	initWorker();
 	initTranslator();
+	Ayu::Translations::StartUpdates();
 }
 
 }

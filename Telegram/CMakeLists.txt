@@ -186,6 +186,8 @@ set(ayugram_files
         ayu/ayu_settings.h
         ayu/ayu_infra.cpp
         ayu/ayu_infra.h
+        ayu/ayu_translations.cpp
+        ayu/ayu_translations.h
         ayu/utils/ayu_mapper.cpp
         ayu/utils/ayu_mapper.h
         ayu/utils/qt_key_modifiers_extended.h
@@ -2407,6 +2409,8 @@ PRIVATE
     test/test_account_storage_migration.cpp
     test/test_activation.cpp
     test/test_activation.h
+    test/test_ayu_translations.cpp
+    test/test_ayu_translations.h
     test/test_agent.cpp
     test/test_agent.h
     test/test_animation_clock.cpp
@@ -3224,6 +3228,7 @@ if (MSVC)
     target_link_libraries(Telegram
     PRIVATE
         delayimp
+        dnsapi
     )
     target_link_options(Telegram
     PRIVATE
@@ -3299,6 +3304,24 @@ if (MSVC)
 endif()
 
 target_prepare_qrc(Telegram)
+
+if (NOT Python3_EXECUTABLE)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+endif()
+if (Python3_EXECUTABLE)
+    file(GLOB ayu_language_files CONFIGURE_DEPENDS
+        "${CMAKE_SOURCE_DIR}/Telegram/Resources/langs/ayu/*.json")
+    add_custom_target(AyuLanguagesCheck ALL
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_SOURCE_DIR}/Telegram/build/ayu_languages.py"
+            --root "${CMAKE_SOURCE_DIR}"
+        DEPENDS
+            "${CMAKE_SOURCE_DIR}/Telegram/build/ayu_languages.py"
+            "${CMAKE_SOURCE_DIR}/Telegram/Resources/langs/lang.strings"
+            ${ayu_language_files}
+        VERBATIM)
+    add_dependencies(Telegram AyuLanguagesCheck)
+endif()
 
 find_package(Threads REQUIRED)
 add_executable(SleepyGramRemovalHelper)

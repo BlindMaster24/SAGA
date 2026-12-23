@@ -1,0 +1,86 @@
+name: Ayu translations
+
+on:
+  pull_request:
+    paths:
+      - 'Telegram/Resources/langs/ayu/**'
+      - 'Telegram/Resources/langs/lang.strings'
+      - 'Telegram/build/ayu_languages.py'
+      - 'Telegram/build/test_ayu_languages.py'
+      - '.github/workflows/ayu-translations.yml'
+  push:
+    branches: [dev]
+    paths:
+      - 'Telegram/Resources/langs/ayu/**'
+      - 'Telegram/Resources/langs/lang.strings'
+      - 'Telegram/build/ayu_languages.py'
+      - 'Telegram/build/test_ayu_languages.py'
+      - '.github/workflows/ayu-translations.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ayu-translations-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test translation tooling
+        run: python3 Telegram/build/test_ayu_languages.py
+      - name: Validate bundled translations
+        run: python3 Telegram/build/ayu_languages.py --root .
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Prepare l10n branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/l10n-branch"
+          git init "$dest"
+          git -C "$dest" remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads origin l10n >/dev/null 2>&1; then
+            git -C "$dest" fetch origin l10n
+            git -C "$dest" checkout -B l10n FETCH_HEAD
+          else
+            git -C "$dest" checkout --orphan l10n
+          fi
+          echo "L10N_DIR=$dest" >> "$GITHUB_ENV"
+      - name: Publish content-addressed packs and manifest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 Telegram/build/ayu_languages.py \
+            --root . \
+            --channel-dir "$L10N_DIR/ayu" \
+            --source "$GITHUB_SHA"
+          git -C "$L10N_DIR" config user.name "github-actions[bot]"
+          git -C "$L10N_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$L10N_DIR" add ayu/manifest.json ayu/packs
+          if git -C "$L10N_DIR" diff --cached --quiet; then
+            echo "Translations are unchanged."
+            exit 0
+          fi
+          git -C "$L10N_DIR" commit -m "Publish Ayu translations ${GITHUB_SHA:0:12}"
+          git -C "$L10N_DIR" push origin HEAD:l10n

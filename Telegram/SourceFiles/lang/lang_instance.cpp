@@ -217,6 +217,15 @@ void ParseKeyValue(
 
 } // namespace
 
+bool ValidateValue(const QByteArray &key, const QByteArray &value) {
+	const auto index = GetKeyIndex(QLatin1String(key));
+	if (index == kKeysCount) {
+		return false;
+	}
+	auto parser = ValueParser(key, index, value);
+	return parser.parse();
+}
+
 QString CloudLangPackName() {
 	return kCloudLangPackName.utf16();
 }
@@ -246,6 +255,33 @@ Instance::Instance()
 Instance::Instance(not_null<Instance*> derived, const PrivateTag &)
 : _derived(derived)
 , _nonDefaultSet(kKeysCount, 0) {
+}
+
+void Instance::setOverlayProvider(OverlayProvider provider) {
+	_overlayProvider = std::move(provider);
+}
+
+void Instance::refreshOverlay() {
+	if (updateOverlay() && !_derived) {
+		_updated.fire({});
+	}
+}
+
+bool Instance::updateOverlay() {
+	auto parsed = std::map<ushort, QString>();
+	if (_overlayProvider) {
+		const auto provided = _overlayProvider(
+			_id,
+			_base ? _base->_id : QString());
+		for (const auto &[key, value] : provided) {
+			ParseKeyValue(key, value, [&](ushort index, QString &&parsedValue) {
+				parsed[index] = std::move(parsedValue);
+			});
+		}
+	}
+	const auto changed = (parsed != _overlay);
+	_overlay = std::move(parsed);
+	return changed;
 }
 
 void Instance::switchToId(const Language &data) {
@@ -300,6 +336,7 @@ void Instance::reset(const Language &data) {
 		_values[i] = GetOriginalValue(ushort(i));
 	}
 	ranges::fill(_nonDefaultSet, 0);
+	updateOverlay();
 	updateChoosingStickerReplacement();
 
 	_idChanges.fire_copy(_id);
@@ -545,6 +582,7 @@ void Instance::fillFromSerialized(
 	for (auto i = 0, count = nonDefaultValuesCount * 2; i != count; i += 2) {
 		applyValue(nonDefaultStrings[i], nonDefaultStrings[i + 1]);
 	}
+	updateOverlay();
 	updatePluralRules();
 	updateChoosingStickerReplacement();
 
@@ -571,6 +609,7 @@ void Instance::fillFromCustomContent(
 	_pluralId = PluralCodeForCustom(absolutePath, relativePath);
 	_name = _nativeName = QString();
 	loadFromCustomContent(absolutePath, relativePath, content);
+	updateOverlay();
 	updateChoosingStickerReplacement();
 
 	_idChanges.fire_copy(_id);

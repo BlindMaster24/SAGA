@@ -120,10 +120,21 @@ jobs:
         run: |
           sudo apt-get -o Acquire::Retries=3 update
           sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends qt6-base-dev libssl-dev liblzma-dev zlib1g-dev
-          git submodule update --init -- Telegram/lib_base
+          git submodule update --init -- Telegram/lib_base Telegram/ThirdParty/GSL
           cmake -S .github/ci/update-native -B "$RUNNER_TEMP/update-native" -DCMAKE_BUILD_TYPE=Release
           cmake --build "$RUNNER_TEMP/update-native" --parallel 2 --target Updater
           python3 tools/tests/test_saga_updater.py --helper "$RUNNER_TEMP/update-native/Updater"
+      - name: Test SAGA legacy profile migration
+        run: |
+          c++ -std=c++20 -Wall -Wextra -Werror -fPIC \
+            -I Telegram/SourceFiles \
+            -I Telegram/lib_base \
+            -I Telegram/ThirdParty/GSL/include \
+            tools/tests/test_saga_migration.cpp \
+            Telegram/SourceFiles/core/saga_data_migration.cpp \
+            $(pkg-config --cflags --libs Qt6Core) \
+            -o "$RUNNER_TEMP/saga-migration"
+          "$RUNNER_TEMP/saga-migration"
       - name: Test chat PIN entry
         run: |
           c++ -std=c++20 -Wall -Wextra -Werror -I Telegram/SourceFiles tools/tests/test_chat_pin_input.cpp -o "$RUNNER_TEMP/chat-pin-input"

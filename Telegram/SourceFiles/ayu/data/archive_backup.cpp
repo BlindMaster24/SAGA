@@ -129,7 +129,7 @@ QByteArray Plaintext(ID accountId, const AyuDatabase::ArchiveBackupSnapshot &dat
 	QJsonArray deleted;
 	for (const auto &row : data.deleted) deleted.push_back(Encode(row));
 	return QJsonDocument(QJsonObject{
-		{ "format", "saga-text-archive" },
+		{ "format", "sleepygram-text-archive" },
 		{ "version", 1 },
 		{ "account", QString::number(accountId) },
 		{ "edited", edited },
@@ -275,7 +275,7 @@ std::optional<Preview> Read(QByteArray bytes, ID expectedAccountId, const QStrin
 	const auto document = QJsonDocument::fromJson(plain, &error);
 	if (error.error != QJsonParseError::NoError || !document.isObject()) return std::nullopt;
 	const auto root = document.object();
-	if (root.size() != 5 || root.value("format").toString() != QStringLiteral("saga-text-archive")
+	if (root.size() != 5 || root.value("format").toString() != QStringLiteral("sleepygram-text-archive")
 		|| root.value("version").toDouble() != 1.0
 		|| root.value("account").toString() != QString::number(expectedAccountId)
 		|| !root.value("edited").isArray() || !root.value("deleted").isArray()) return std::nullopt;

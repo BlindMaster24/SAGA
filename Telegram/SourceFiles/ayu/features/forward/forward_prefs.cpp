@@ -18,10 +18,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 namespace Ayu::ForwardPrefs {
 namespace {
 
-constexpr auto kLastKey = std::string_view("saga.forward.lastOptions");
+constexpr auto kLastKey = std::string_view("sleepygram.forward.lastOptions");
 
 [[nodiscard]] std::string PeerPrefKey(PeerId peerId) {
-	return "saga.forward.peer." + std::to_string(peerId.value);
+	return "sleepygram.forward.peer." + std::to_string(peerId.value);
 }
 
 [[nodiscard]] std::optional<Data::ForwardOptions> ParseValue(

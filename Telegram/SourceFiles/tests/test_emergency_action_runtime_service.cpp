@@ -469,7 +469,7 @@ void FailedFirstJournalWriteStartsNoEffects() {
 class FixtureDirectory final {
 public:
 	FixtureDirectory()
-	: path(std::filesystem::temp_directory_path() / ("saga-journal-test-"
+	: path(std::filesystem::temp_directory_path() / ("sleepygram-journal-test-"
 		+ std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())))
 	, owned(std::filesystem::create_directory(path)) {
 	}

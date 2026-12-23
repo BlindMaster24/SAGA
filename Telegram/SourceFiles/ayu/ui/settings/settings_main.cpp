@@ -139,10 +139,10 @@ void BuildLinks(SectionBuilder &builder) {
 		.id = u"ayu/channel"_q,
 		.title = tr::ayu_LinksChannel(),
 		.icon = { &st::menuIconChannel },
-		.label = rpl::single(u"@saga_gram"_q),
+		.label = rpl::single(u"@sleepy_gram"_q),
 		.onClick = [=] {
 			controller->showPeerByLink(Window::PeerByLinkInfo{
-				.usernameOrId = u"saga_gram"_q,
+				.usernameOrId = u"sleepy_gram"_q,
 			});
 		},
 	});

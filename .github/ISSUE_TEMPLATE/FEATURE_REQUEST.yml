@@ -50,7 +50,7 @@ body:
     id: data_impact
     attributes:
       label: Identity and data impact
-      description: Does this change saved SAGA settings, profiles, archives, update formats, or application identifiers?
+      description: Does this change saved settings, profiles, migrations from AyuGram/SleepyGram, archives, update formats, or application identifiers?
   - type: textarea
     id: context
     attributes:

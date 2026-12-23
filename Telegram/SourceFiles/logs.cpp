@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "platform/platform_specific.h"
 #include "core/crash_reports.h"
 #include "core/launcher.h"
+#include "core/saga_data_migration.h"
 #include "core/update_channel.h"
 #include "core/version.h"
 #include "mtproto/facade.h"
@@ -334,6 +335,12 @@ void start() {
 	QDir::setCurrent(cWorkingDir());
 #endif // !Q_OS_WINRT
 
+	auto migration = Core::SagaMigration::Result();
+	const auto migrateData = !launcher.customWorkingDir()
+		&& (QDir::cleanPath(cWorkingDir()) == QDir::cleanPath(psAppDataPath()));
+	if (migrateData) {
+		migration = Core::SagaMigration::MigrateLegacyData(cWorkingDir(), psAppDataPath());
+	}
 	QDir().mkpath(cWorkingDir() + u"tdata"_q);
 
 	launcher.workingFolderReady();
@@ -343,6 +350,14 @@ void start() {
 		delete LogsData;
 		LogsData = nullptr;
 	}
+	if (migration.migrated) {
+		LOG(("Migrated legacy profile data from '%1' to '%2'"
+			).arg(migration.source, cWorkingDir()));
+	}
+	if (!migration.error.isEmpty()) {
+		LOG(("Legacy profile migration: %1").arg(migration.error));
+	}
+
 	const auto canary = Core::BuildIsCanary
 		? u", canary: #%1"_q.arg(Core::CanaryBuildCounter)
 		: QString();

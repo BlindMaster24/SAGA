@@ -939,6 +939,8 @@ PRIVATE
     core/file_utilities.cpp
     core/file_utilities.h
     core/launcher.cpp
+    core/saga_data_migration.cpp
+    core/saga_data_migration.h
     core/launcher.h
     core/local_url_handlers.cpp
     core/local_url_handlers.h

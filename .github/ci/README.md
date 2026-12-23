@@ -1,6 +1,6 @@
 # CI package checks
 
-Every test file under `.github/ci/test_*.py`, `tools/tests/test_*`, and `Telegram/build/test_*.py` must be invoked by a workflow; `test_saga_project.py` enforces that wiring together with English issue-form structure, repository links, agent skills, clean SAGA identity identifiers, workflow defaults, and the public mission docs.
+Every test file under `.github/ci/test_*.py`, `tools/tests/test_*`, and `Telegram/build/test_*.py` must be invoked by a workflow; `test_saga_project.py` enforces that wiring together with English issue-form structure, repository links, agent skills, SAGA identity/compatibility contracts, workflow defaults, and the public mission docs. `tools/tests/test_saga_migration.cpp` verifies SleepyGram/AyuGram profile migration and safe fallback behavior in preflight.
 
 On build failure, `build_diagnostics.py` adds the first compiler or linker
 errors to each job's check annotations. Read them in the job's Annotations

@@ -31,7 +31,7 @@ QByteArray ComputeVerifier(
 		return QByteArray();
 	}
 	const auto data = key->data();
-	constexpr auto kContext = "SAGA account-set credential v1";
+	constexpr auto kContext = "SleepyGram account-set credential v1";
 	auto hash = QCryptographicHash(QCryptographicHash::Sha256);
 	hash.addData(kContext, sizeof(kContext) - 1);
 	hash.addData(

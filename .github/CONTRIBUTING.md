@@ -1,6 +1,6 @@
 # Contributing to SAGA Desktop
 
-Thank you for helping improve SAGA. The project is a privacy- and accessibility-focused Telegram Desktop fork with its own clean identity: no SleepyGram or AyuGram profile migration, legacy preference keys, or old link/settings fallbacks.
+Thank you for helping improve SAGA. The project is a privacy- and accessibility-focused Telegram Desktop fork with its own SAGA application identity while migrating SleepyGram and AyuGram profiles and preserving their settings, links, and data compatibility.
 
 SAGA is built with and for blind, low-vision, screen-reader, and sighted users. Core Telegram features should be as usable with NVDA, JAWS, Windows Narrator, and a keyboard as they are in official Telegram Desktop; we also learn from other clients such as Unigram while keeping Telegram Desktop as the foundation. Accessibility is the baseline, and every extra feature (Ghost Mode, local history, translations, and future AI-agent/MCP automation) is optional. Any future MCP integration must stay off by default and require explicit user permission. We welcome contributions from blind and low-vision users, sighted developers and testers, and AI-assisted contributors; disclose AI assistance and verify the result.
 
@@ -22,14 +22,15 @@ Focused bug fixes, build and CI improvements, documentation, translations, acces
 
 Keep pull requests small and thematic. Split unrelated refactors, formatting churn, branding changes, and behavior changes into separate pull requests. Do not combine a feature with an unrelated dependency update or CI rewrite unless the PR cannot work without it.
 
-## Independent identity rules
+## Compatibility and migration rules
 
-SAGA intentionally starts fresh under its own identifiers and data formats:
+SAGA keeps its own identifiers while preserving migrations for existing users:
 
-- Keep SAGA identifiers stable: bundle/desktop/D-Bus ID `com.blindmaster24.saga`, Windows AppUserModelID/UWP identity `BlindMaster24.SAGA`, Windows installer AppId, and the `SAGA Desktop` / `SAGADesktop` data directory.
-- Keep SAGA preference namespaces (`saga.*`, `saga-preferences`), `.saga-update` state, `SAGA.settings`, and `tg://sagasettings` / `sagaSettings` links consistent. Do not add compatibility fallbacks for SleepyGram or AyuGram profiles, archives, settings, links, or updater state.
-- Do not reintroduce migration code, legacy aliases, or dual-format parsers for old brands. Future breaks between SAGA versions still need a versioned SAGA-only migration, tests, and a safe fallback.
-- Do not rename internal Ayu* source modules just for branding; they are part of the code lineage now maintained under SAGA.
+- Keep SAGA application identifiers stable: bundle/desktop/D-Bus ID `com.blindmaster24.saga`, Windows AppUserModelID/UWP identity `BlindMaster24.SAGA`, the Windows installer AppId, and the `SAGA Desktop` / `SAGADesktop` target directory.
+- Keep automatic profile migration from `SleepyGram Desktop` and `AyuGram Desktop` (Linux: `SleepyGramDesktop`, `AyuGramDesktop`) into SAGA Desktop working and tested, including the SleepyGram-first priority, safe failure behavior, and source cleanup only after success.
+- Preserve legacy preference namespaces (`sleepygram.*`, `sleepy-preferences`), storage keys, archive/profile markers, and encryption contexts that migrated SleepyGram profiles use. Future incompatible changes require a versioned SAGA-only migration with tests and a safe fallback.
+- Import both `SAGA.settings` and legacy `SleepyGram.settings`; new exports remain `SAGA.settings`. Keep legacy settings links (`sleepysettings`, `ayusettings`, `sleepySettings`, `ayuSettings`, `exteraSettings`) normalized to `tg://sagasettings`.
+- Do not rename internal Ayu* source modules just for branding; they are part of the code lineage and compatibility surface.
 
 ## Accessibility and translations
 
@@ -64,6 +65,6 @@ Follow AGENTS.md and REVIEW.md. In short:
 - [ ] Branch is based on current dev and contains no unrelated changes.
 - [ ] Behavior change is tested or has a clear manual verification note.
 - [ ] Accessibility path was checked for touched UI; no unapproved visible UI changes.
-- [ ] New strings and docs are updated; SAGA identifiers and clean data formats remain intact, with no legacy SleepyGram/AyuGram fallbacks.
+- [ ] New strings and docs are updated; SAGA identifiers, migrations, legacy settings/link compatibility, and data formats remain intact.
 - [ ] No secrets, tokens, signing keys, or private chat data are included.
 - [ ] CI is expected to build and pass; if a check is infrastructure-only, explain why.

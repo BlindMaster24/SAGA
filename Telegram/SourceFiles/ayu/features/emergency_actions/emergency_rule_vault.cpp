@@ -129,8 +129,8 @@ bool DeriveKey(
 
 bool DeriveSlotKey(std::span<const uint8_t> key, bool master, Key &result) {
 	const auto label = master
-		? std::string_view("SAGA emergency rule management v1")
-		: std::string_view("SAGA emergency rule credential v1");
+		? std::string_view("SleepyGram emergency rule management v1")
+		: std::string_view("SleepyGram emergency rule credential v1");
 	return DeriveKey(key, label, result.data);
 }
 
@@ -139,7 +139,7 @@ bool DeriveCapsuleKey(
 		std::span<uint8_t, kKeyBytes> result) {
 	return DeriveKey(
 		slotKey,
-		"SAGA emergency execution capsule key v2",
+		"SleepyGram emergency execution capsule key v2",
 		result);
 }
 

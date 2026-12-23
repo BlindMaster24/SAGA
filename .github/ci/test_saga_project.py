@@ -133,44 +133,66 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn("SAGA_MAC_TG_OWT_ARM64_RELEASE", workflow)
         self.assertNotIn("SLEEPYGRAM_CI_CCACHE", workflow)
         self.assertNotIn("SLEEPYGRAM_MAC_TG_OWT_ARM64_RELEASE", workflow)
-        self.assertNotIn("test_saga_migration.cpp", workflow)
-        self.assertNotIn("Telegram/ThirdParty/GSL", workflow)
+        self.assertIn("test_saga_migration.cpp", workflow)
+        self.assertIn("Telegram/ThirdParty/GSL", workflow)
+        self.assertIn("Test SAGA legacy profile migration", workflow)
         self.assertIn("persist-credentials: false", workflow)
 
-    def test_clean_saga_identity_contract(self) -> None:
+    def test_compatibility_and_migration_contract(self) -> None:
         version = read("Telegram/SourceFiles/core/version.h")
         self.assertIn('AppId = "{C36DD448-0DD7-4EEF-B2AB-EE4DD490D378}"_cs', version)
         self.assertIn('AppName = "SAGA Desktop"_cs', version)
         self.assertIn('AppFile = "SAGA"_cs', version)
         self.assertIn('AppDataName = "SAGA Desktop"_cs', version)
-        self.assertNotIn("AppDataNameOld", version)
-        self.assertNotIn("AppNameOld", version)
+        self.assertIn('AppDataNameOld = "SleepyGram Desktop"_cs', version)
         self.assertNotIn("09F8EFBD-99A0-4326-9A2F-2694574B75CB", version)
-        self.assertFalse((ROOT / "Telegram/SourceFiles/core/saga_data_migration.cpp").exists())
-        self.assertFalse((ROOT / "Telegram/SourceFiles/core/saga_data_migration.h").exists())
-        self.assertFalse((ROOT / "tools/tests/test_saga_migration.cpp").exists())
+        migration = ROOT / "Telegram/SourceFiles/core/saga_data_migration.cpp"
+        self.assertTrue(migration.is_file())
+        self.assertTrue((ROOT / "Telegram/SourceFiles/core/saga_data_migration.h").is_file())
+        self.assertTrue((ROOT / "tools/tests/test_saga_migration.cpp").is_file())
+        migration_text = migration.read_text(encoding="utf-8")
+        for phrase in (
+            "AyuGram Desktop",
+            "AyuGramDesktop",
+            "SleepyGramDesktop",
+            "LegacyDirectories",
+            "MigrateLegacyData",
+        ):
+            self.assertIn(phrase, migration_text)
         logs = read("Telegram/SourceFiles/logs.cpp")
-        self.assertNotIn("SagaMigration", logs)
-        self.assertNotIn("MoveOldDataFiles", logs)
-        self.assertNotIn("psAppDataPathOld", logs)
+        self.assertIn("MigrateLegacyData(cWorkingDir(), psAppDataPath())", logs)
+        cmake = read("Telegram/CMakeLists.txt")
+        self.assertIn("core/saga_data_migration.cpp", cmake)
+        self.assertIn("core/saga_data_migration.h", cmake)
         setup = read("Telegram/build/setup.iss")
         self.assertIn("C36DD448-0DD7-4EEF-B2AB-EE4DD490D378", setup)
         self.assertNotIn("09F8EFBD-99A0-4326-9A2F-2694574B75CB", setup)
         self.assertIn("UsePreviousAppDir=no", setup)
         self.assertIn("SAGA Desktop", setup)
-        cmake = read("Telegram/CMakeLists.txt")
         self.assertIn('set(bundle_identifier "com.blindmaster24.saga")', cmake)
         self.assertNotIn("com.sleepygram.desktop", cmake)
         for name in ("desktop", "service", "metainfo.xml"):
             self.assertTrue((ROOT / f"lib/xdg/com.blindmaster24.saga.{name}").is_file())
         url = read("Telegram/SourceFiles/core/local_url_handlers.cpp")
-        self.assertIn("^sagasettings", url)
-        self.assertIn("^sagaSettings", url)
-        for legacy in ("sleepysettings", "ayusettings", "exteraSettings"):
-            self.assertNotIn(legacy, url)
+        for alias in (
+            "sleepysettings",
+            "sagasettings",
+            "ayusettings",
+            "sleepySettings",
+            "sagaSettings",
+            "ayuSettings",
+            "exteraSettings",
+        ):
+            self.assertIn(alias, url)
+        self.assertIn("tg://sagasettings?", url)
         settings = read("Telegram/SourceFiles/ayu/ayu_settings.cpp")
-        self.assertIn('bundle.at("format") != "SAGA.settings"', settings)
-        self.assertNotIn("SleepyGram.settings", settings)
+        self.assertIn('format != "SAGA.settings"', settings)
+        self.assertIn('format != "SleepyGram.settings"', settings)
+        self.assertIn('{ "format", "SAGA.settings" }', settings)
+        prefs = read("Telegram/SourceFiles/ayu/features/reply_later/reply_later.cpp")
+        self.assertIn('sleepygram.replyLater.v1', prefs)
+        links = read("Telegram/SourceFiles/ayu/ui/settings/settings_ayu_utils.cpp")
+        self.assertIn("https://t.me/sagaSettings?s=", links)
         updater = read("tools/tests/test_saga_updater.py")
         self.assertIn("com.blindmaster24.saga", updater)
         self.assertIn(".saga-update", updater)
@@ -180,12 +202,19 @@ class ProjectContractTests(unittest.TestCase):
                 (
                     "com.blindmaster24.saga",
                     "BlindMaster24.SAGA",
-                    "SAGA Desktop",
-                    "saga.*",
-                    ".saga-update",
-                    "tg://sagasettings",
+                    "SleepyGram Desktop",
+                    "AyuGram Desktop",
+                    "SleepyGram.settings",
                     "SAGA.settings",
-                    "No migration",
+                    "sleepygram.*",
+                    "sleepy-preferences",
+                    "sleepysettings",
+                    "ayusettings",
+                    "sleepySettings",
+                    "ayuSettings",
+                    "exteraSettings",
+                    "tg://sagasettings",
+                    "Compatibility and migrations",
                 ),
             ),
             (
@@ -193,21 +222,28 @@ class ProjectContractTests(unittest.TestCase):
                 (
                     "com.blindmaster24.saga",
                     "BlindMaster24.SAGA",
-                    "SAGA Desktop",
-                    "saga.*",
-                    ".saga-update",
-                    "tg://sagasettings",
+                    "SleepyGram Desktop",
+                    "AyuGram Desktop",
+                    "SleepyGram.settings",
                     "SAGA.settings",
-                    "Никакой миграции",
+                    "sleepygram.*",
+                    "sleepy-preferences",
+                    "sleepysettings",
+                    "ayusettings",
+                    "sleepySettings",
+                    "ayuSettings",
+                    "exteraSettings",
+                    "tg://sagasettings",
+                    "Совместимость и миграции",
                 ),
             ),
         ):
             text = read(relative)
             for phrase in phrases:
                 self.assertIn(phrase, text, f"{relative}: {phrase}")
-            self.assertNotIn("sleepysettings", text)
-            self.assertNotIn("ayusettings", text)
-            self.assertNotIn("sleepygram.", text)
+            self.assertNotIn("No migration", text)
+            self.assertNotIn("Никакой миграции", text)
+            self.assertNotIn("clean identity", text)
         self.assertNotIn("com.sleepygram.desktop", read("README.md"))
         self.assertNotIn("SleepyGram.SleepyGramDesktop", read("README.md"))
 

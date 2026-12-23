@@ -306,7 +306,7 @@ std::vector<uint8_t> AssociatedData(
 }
 
 bool DeriveLegacyKey(std::span<const uint8_t> input, Key &key) {
-	constexpr auto context = std::string_view("SAGA emergency execution capsule key v1");
+	constexpr auto context = std::string_view("SleepyGram emergency execution capsule key v1");
 	auto size = 0U;
 	return ValidKey(input, kKeyBytes)
 		&& HMAC(

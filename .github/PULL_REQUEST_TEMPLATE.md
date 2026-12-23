@@ -19,11 +19,11 @@ Closes #
 - [ ] No visible UI or visible behavior changed for accessibility without prior maintainer approval.
 - [ ] I recorded real screen-reader checks if performed; otherwise I listed what remains unverified.
 
-## Identity and data
+## Identity, compatibility and data
 
-- [ ] SAGA identifiers, `SAGA Desktop` data directory, `saga.*` preferences, `SAGA.settings`, `.saga-update`, and `tg://sagasettings` remain intact.
-- [ ] No SleepyGram/AyuGram migration, legacy parser, or old-brand fallback was added.
-- [ ] Any intentional change to SAGA user data includes a versioned SAGA-only migration and tests.
+- [ ] SAGA identifiers, `SAGA Desktop` data directory, `.saga-update`, and `tg://sagasettings` canonical links remain intact.
+- [ ] SleepyGram/AyuGram profile migration, legacy preference namespaces, encryption/archive formats, `SAGA.settings` + `SleepyGram.settings` import, and legacy link aliases remain working with tests.
+- [ ] Any intentional compatibility break includes a versioned migration and safe fallback.
 
 ## AI assistance disclosure
 

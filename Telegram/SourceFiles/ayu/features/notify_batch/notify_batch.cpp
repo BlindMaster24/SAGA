@@ -22,7 +22,7 @@ constexpr auto kDefaultQuietSec = 30;
 constexpr auto kDefaultMaxWaitSec = 180;
 
 [[nodiscard]] std::string PeerPrefKey(PeerId peerId) {
-	return "saga.notifyBatch." + std::to_string(peerId.value);
+	return "sleepygram.notifyBatch." + std::to_string(peerId.value);
 }
 
 } // namespace

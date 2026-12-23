@@ -193,14 +193,14 @@ base::options::toggle HideReplyButtonOption({
 }
 
 [[nodiscard]] QString FolderQuietHoursKey(FilterId folderId) {
-	return u"saga.folderQuietHours."_q + QString::number(folderId);
+	return u"sleepygram.folderQuietHours."_q + QString::number(folderId);
 }
 
 constexpr auto kMaxKeywordAlertPhrases = 20;
 constexpr auto kMaxKeywordAlertPhraseLength = 128;
 
 [[nodiscard]] QString KeywordAlertPhrasesKey(PeerId peerId) {
-	return u"saga.keywordAlertPhrases."_q
+	return u"sleepygram.keywordAlertPhrases."_q
 		+ QString::number(qulonglong(peerId.value));
 }
 

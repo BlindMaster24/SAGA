@@ -20,7 +20,7 @@ namespace {
 namespace EA = EmergencyActions;
 
 constexpr auto &kMagic = kRevocableEmergencyCapabilityMagic;
-constexpr auto kKeyDomain = std::string_view("SAGA revocable emergency capability v3");
+constexpr auto kKeyDomain = std::string_view("SleepyGram revocable emergency capability v3");
 constexpr auto kNonceSize = size_t(12);
 constexpr auto kTagSize = size_t(16);
 constexpr auto kHeaderSize = kMagic.size() + kNonceSize;

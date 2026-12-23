@@ -7,7 +7,7 @@ This document is the source of truth for SAGA Desktop builds, dependency caches,
 - Canonical development repository: https://github.com/BlindMaster24/SAGA. If it is renamed again, update workflow metadata, docs links, and commands together; never invent a URL that does not resolve.
 - Default branch: dev. Feature and fix branches target dev; pull requests are validated by Build SAGA on pushes to dev and pull requests to dev.
 - The old runbook https://github.com/slpkbt/SleepyGram remains useful for upstream agent guidance and historical release behavior. SAGA's own docs are under docs/ and AGENTS.md.
-- SAGA has its own clean identity and user data formats: keep its bundle/desktop IDs, Windows AppId/AppUserModelID, `saga.*` preference namespaces, `.saga-update` state, `SAGA.settings`, and `tg://sagasettings` stable. Do not add SleepyGram/AyuGram compatibility fallbacks; future SAGA-only data changes require a versioned migration with tests and a safe fallback. See CONTRIBUTING.md and README.md.
+- SAGA has its own application identity while maintaining migrations and compatibility: keep its bundle/desktop IDs, Windows AppId/AppUserModelID, `.saga-update` state, and `tg://sagasettings` stable; keep automatic profile migration from SleepyGram/AyuGram, legacy preference/archive/encryption formats, `SleepyGram.settings` import, and legacy link aliases working and tested. Any intentional break needs a versioned migration with tests and a safe fallback. See CONTRIBUTING.md and README.md.
 
 ## CI architecture
 
@@ -25,7 +25,7 @@ Triggers:
    - publish_release: sign and publish the stable release. Only valid on a manual dispatch from dev with platform=all, ci_only=false, and publish_release=true after production trust verification.
 
 Main jobs:
-- preflight (ubuntu-24.04): selects required platforms, runs Python CI/update/lang/build/artifact/smoke tests, updater recovery test, chat PIN/reminder tests, macOS cache/runtime tests, project/community contract checks, and checks update trust.
+- preflight (ubuntu-24.04): selects required platforms, runs Python CI/update/lang/build/artifact/smoke tests, updater recovery test, SAGA legacy-profile migration test (SleepyGram + AyuGram), chat PIN/reminder tests, macOS cache/runtime tests, project/community contract checks, and checks update trust.
 - linux-x64: builds inside the Telegram centos_env Docker image. Persistent ccache is mounted at /home/telegram/ccache (1500 MB max). Docker layer and dependency caches are restored by actions/cache; dependency cache saving only happens when SAVE_DEPENDENCY_CACHE is true.
 - macos-arm64: builds Libraries/ThirdParty natively, restores macOS dependency caches, prunes unneeded Qt sources, and packages the arm64 application. Default runner image is macos-15; macos-26 remains manual opt-in.
 - windows-x64: prepares ThirdParty/Libraries and builds with MSBuild/Ninja according to the project configuration; cache paths and keys are defined in the workflow.
@@ -52,7 +52,7 @@ Cache rules are encoded in build.yml and .github/ci/. Read the workflow before c
 These settings are required in repository Settings (or with gh) in addition to committing workflow files:
 
 1. Actions permissions: allow repository Actions and let the workflow use its declared permissions. Repository default token permissions should stay read; the publish job requests contents: write explicitly.
-2. Release environment: the repository uses the existing sleepygram-release environment so the write-only signing secret keeps working. Restrict deployment branches to dev (and optionally require a reviewer) so releases cannot be approved from arbitrary branches. Renaming this external environment and secret to saga-release/SAGA_UPDATE_STABLE_KEY_PEM requires re-uploading the stable signing key; the application itself has no SleepyGram compatibility.
+2. Release environment: the repository uses the existing sleepygram-release environment so the write-only signing secret keeps working. Restrict deployment branches to dev (and optionally require a reviewer) so releases cannot be approved from arbitrary branches. Renaming this external environment and secret to saga-release/SAGA_UPDATE_STABLE_KEY_PEM requires re-uploading the stable signing key; SAGA itself retains migration and data compatibility for SleepyGram and AyuGram profiles.
 3. Repository variable: SAGA_UPDATE_PUBLIC_BUNDLE. It holds the public update trust bundle used to verify signed manifests and production updates. Without it, production trust check is false and publish-release is skipped. Set it at repository variables level:
    gh variable set SAGA_UPDATE_PUBLIC_BUNDLE --repo BlindMaster24/SAGA --body "$(cat path/to/public-bundle.txt)"
 4. Environment secret: SLEEPYGRAM_UPDATE_STABLE_KEY_PEM in the sleepygram-release environment. It is the stable signing key used by the release script (the workflow maps it to the script variable SAGA_UPDATE_STABLE_KEY_PEM). Store it only in environment secrets, never in repository files, workflow logs, artifacts, or issue reports.
@@ -81,7 +81,7 @@ Preconditions: clean dev contains merged changes and passing fast CI; version/bu
 Steps:
 1. Ensure dev is green:
    gh run list --repo BlindMaster24/SAGA --workflow build.yml --branch dev --limit 5
-2. Decide the new version/tag policy in docs/signed-updates.md and Telegram/build/version.html (version and build number). Keep SAGA identity artifacts and updater identity unchanged unless a SAGA-only migration is planned.
+2. Decide the new version/tag policy in docs/signed-updates.md and Telegram/build/version.html (version and build number). Keep SAGA identity artifacts, updater identity, and legacy migration compatibility unchanged unless a tested versioned migration is planned.
 3. Run the release workflow manually from dev with all platforms and publish enabled:
    gh workflow run build.yml --repo BlindMaster24/SAGA --ref dev -f platform=all -f ci_only=false -f publish_release=true -f build_jobs=2
 4. Approve the sleepygram-release environment deployment if configured with required reviewers.

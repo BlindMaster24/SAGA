@@ -368,12 +368,18 @@ bool GenerateDesktopFile(
 			targetPath,
 			md5Hash,
 			AppName.utf16().replace(' ', '_')));
+		QFile::remove(u"%1appimagekit_%2-SleepyGram_Desktop.desktop"_q.arg(
+			targetPath,
+			md5Hash));
 
 		const auto d = QFile::encodeName(QDir(cWorkingDir()).absolutePath());
 		hashMd5Hex(d.constData(), d.size(), md5Hash);
 
 		if (!Core::Launcher::Instance().customWorkingDir()) {
 			QFile::remove(u"%1saga.desktop._%2.desktop"_q.arg(
+				targetPath,
+				md5Hash));
+			QFile::remove(u"%1sleepygram.desktop._%2.desktop"_q.arg(
 				targetPath,
 				md5Hash));
 
@@ -383,6 +389,9 @@ bool GenerateDesktopFile(
 		}
 
 		QFile::remove(u"%1saga.desktop.%2.desktop"_q.arg(
+			targetPath,
+			md5Hash));
+		QFile::remove(u"%1sleepygram.desktop.%2.desktop"_q.arg(
 			targetPath,
 			md5Hash));
 	}
@@ -712,6 +721,19 @@ QString ExecutablePathForShortcuts() {
 } // namespace Platform
 
 QString psAppDataPath() {
+	// Previously we used ~/.TelegramDesktop, so look there first.
+	// If we find data there, we should still use it.
+	auto home = QDir::homePath();
+	if (!home.isEmpty()) {
+		auto oldPath = home + u"/.TelegramDesktop/"_q;
+		auto oldSettingsBase = oldPath + u"tdata/settings"_q;
+		if (QFile::exists(oldSettingsBase + '0')
+			|| QFile::exists(oldSettingsBase + '1')
+			|| QFile::exists(oldSettingsBase + 's')) {
+			return oldPath;
+		}
+	}
+
 	return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + '/';
 }
 

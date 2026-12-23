@@ -70,7 +70,7 @@ std::string Bytes(const Fs::path &path) {
 class Fixture final {
 public:
 	Fixture()
-	: root(Fs::canonical(Fs::temp_directory_path()) / ("saga-archive-bridge-"
+	: root(Fs::canonical(Fs::temp_directory_path()) / ("sleepy-archive-bridge-"
 		+ std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())))
 	, tdata(root / "tdata")
 	, legacy(tdata / "ayudata.db")

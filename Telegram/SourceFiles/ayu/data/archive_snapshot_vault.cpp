@@ -26,7 +26,7 @@ constexpr auto kTagSize = 16;
 constexpr auto kMaxArtifactSize = 64 * 1024 * 1024;
 constexpr auto kMaxRows = 100000;
 constexpr auto kMaxTextBytes = 1024 * 1024;
-constexpr auto kFormat = "saga-text-archive";
+constexpr auto kFormat = "sleepygram-text-archive";
 constexpr auto kVersion = 1;
 
 struct ClearOnExit final {
@@ -84,7 +84,7 @@ bool ValidKey(const ProfileSets::AccountKey &accountKey) {
 QByteArray DeriveKey(
 		const ProfileSets::AccountKey &accountKey,
 		ID archiveAccountId) {
-	constexpr auto kContext = "SAGA archive snapshot encryption key v1";
+	constexpr auto kContext = "SleepyGram archive snapshot encryption key v1";
 	auto info = QByteArray(kContext, int(sizeof(kContext) - 1));
 	auto accountIds = QByteArray(24, Qt::Uninitialized);
 	Put64(accountIds.data(), accountKey.id.high);

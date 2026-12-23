@@ -51,7 +51,7 @@ NSDictionary *ReceiptQuery(
 	}
 	const auto volume = std::to_string(directory.st_dev);
 	const auto inode = std::to_string(directory.st_ino);
-	auto name = std::string("SAGA macOS scoped WebView cleanup receipt v1");
+	auto name = std::string("SleepyGram macOS scoped WebView cleanup receipt v1");
 	for (const auto part : { std::string_view(root.native()), std::string_view(volume),
 			std::string_view(inode), std::string_view(installation.value),
 			std::string_view(operation.value), admission }) {
@@ -67,7 +67,7 @@ NSDictionary *ReceiptQuery(
 	}
 	return @{
 		(id)kSecClass: (id)kSecClassGenericPassword,
-		(id)kSecAttrService: @"com.blindmaster24.saga.scoped-webview-cleanup",
+		(id)kSecAttrService: @"com.sleepygram.desktop.scoped-webview-cleanup",
 		(id)kSecAttrAccount: account,
 		(id)kSecUseDataProtectionKeychain: @NO,
 	};

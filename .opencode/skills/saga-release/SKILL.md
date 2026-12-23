@@ -13,7 +13,7 @@ Read AGENTS.md, CONTRIBUTING.md, docs/releasing.md, docs/signed-updates.md, and 
 - Do not claim a release succeeded until publish-release is green and gh release view/download shows the signed assets.
 - Do not cancel a cold dev CI run casually; it may be saving dependency caches. Pushing to dev cancels older in-progress dev runs via concurrency. To test a workflow change, use a branch via workflow_dispatch when possible.
 - Validate YAML, Python CI tests, shell syntax, and docs every time. Check current online GitHub/Actions docs or action release tags when updating action versions or workflows.
-- Keep clean SAGA identity/data rules from AGENTS.md and README.md: never rename stable SAGA IDs or data formats as part of a release, and never reintroduce SleepyGram/AyuGram migration or legacy fallbacks.
+- Keep SAGA identity and compatibility rules from AGENTS.md, CONTRIBUTING.md, and README.md: preserve stable SAGA IDs, SleepyGram/AyuGram profile migration, legacy preference and encryption formats, settings-import formats, and link aliases; run the migration and project contract tests for releases.
 - No subagents unless the user explicitly requests them. User tests everything before push; honor local build pauses.
 
 ## Workflow inputs

@@ -378,8 +378,12 @@ bool parseSettingsTransfer(
 		const auto rootKeys = std::vector<std::string>{
 			"format", "version", "settings", "accountSettings", "filters", "exclusions",
 		};
-		if (!hasExactKeys(bundle, rootKeys)
-			|| bundle.at("format") != "SAGA.settings"
+		if (!hasExactKeys(bundle, rootKeys)) {
+			*error = u"This is not a supported SAGA settings file."_q;
+			return false;
+		}
+		const auto format = bundle.at("format");
+		if ((format != "SAGA.settings" && format != "SleepyGram.settings")
 			|| !bundle.at("version").is_number_integer()
 			|| bundle.at("version") != 1) {
 			*error = u"This is not a supported SAGA settings file."_q;

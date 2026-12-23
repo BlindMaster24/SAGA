@@ -239,7 +239,7 @@ QByteArray RevocableEnrollmentOperation(const EA::OperationId &operation) {
 	if (!operation.valid()) {
 		return {};
 	}
-	return Digest(QByteArray("SAGA emergency enrollment operation v3/")
+	return Digest(QByteArray("SleepyGram emergency enrollment operation v3/")
 		+ QByteArray::fromStdString(operation.value)).first(kIdBytes);
 }
 

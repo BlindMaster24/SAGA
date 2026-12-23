@@ -190,7 +190,7 @@ std::optional<QByteArray> Crypt(
 		|| !data.startsWith(QByteArrayView(kMagic, kMagicBytes)))) {
 		return std::nullopt;
 	}
-	auto key = Mac(account, QByteArray("SAGA offline history encryption v1"));
+	auto key = Mac(account, QByteArray("SleepyGram offline history encryption v1"));
 	const auto wipe = gsl::finally([&] { OPENSSL_cleanse(key.data(), key.size()); });
 	auto nonce = encrypt ? QByteArray(kNonceBytes, Qt::Uninitialized)
 		: data.mid(kMagicBytes, kNonceBytes);
@@ -474,7 +474,7 @@ Paths ScopedPathsFor(const ScopedOfflineAccount &account, PeerId peer) {
 		return {};
 	}
 	const auto root = ScopedRoot(account);
-	const auto name = Mac(account, QByteArray("SAGA offline history peer v1/")
+	const auto name = Mac(account, QByteArray("SleepyGram offline history peer v1/")
 		+ QByteArray::number(peer.value));
 	const auto folder = root + '/' + QString::fromLatin1(name.toHex());
 	return {
@@ -494,7 +494,7 @@ QString ScopedAttachmentPath(
 		|| !LegacyAttachmentName(attachment.fileName)) {
 		return {};
 	}
-	const auto name = Mac(account, QByteArray("SAGA offline history attachment v1/")
+	const auto name = Mac(account, QByteArray("SleepyGram offline history attachment v1/")
 		+ attachment.fileName.toUtf8());
 	return paths.attachmentDirectory + '/' + QString::fromLatin1(name.toHex());
 }

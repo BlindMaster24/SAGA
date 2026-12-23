@@ -2030,11 +2030,11 @@ const std::vector<LocalUrlHandler> &LocalUrlHandlers() {
 			AyuUrlHandlers::ResolveChat
 		},
 		{
-			u"^sagasettings/?\\?(.+)(#|$)"_q,
+			u"^(?:sleepysettings|sagasettings|ayusettings)/?\\?(.+)(#|$)"_q,
 			AyuUrlHandlers::HandleAyuSettings
 		},
 		{
-			u"^sagasettings/?$"_q,
+			u"^(?:sleepysettings|sagasettings|ayusettings)/?$"_q,
 			AyuUrlHandlers::HandleAyuSettings
 		},
 		{
@@ -2283,7 +2283,7 @@ QString TryConvertUrlToLocal(QString url) {
 			}
 			return base + added + (params.isEmpty() ? QString() : '&' + params);
 		} else if (const auto sagaSettingsMatch = regex_match(
-			u"^sagaSettings/?\\?(.+)$"_q, query, matchOptions)) {
+			u"^(?:sleepySettings|sagaSettings|ayuSettings|exteraSettings)/?\\?(.+)$"_q, query, matchOptions)) {
 			return u"tg://sagasettings?"_q + sagaSettingsMatch->captured(1);
 		} else if (regex_match(u"^getpremium(/|\\?|#|$)"_q, query, matchOptions)) {
 			return GetPremiumLocalUrl(query);

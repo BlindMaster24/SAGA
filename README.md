@@ -39,7 +39,7 @@ Official Telegram Desktop is developed by Telegram on its own roadmap and does n
 
 **We are glad to receive contributions** from blind and low-vision users, sighted developers and testers, and AI-assisted contributors. If something is harder to operate with a screen reader, or works in official Telegram or another client but not here, please tell us. Accessibility must not regress just to make a visual change look nicer.
 
-**Clean independent identity.** SAGA starts fresh with its own application identifiers, profile directory, preference namespaces, update state, link scheme, and settings format. It does not import SleepyGram or AyuGram profiles, settings, archives, or updates. See [Independent identity](#independent-identity) below.
+**Own identity with migrations.** SAGA has its own application identifiers and data directory, and migrates existing AyuGram and SleepyGram profiles on first launch. Legacy preference namespaces, settings transfers, and links stay compatible. See [Compatibility and migrations](#compatibility-and-migrations) below.
 
 ## Features
 
@@ -53,7 +53,7 @@ Official Telegram Desktop is developed by Telegram on its own roadmap and does n
 
 ## Downloads
 
-Prebuilt binaries are published on the [**Releases**](https://github.com/BlindMaster24/SAGA/releases) page.
+Prebuilt binaries are published on the [**Releases**](https://github.com/BlindMaster24/SAGA/releases) page. Follow release news in the [SAGA / SleepyGram channel](https://t.me/sleepy_gram).
 
 | Platform | Architecture | Package |
 | :--- | :--- | :--- |
@@ -68,14 +68,16 @@ Open the DMG, drag **SAGA** into **Applications**, and launch it from there. If 
 
 </details>
 
-## Independent identity
+## Compatibility and migrations
 
-SAGA is an independent client fork, not a renamed profile of SleepyGram or AyuGram:
+SAGA has its own application identifiers while supporting clean migrations from AyuGram and SleepyGram:
 
-- Own application and package identifiers: `com.blindmaster24.saga` for the macOS bundle and Linux desktop/D-Bus/metainfo files, `BlindMaster24.SAGA` for the Windows AppUserModelID and UWP identity, and a new Windows installer AppId.
-- Own data locations and formats: the SAGA Desktop data directory (`SAGA Desktop` on Windows/macOS, `SAGADesktop` on Linux), `saga.*` and `saga-preferences` preference namespaces, `.saga-update` updater state, the `tg://sagasettings` link scheme, and `SAGA.settings` transfers.
-- No migration or fallback for SleepyGram/AyuGram profiles, settings, archives, links, or update state. Install SAGA as a new application and keep backups of any previous client data you still need.
-- Historical attribution to Telegram Desktop and the AyuGram/SleepyGram community remains in [LEGAL](LEGAL) and acknowledgements; code lineage does not imply data compatibility.
+- **Own application identity:** `com.blindmaster24.saga` for the macOS bundle and Linux desktop/D-Bus/metainfo files, `BlindMaster24.SAGA` for the Windows AppUserModelID and UWP identity, and a new Windows installer AppId.
+- **Automatic profile migration:** when SAGA starts in its default data directory and has no `tdata` yet, it moves `tdata` from a legacy `SleepyGram Desktop` or `AyuGram Desktop` directory into `SAGA Desktop` (`SleepyGramDesktop` / `AyuGramDesktop` into `SAGADesktop` on Linux). SleepyGram is checked first: if both legacy directories exist, SleepyGram is migrated and AyuGram stays untouched. After a successful move the old directory is removed; on failure the source data is preserved. Custom or portable working directories are not migrated automatically.
+- **Existing data formats:** migrated SleepyGram profiles keep working because SAGA keeps the legacy preference namespaces (`sleepygram.*`, `sleepy-preferences`), archive/profile markers, and encryption contexts used by those profiles. AyuGram profiles bring their `ayu_settings.json` and `ayu_*` preferences inside `tdata`.
+- **Settings transfer:** new exports use `SAGA.settings`; import accepts both `SAGA.settings` and legacy `SleepyGram.settings`. AyuGram did not have a separate settings transfer format, so its settings migrate with the profile.
+- **Links:** new links use `tg://sagasettings` and `https://t.me/sagaSettings?s=...`; legacy `sleepysettings`, `ayusettings`, `sleepySettings`, `ayuSettings`, and `exteraSettings` links are accepted and redirected to `tg://sagasettings`.
+- **Attribution:** historical attribution to Telegram Desktop and the AyuGram/SleepyGram community remains in [LEGAL](LEGAL) and acknowledgements.
 
 ## Build from source
 
@@ -94,7 +96,7 @@ SAGA is open to everyone who wants to make Telegram more usable and accessible. 
 1. Search existing issues and choose the appropriate **[Issue Form](https://github.com/BlindMaster24/SAGA/issues/new/choose)** when reporting a bug or requesting a feature.
 2. Read [CONTRIBUTING.md](.github/CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and [SECURITY.md](.github/SECURITY.md) before sending a pull request.
 3. Open pull requests against dev and describe how you tested the change. Accessibility checks belong with new UI features.
-4. Keep the independent SAGA identifiers listed above intact and do not make visible UI changes for accessibility without discussing them first.
+4. Keep the SAGA identifiers and migration compatibility listed above intact and do not make visible UI changes for accessibility without discussing them first.
 
 ## For AI agents and maintainers
 

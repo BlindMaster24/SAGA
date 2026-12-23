@@ -19,7 +19,7 @@ namespace {
 using namespace ::Storage::details;
 
 const auto kAccountName = u"ayuprefs"_q;
-const auto kGlobalName = u"saga-preferences"_q;
+const auto kGlobalName = u"sleepy-preferences"_q;
 constexpr auto kMaximumFileBytes = 16 * 1024 * 1024 + 256;
 
 bool ScopedAccountName(const QString &path) {

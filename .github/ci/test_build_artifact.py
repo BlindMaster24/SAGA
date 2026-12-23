@@ -25,22 +25,22 @@ class ReleaseInstallerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             archive = Path(temporary) / PLATFORMS["macos-arm64"][0]
             files = [
-                "Contents/Info.plist", "Contents/MacOS/SleepyGram",
-                "Contents/Helpers/SleepyGramRemovalHelper", "Contents/Resources/Telegram.rcc",
-                "Contents/Resources/SleepyGram.icns", "Contents/Resources/LICENSE-SQLCipher.txt",
+                "Contents/Info.plist", "Contents/MacOS/SAGA",
+                "Contents/Helpers/SAGARemovalHelper", "Contents/Resources/Telegram.rcc",
+                "Contents/Resources/SAGA.icns", "Contents/Resources/LICENSE-SQLCipher.txt",
                 "Contents/_CodeSignature/CodeResources",
             ]
             manifest = "Contents/Resources/BuildManifest.json"
             with ZipFile(archive, "w") as package:
                 for file in files:
-                    package.writestr("SleepyGram.app/" + file, b"fixture")
-                package.writestr("SleepyGram.app/" + manifest, json.dumps({
+                    package.writestr("SAGA.app/" + file, b"fixture")
+                package.writestr("SAGA.app/" + manifest, json.dumps({
                     "schema_version": 1, "platform": "macos-arm64",
                     "package": {"removal_inventory": files + [manifest]},
                 }))
             verify_package(archive, "macos-arm64")
             with ZipFile(archive, "a") as package:
-                package.writestr("SleepyGram.app/Contents/Resources/local-export.txt", b"private")
+                package.writestr("SAGA.app/Contents/Resources/local-export.txt", b"private")
             with self.assertRaisesRegex(RuntimeError, "differs from its removal inventory"):
                 verify_package(archive, "macos-arm64")
 
@@ -48,20 +48,20 @@ class ReleaseInstallerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             archive = Path(temporary) / PLATFORMS["macos-arm64"][0]
             with ZipFile(archive, "w") as package:
-                package.writestr("SleepyGram.app/Contents/Info.plist", b"plist")
-                package.writestr("SleepyGram.app/Contents/MacOS/SleepyGram", b"binary")
-                package.writestr("SleepyGram.app/Contents/Resources/Telegram.rcc", b"resources")
-                package.writestr("SleepyGram.app/Contents/Helpers/SleepyGramRemovalHelper", b"helper")
-                package.writestr("SleepyGram.app/Contents/Resources/LICENSE-SQLCipher.txt", b"license")
+                package.writestr("SAGA.app/Contents/Info.plist", b"plist")
+                package.writestr("SAGA.app/Contents/MacOS/SAGA", b"binary")
+                package.writestr("SAGA.app/Contents/Resources/Telegram.rcc", b"resources")
+                package.writestr("SAGA.app/Contents/Helpers/SAGARemovalHelper", b"helper")
+                package.writestr("SAGA.app/Contents/Resources/LICENSE-SQLCipher.txt", b"license")
                 package.writestr(
-                    "SleepyGram.app/Contents/Resources/BuildManifest.json",
+                    "SAGA.app/Contents/Resources/BuildManifest.json",
                     json.dumps({"schema_version": 1, "platform": "macos-arm64"}),
                 )
-            with self.assertRaisesRegex(RuntimeError, r"SleepyGram\.icns"):
+            with self.assertRaisesRegex(RuntimeError, r"SAGA\.icns"):
                 verify_package(archive, "macos-arm64")
 
             with ZipFile(archive, "a") as package:
-                package.writestr("SleepyGram.app/Contents/Resources/SleepyGram.icns", b"icns")
+                package.writestr("SAGA.app/Contents/Resources/SAGA.icns", b"icns")
             self.assertEqual(verify_package(archive, "macos-arm64")["platform"], "macos-arm64")
 
     def test_checks_both_macos_version_fields_independently(self):
@@ -73,7 +73,7 @@ class ReleaseInstallerTests(unittest.TestCase):
                 if wrong:
                     plist[wrong] = "7.4.3"
                 with ZipFile(archive, "w") as package:
-                    package.writestr("SleepyGram.app/Contents/Info.plist", plistlib.dumps(plist))
+                    package.writestr("SAGA.app/Contents/Info.plist", plistlib.dumps(plist))
                 if wrong:
                     with self.subTest(field=wrong):
                         with self.assertRaisesRegex(RuntimeError, wrong):

@@ -23,7 +23,7 @@ from update_release import check_release_version, check_uploaded_assets, publish
 
 REPO = Path(__file__).resolve().parents[2]
 KEYS = REPO / TEST_TRUST_DIR
-TEST_KEY = REPO / "tools/tests/fixtures/sleepygram-update-leaf.pem"
+TEST_KEY = REPO / "tools/tests/fixtures/saga-update-leaf.pem"
 PACKER = None
 WINDOWS_FIXTURE_VERSION = 7000001
 INVENTORY_TEST_CONTENT = (b"file contents" * (2 ** 18)) + b"!"
@@ -99,16 +99,16 @@ class SignedUpdateTests(unittest.TestCase):
         self.output = Path(self.temp.name)
 
     def test_trust_fixture_cannot_publish(self):
-        with patch.dict(os.environ, {"SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE": ""}):
+        with patch.dict(os.environ, {"SAGA_UPDATE_PUBLIC_BUNDLE": ""}):
             trust_bundle(REPO, self.output, False)
             self.assertEqual((self.output / "root-public.pem").read_bytes(), (KEYS / "root-public.pem").read_bytes())
             with self.assertRaisesRegex(ValueError, "repository variable"):
                 trust_bundle(REPO, self.output, True)
         values = {name: base64.b64encode((KEYS / name).read_bytes()).decode() for name in TRUST_FILES}
-        with patch.dict(os.environ, {"SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE": json.dumps(values)}):
+        with patch.dict(os.environ, {"SAGA_UPDATE_PUBLIC_BUNDLE": json.dumps(values)}):
             with self.assertRaisesRegex(ValueError, "reuses public test keys"):
                 trust_bundle(REPO, self.output, True)
-        self.assertEqual(stable_key_id(KEYS, TEST_KEY), "sleepygram-ci-fixture")
+        self.assertEqual(stable_key_id(KEYS, TEST_KEY), "saga-ci-fixture")
 
     def test_same_platform_and_inventory(self):
         _, stable = stable_version(REPO)
@@ -182,7 +182,7 @@ class SignedUpdateTests(unittest.TestCase):
         public = {**draft, "draft": False}
         environment = {
             "GITHUB_SHA": sha,
-            "GITHUB_REPOSITORY": "slpkbt/SleepyGram",
+            "GITHUB_REPOSITORY": "BlindMaster24/SAGA",
             "GITHUB_RUN_ID": "12345",
         }
         for good_upload in (False, True):
@@ -222,14 +222,14 @@ class SignedUpdateTests(unittest.TestCase):
                 staged_updater.parent.mkdir(parents=True)
                 staged_updater.write_bytes(content)
                 staged_updater.chmod(0o755)
-                stage = stage / "SleepyGram.app" if platform == "macos-arm64" else stage
+                stage = stage / "SAGA.app" if platform == "macos-arm64" else stage
                 pack(argparse.Namespace(repo_root=REPO, platform=platform, keys=KEYS, packer=PACKER,
                                         stage=stage, output=directory, archive=archive))
             else:
                 fixture_version = WINDOWS_FIXTURE_VERSION if platform == "windows-x64" else version
                 make_candidate(directory, platform, fixture_version, content)
         args = argparse.Namespace(directory=self.output, keys=KEYS, packer=PACKER)
-        with patch.dict(os.environ, {"SLEEPYGRAM_UPDATE_STABLE_KEY_PEM": TEST_KEY.read_text()}):
+        with patch.dict(os.environ, {"SAGA_UPDATE_STABLE_KEY_PEM": TEST_KEY.read_text()}):
             sign(args)
         for platform in TARGETS:
             asset = self.output / f"package-{platform}" / asset_name(platform)

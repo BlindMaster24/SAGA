@@ -21,10 +21,10 @@ SPEC.loader.exec_module(MODULE)
 class SwiftRuntimeTests(unittest.TestCase):
     def make_bundle(self, minimum: str = "11.0") -> tuple[Path, Path, Path, Path]:
         root = Path(self.temp.name)
-        bundle = root / "SleepyGram.app"
+        bundle = root / "SAGA.app"
         frameworks = bundle / "Contents/Frameworks"
         frameworks.mkdir(parents=True)
-        binary = bundle / "Contents/MacOS/SleepyGram"
+        binary = bundle / "Contents/MacOS/SAGA"
         binary.parent.mkdir()
         binary.write_bytes(b"executable")
         core = frameworks / "libswiftCore.dylib"
@@ -33,7 +33,7 @@ class SwiftRuntimeTests(unittest.TestCase):
         concurrency.write_bytes(b"universal runtime")
         with (bundle / "Contents/Info.plist").open("wb") as file:
             plistlib.dump({
-                "CFBundleExecutable": "SleepyGram",
+                "CFBundleExecutable": "SAGA",
                 "LSMinimumSystemVersion": minimum,
             }, file)
         return bundle, binary, core, concurrency
@@ -45,13 +45,13 @@ class SwiftRuntimeTests(unittest.TestCase):
     def tool_output(self, command: list[str]) -> str:
         if command[0] == "lipo":
             path = command[-1]
-            if path.endswith("/SleepyGram"):
+            if Path(path).name == "SAGA":
                 return "arm64"
-            if path.endswith("/libswiftCore.dylib"):
+            if Path(path).name == "libswiftCore.dylib":
                 return "x86_64"
             return "x86_64 arm64"
         if command[1:4] == ["-l", "-arch", "arm64"]:
-            if command[-1].endswith("/SleepyGram"):
+            if Path(command[-1]).name == "SAGA":
                 return """Load command 1
  cmd LC_BUILD_VERSION
  platform 1
@@ -66,8 +66,8 @@ Load command 2
  minos 11.0
 """
         if command[1:4] == ["-L", "-arch", "arm64"]:
-            if command[-1].endswith("/SleepyGram"):
-                return """SleepyGram:
+            if Path(command[-1]).name == "SAGA":
+                return """SAGA:
  /usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0)
  @rpath/libswift_Concurrency.dylib (compatibility version 1.0.0)
 """
@@ -88,9 +88,9 @@ Load command 2
 
         def no_system_core(command: list[str]) -> str:
             result = self.tool_output(command)
-            if command[1:4] == ["-L", "-arch", "arm64"] and command[-1].endswith("/SleepyGram"):
+            if command[1:4] == ["-L", "-arch", "arm64"] and Path(command[-1]).name == "SAGA":
                 return result.replace("/usr/lib/swift/libswiftCore.dylib", "@rpath/libswiftCore.dylib")
-            if command[1:4] == ["-l", "-arch", "arm64"] and command[-1].endswith("/SleepyGram"):
+            if command[1:4] == ["-l", "-arch", "arm64"] and Path(command[-1]).name == "SAGA":
                 return result.replace(" path /usr/lib/swift", " path @executable_path/../Frameworks")
             return result
 

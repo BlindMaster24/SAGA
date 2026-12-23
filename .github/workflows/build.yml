@@ -1,4 +1,4 @@
-name: Build SleepyGram
+name: Build SAGA
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ on:
       macos_runner:
         description: macOS arm64 GitHub-hosted runner image
         type: choice
-        default: macos-26
+        default: macos-15
         options:
           - macos-15
           - macos-26
@@ -90,7 +90,7 @@ jobs:
         id: trust
         shell: bash
         env:
-          SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE: ${{ inputs.publish_release && vars.SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE || '' }}
+          SAGA_UPDATE_PUBLIC_BUNDLE: ${{ inputs.publish_release && vars.SAGA_UPDATE_PUBLIC_BUNDLE || '' }}
           RELEASE_REQUESTED: ${{ inputs.publish_release }}
           RELEASE_PLATFORM: ${{ inputs.platform }}
           RELEASE_CI_ONLY: ${{ inputs.ci_only }}
@@ -109,7 +109,7 @@ jobs:
           python3 .github/ci/update_package.py trust --output "$keys" "${args[@]}"
           openssl pkeyutl -verify -rawin -pubin -inkey "$keys/root-public.pem" \
             -in "$keys/manifest.min.json" -sigfile "$keys/manifest.sig"
-          if [[ -n "$SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE" ]]; then
+          if [[ -n "$SAGA_UPDATE_PUBLIC_BUNDLE" ]]; then
             echo "production=true" >> "$GITHUB_OUTPUT"
           else
             echo "production=false" >> "$GITHUB_OUTPUT"
@@ -123,7 +123,7 @@ jobs:
           git submodule update --init -- Telegram/lib_base
           cmake -S .github/ci/update-native -B "$RUNNER_TEMP/update-native" -DCMAKE_BUILD_TYPE=Release
           cmake --build "$RUNNER_TEMP/update-native" --parallel 2 --target Updater
-          python3 tools/tests/test_sleepy_updater.py --helper "$RUNNER_TEMP/update-native/Updater"
+          python3 tools/tests/test_saga_updater.py --helper "$RUNNER_TEMP/update-native/Updater"
       - name: Test chat PIN entry
         run: |
           c++ -std=c++20 -Wall -Wextra -Werror -I Telegram/SourceFiles tools/tests/test_chat_pin_input.cpp -o "$RUNNER_TEMP/chat-pin-input"
@@ -148,6 +148,12 @@ jobs:
         run: python3 .github/ci/test_macos_swift_runtime.py
       - name: Check language forms and subset keys
         run: python3 .github/ci/preflight_lang.py Telegram/Resources/langs/lang.strings
+      - name: Test SAGA language tooling
+        run: |
+          python3 Telegram/build/test_ayu_languages.py
+          python3 Telegram/build/ayu_languages.py --root .
+      - name: Test SAGA project contracts and public docs
+        run: python3 .github/ci/test_saga_project.py
 
   linux-x64:
     name: linux-x64
@@ -155,7 +161,7 @@ jobs:
     needs: preflight
     if: needs.preflight.outputs.linux-x64 == 'true'
     env:
-      IMAGE_TAG: sleepygram:centos_env
+      IMAGE_TAG: saga:centos_env
     steps:
       - name: Check API credentials
         shell: bash
@@ -246,7 +252,7 @@ jobs:
 
       - name: Prepare public update trust
         env:
-          SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE: ${{ inputs.publish_release && vars.SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE || '' }}
+          SAGA_UPDATE_PUBLIC_BUNDLE: ${{ inputs.publish_release && vars.SAGA_UPDATE_PUBLIC_BUNDLE || '' }}
         run: python3 .github/ci/update_package.py trust --output "$RUNNER_TEMP/update-keys"
 
       - name: Prepare compiler cache directory
@@ -272,12 +278,14 @@ jobs:
           BUILD_JOBS: ${{ inputs.build_jobs || '2' }}
         run: |
           docker_args=(
-            -e KEEP_GOING=1
             -v "$RUNNER_TEMP/linux-ccache:/var/cache/ccache"
-            -e SLEEPYGRAM_CI_CCACHE=1
+            -e SAGA_CI_CCACHE=1
             -e CCACHE_MAXSIZE=1500M
             -e "CMAKE_BUILD_PARALLEL_LEVEL=$BUILD_JOBS"
           )
+          if [[ "$FAST_CI" != true ]]; then
+            docker_args+=(-e KEEP_GOING=1)
+          fi
           nproc
           free -h
           update_keys=""
@@ -298,16 +306,16 @@ jobs:
               -D TDESKTOP_API_ID="$TDESKTOP_API_ID" \
               -D TDESKTOP_API_HASH="$TDESKTOP_API_HASH" \
               -D DESKTOP_APP_DISABLE_AUTOUPDATE=OFF \
-              -D SLEEPYGRAM_ENABLE_RELEASE_UPDATE=ON \
+              -D SAGA_ENABLE_RELEASE_UPDATE=ON \
               -D TDESKTOP_BUILD_UPDATE_TESTS=ON \
-              -D SLEEPYGRAM_UPDATE_KEYS_DIR="$update_keys" \
+              -D SAGA_UPDATE_KEYS_DIR="$update_keys" \
               -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
 
       - name: Report Linux executable link time
         if: steps.build.outcome == 'success'
         run: |
           if [[ -f out/.ninja_log ]]; then
-            awk -F '\t' '$4 == "Release/SleepyGram" { print "SleepyGram link: " ($2 - $1) / 1000 " s" }' out/.ninja_log
+            awk -F '\t' '$4 == "Release/SAGA" { print "SAGA link: " ($2 - $1) / 1000 " s" }' out/.ninja_log
           fi
 
       - name: Save Linux compiler cache
@@ -342,28 +350,28 @@ jobs:
         run: |
           docker run --rm --network none -u "$(id -u)" -w /usr/src/tdesktop \
             -v "$PWD:/usr/src/tdesktop:ro" "$IMAGE_TAG" \
-            /usr/bin/python3.11 tools/tests/test_sleepy_updater.py --helper out/Release/Updater
+            /usr/bin/python3.11 tools/tests/test_saga_updater.py --helper out/Release/Updater
 
       - name: Package and verify
         id: package
         shell: bash
         run: |
           set -euo pipefail
-          app="out/Release/SleepyGram"
+          app="out/Release/SAGA"
           test -f "$app"
           readelf -h "$app" | grep -Eq 'Machine:.*Advanced Micro Devices X86-64' || {
-            echo "::error::SleepyGram is not an x86_64 ELF executable"
+            echo "::error::SAGA is not an x86_64 ELF executable"
             exit 1
           }
-          package="$RUNNER_TEMP/sleepygram-linux-x64"
+          package="$RUNNER_TEMP/saga-linux-x64"
           mkdir -p "$package"
-          cp "$app" "$package/SleepyGram"
-          readelf -h out/Release/SleepyGramRemovalHelper | grep -Eq 'Machine:.*Advanced Micro Devices X86-64'
-          cp out/Release/SleepyGramRemovalHelper "$package/"
+          cp "$app" "$package/SAGA"
+          readelf -h out/Release/SAGARemovalHelper | grep -Eq 'Machine:.*Advanced Micro Devices X86-64'
+          cp out/Release/SAGARemovalHelper "$package/"
           cp Telegram/SourceFiles/ayu/libs/sqlite/LICENSE-SQLCipher.txt "$package/"
           readelf -h out/Release/Updater | grep -Eq 'Machine:.*Advanced Micro Devices X86-64'
           cp out/Release/Updater "$package/"
-          files=(SleepyGram SleepyGramRemovalHelper Updater LICENSE-SQLCipher.txt)
+          files=(SAGA SAGARemovalHelper Updater LICENSE-SQLCipher.txt)
           python3 .github/ci/build_artifact.py create \
             --platform linux-x64 \
             --repo-root . \
@@ -372,21 +380,21 @@ jobs:
             --qt-version "$CI_QT_VERSION" \
             --container-image "$CI_CONTAINER_IMAGE"
           files+=(build-manifest.json)
-          tar -C "$package" -cJf "$RUNNER_TEMP/SleepyGram-linux-x64.tar.xz" "${files[@]}"
+          tar -C "$package" -cJf "$RUNNER_TEMP/SAGA-linux-x64.tar.xz" "${files[@]}"
           python3 .github/ci/build_artifact.py verify-package \
             --platform linux-x64 \
-            --archive "$RUNNER_TEMP/SleepyGram-linux-x64.tar.xz"
+            --archive "$RUNNER_TEMP/SAGA-linux-x64.tar.xz"
 
       - name: Startup smoke
         id: smoke
         shell: bash
         run: |
           set -euo pipefail
-          extracted="$RUNNER_TEMP/sleepygram-linux-x64-extracted"
+          extracted="$RUNNER_TEMP/saga-linux-x64-extracted"
           mkdir -p "$extracted"
-          tar -xJf "$RUNNER_TEMP/SleepyGram-linux-x64.tar.xz" -C "$extracted"
-          display_file="$RUNNER_TEMP/sleepygram-xvfb-display"
-          xvfb_log="$RUNNER_TEMP/sleepygram-xvfb.log"
+          tar -xJf "$RUNNER_TEMP/SAGA-linux-x64.tar.xz" -C "$extracted"
+          display_file="$RUNNER_TEMP/saga-xvfb-display"
+          xvfb_log="$RUNNER_TEMP/saga-xvfb.log"
           Xvfb -displayfd 3 -screen 0 1024x768x24 -nolisten tcp -noreset -ac \
             3>"$display_file" >"$xvfb_log" 2>&1 &
           xvfb_pid=$!
@@ -423,8 +431,8 @@ jobs:
         with:
           name: diagnostics-linux-startup
           path: |
-            ${{ runner.temp }}/SleepyGram-linux-x64.tar.xz
-            ${{ runner.temp }}/sleepygram-xvfb.log
+            ${{ runner.temp }}/SAGA-linux-x64.tar.xz
+            ${{ runner.temp }}/saga-xvfb.log
           retention-days: 3
 
       - name: Prepare unsigned Linux update
@@ -433,8 +441,8 @@ jobs:
             -v "$PWD:/usr/src/tdesktop:ro" -v "$RUNNER_TEMP:/package" "$IMAGE_TAG" \
             /usr/bin/python3.11 .github/ci/update_package.py pack \
               --platform linux-x64 --packer out/Release/Packer --keys /package/update-keys \
-              --stage /package/sleepygram-linux-x64 --output /package \
-              --archive /package/SleepyGram-linux-x64.tar.xz
+              --stage /package/saga-linux-x64 --output /package \
+              --archive /package/SAGA-linux-x64.tar.xz
 
       - name: Upload artifact
         if: env.FAST_CI != 'true'
@@ -442,15 +450,15 @@ jobs:
         with:
           name: package-linux-x64
           path: |
-            ${{ runner.temp }}/SleepyGram-linux-x64.tar.xz
-            ${{ runner.temp }}/SleepyGram-update-linux-x64.tdup.unsigned
-            ${{ runner.temp }}/SleepyGram-update-linux-x64.tdup.signing-input
+            ${{ runner.temp }}/SAGA-linux-x64.tar.xz
+            ${{ runner.temp }}/SAGA-update-linux-x64.tdup.unsigned
+            ${{ runner.temp }}/SAGA-update-linux-x64.tdup.signing-input
           if-no-files-found: error
           compression-level: 0
 
   macos-arm64:
     name: macos-arm64
-    runs-on: ${{ inputs.macos_runner || 'macos-26' }}
+    runs-on: ${{ inputs.macos_runner || 'macos-15' }}
     timeout-minutes: 360
     needs: preflight
     if: needs.preflight.outputs.macos-arm64 == 'true'
@@ -507,7 +515,7 @@ jobs:
         if: steps.mac-cache.outputs.cache-hit != 'true'
         env:
           QT: ${{ env.CI_QT_VERSION }}
-          SLEEPYGRAM_MAC_TG_OWT_ARM64_RELEASE: "1"
+          SAGA_MAC_TG_OWT_ARM64_RELEASE: "1"
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -547,7 +555,7 @@ jobs:
 
       - name: Prepare public update trust
         env:
-          SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE: ${{ inputs.publish_release && vars.SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE || '' }}
+          SAGA_UPDATE_PUBLIC_BUNDLE: ${{ inputs.publish_release && vars.SAGA_UPDATE_PUBLIC_BUNDLE || '' }}
         run: python3 tdesktop/.github/ci/update_package.py trust --output "$RUNNER_TEMP/update-keys" --repo-root tdesktop
 
       - name: Configure macOS app
@@ -588,9 +596,9 @@ jobs:
             -DTDESKTOP_API_ID="$TDESKTOP_API_ID" \
             -DTDESKTOP_API_HASH="$TDESKTOP_API_HASH" \
             -DDESKTOP_APP_DISABLE_AUTOUPDATE=OFF \
-            -DSLEEPYGRAM_ENABLE_RELEASE_UPDATE=ON \
+            -DSAGA_ENABLE_RELEASE_UPDATE=ON \
             -DTDESKTOP_BUILD_UPDATE_TESTS=ON \
-            -DSLEEPYGRAM_UPDATE_KEYS_DIR="$update_keys" \
+            -DSAGA_UPDATE_KEYS_DIR="$update_keys" \
             -DDESKTOP_APP_DISABLE_CRASH_REPORTS=ON
 
       - name: Build
@@ -645,24 +653,24 @@ jobs:
         working-directory: tdesktop
         run: |
           brew install openssl@3
-          python3 tools/tests/test_sleepy_updater.py --helper out/Release/Updater \
+          python3 tools/tests/test_saga_updater.py --helper out/Release/Updater \
             --openssl "$(brew --prefix openssl@3)/bin/openssl"
 
       - name: Package, sign, and verify
         shell: bash
         run: |
           set -euo pipefail
-          app="tdesktop/out/Release/SleepyGram.app"
+          app="tdesktop/out/Release/SAGA.app"
           test -d "$app"
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
           main="$app/Contents/MacOS/$executable"
           test -f "$main"
           test -f "$app/Contents/Resources/Telegram.rcc"
           icon=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$app/Contents/Info.plist")
-          test "$icon" = SleepyGram.icns
+          test "$icon" = SAGA.icns
           cmp "tdesktop/Telegram/Resources/art/$icon" "$app/Contents/Resources/$icon"
           mkdir -p "$app/Contents/Helpers"
-          cp tdesktop/out/Release/SleepyGramRemovalHelper "$app/Contents/Helpers/"
+          cp tdesktop/out/Release/SAGARemovalHelper "$app/Contents/Helpers/"
           python3 tdesktop/.github/ci/prepare_macos_swift_runtime.py --bundle "$app" --minimum "$CI_MACOS_MINIMUM"
           while IFS= read -r -d '' binary; do
             if file -b "$binary" | grep -q 'Mach-O'; then
@@ -675,7 +683,7 @@ jobs:
           done < <(find "$app" -type f -print0)
           main_archs="$(lipo -archs "$main")"
           if [[ "$main_archs" != "arm64" ]]; then
-            echo "::error::SleepyGram main executable must be arm64 only, found: $main_archs"
+            echo "::error::SAGA main executable must be arm64 only, found: $main_archs"
             exit 1
           fi
           cp tdesktop/Telegram/SourceFiles/ayu/libs/sqlite/LICENSE-SQLCipher.txt "$app/Contents/Resources/"
@@ -689,18 +697,18 @@ jobs:
             --macos-bundle "$app"
           codesign --force --deep --sign - "$app"
           codesign --verify --deep --strict "$app"
-          ditto -c -k --sequesterRsrc --keepParent "$app" "$RUNNER_TEMP/SleepyGram-macos-arm64.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "$RUNNER_TEMP/SAGA-macos-arm64.zip"
           version_string="$(sed -nE 's/^[[:space:]]*constexpr auto AppVersionStr = "([0-9.]+)";.*/\1/p' \
             tdesktop/Telegram/SourceFiles/core/version.h)"
           test -n "$version_string"
           python3 tdesktop/.github/ci/build_artifact.py verify-package \
             --platform macos-arm64 \
-            --archive "$RUNNER_TEMP/SleepyGram-macos-arm64.zip" \
+            --archive "$RUNNER_TEMP/SAGA-macos-arm64.zip" \
             --macos-version "$version_string"
-          extracted="$RUNNER_TEMP/sleepygram-macos-arm64-extracted"
+          extracted="$RUNNER_TEMP/saga-macos-arm64-extracted"
           mkdir -p "$extracted"
-          ditto -x -k "$RUNNER_TEMP/SleepyGram-macos-arm64.zip" "$extracted"
-          codesign --verify --deep --strict "$extracted/SleepyGram.app"
+          ditto -x -k "$RUNNER_TEMP/SAGA-macos-arm64.zip" "$extracted"
+          codesign --verify --deep --strict "$extracted/SAGA.app"
           version="$(sed -nE 's/^[[:space:]]*constexpr auto AppVersion = ([0-9]+);.*/\1/p' \
             tdesktop/Telegram/SourceFiles/core/version.h)"
           test -n "$version"
@@ -713,16 +721,16 @@ jobs:
         shell: bash
         run: |
           bash tdesktop/.github/ci/package_macos_dmg.sh \
-            tdesktop/out/Release/SleepyGram.app \
-            "$RUNNER_TEMP/SleepyGram-macos-arm64.dmg" --smoke
+            tdesktop/out/Release/SAGA.app \
+            "$RUNNER_TEMP/SAGA-macos-arm64.dmg" --smoke
 
       - name: Prepare unsigned macOS update
         working-directory: tdesktop
         run: |
           python3 .github/ci/update_package.py pack \
             --platform macos-arm64 --packer out/Release/Packer --keys "$RUNNER_TEMP/update-keys" \
-            --stage out/Release/SleepyGram.app --output "$RUNNER_TEMP" \
-            --archive "$RUNNER_TEMP/SleepyGram-macos-arm64.zip"
+            --stage out/Release/SAGA.app --output "$RUNNER_TEMP" \
+            --archive "$RUNNER_TEMP/SAGA-macos-arm64.zip"
 
       - name: Upload artifact
         if: env.FAST_CI != 'true'
@@ -730,11 +738,11 @@ jobs:
         with:
           name: package-macos-arm64
           path: |
-            ${{ runner.temp }}/SleepyGram-macos-arm64.zip
-            ${{ runner.temp }}/SleepyGram-macos-arm64.dmg
-            ${{ runner.temp }}/SleepyGram-macos-arm64.dmg.sha256
-            ${{ runner.temp }}/SleepyGram-update-macos-arm64.tdup.unsigned
-            ${{ runner.temp }}/SleepyGram-update-macos-arm64.tdup.signing-input
+            ${{ runner.temp }}/SAGA-macos-arm64.zip
+            ${{ runner.temp }}/SAGA-macos-arm64.dmg
+            ${{ runner.temp }}/SAGA-macos-arm64.dmg.sha256
+            ${{ runner.temp }}/SAGA-update-macos-arm64.tdup.unsigned
+            ${{ runner.temp }}/SAGA-update-macos-arm64.tdup.signing-input
           if-no-files-found: error
           compression-level: 0
 
@@ -875,7 +883,7 @@ jobs:
       - name: Prepare public update trust
         working-directory: TBuild/tdesktop
         env:
-          SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE: ${{ inputs.publish_release && vars.SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE || '' }}
+          SAGA_UPDATE_PUBLIC_BUNDLE: ${{ inputs.publish_release && vars.SAGA_UPDATE_PUBLIC_BUNDLE || '' }}
         run: python .github/ci/update_package.py trust --output "$env:RUNNER_TEMP\update-keys"
 
       - name: Configure
@@ -901,9 +909,9 @@ jobs:
               "-DCMAKE_C_COMPILER=$compiler" "-DCMAKE_CXX_COMPILER=$compiler" `
               "-DTDESKTOP_API_ID=$env:TDESKTOP_API_ID" "-DTDESKTOP_API_HASH=$env:TDESKTOP_API_HASH" `
               -DDESKTOP_APP_DISABLE_AUTOUPDATE=OFF `
-              -DSLEEPYGRAM_ENABLE_RELEASE_UPDATE=ON `
+              -DSAGA_ENABLE_RELEASE_UPDATE=ON `
               -DTDESKTOP_BUILD_UPDATE_TESTS=ON `
-              "-DSLEEPYGRAM_UPDATE_KEYS_DIR=$keys" `
+              "-DSAGA_UPDATE_KEYS_DIR=$keys" `
               -DDESKTOP_APP_DISABLE_CRASH_REPORTS=ON `
               -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=
             if ($LASTEXITCODE -ne 0) { throw "Windows configure failed for $directory" }
@@ -922,7 +930,7 @@ jobs:
           $directory = if ($env:PRODUCTION_UPDATE -eq 'true') { 'out-update-test' } else { 'out' }
           cmake --build $directory --config Release --parallel 2 --target Updater Packer
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python tools/tests/test_sleepy_updater.py --helper "$directory/Release/Updater.exe" --packer "$directory/Release/Packer.exe" --cc cl
+          python tools/tests/test_saga_updater.py --helper "$directory/Release/Updater.exe" --packer "$directory/Release/Packer.exe" --cc cl
           exit $LASTEXITCODE
 
       - name: Build
@@ -964,9 +972,9 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $out = "$env:REPO_PATH\out\Release"
-          $package = Join-Path $env:RUNNER_TEMP "sleepygram-windows-x64"
-          $archive = Join-Path $env:RUNNER_TEMP "SleepyGram-windows-x64.zip"
-          if (!(Test-Path "$out\SleepyGram.exe")) { throw "Build output is missing SleepyGram.exe" }
+          $package = Join-Path $env:RUNNER_TEMP "saga-windows-x64"
+          $archive = Join-Path $env:RUNNER_TEMP "SAGA-windows-x64.zip"
+          if (!(Test-Path "$out\SAGA.exe")) { throw "Build output is missing SAGA.exe" }
           $module = "$out\modules\x64\d3d\d3dcompiler_47.dll"
           function Assert-X64([string]$path) {
             $headers = (& dumpbin.exe /headers $path 2>&1 | Out-String)
@@ -974,11 +982,11 @@ jobs:
               throw "Expected an x64 PE image: $path"
             }
           }
-          Assert-X64 "$out\SleepyGram.exe"
-          Assert-X64 "$out\SleepyGramRemovalHelper.exe"
+          Assert-X64 "$out\SAGA.exe"
+          Assert-X64 "$out\SAGARemovalHelper.exe"
           New-Item -ItemType Directory -Force $package | Out-Null
-          Copy-Item "$out\SleepyGram.exe" $package
-          Copy-Item "$out\SleepyGramRemovalHelper.exe" $package
+          Copy-Item "$out\SAGA.exe" $package
+          Copy-Item "$out\SAGARemovalHelper.exe" $package
           Copy-Item "$env:REPO_PATH\Telegram\SourceFiles\ayu\libs\sqlite\LICENSE-SQLCipher.txt" $package
           Assert-X64 "$out\Updater.exe"
           Copy-Item "$out\Updater.exe" $package
@@ -997,7 +1005,7 @@ jobs:
           Compress-Archive -Path "$package\*" -DestinationPath $archive -Force
           python "$env:REPO_PATH\.github\ci\build_artifact.py" verify-package --platform windows-x64 --archive $archive
           if ($LASTEXITCODE -ne 0) { throw "Windows package validation failed" }
-          $extracted = Join-Path $env:RUNNER_TEMP "sleepygram-windows-x64-extracted"
+          $extracted = Join-Path $env:RUNNER_TEMP "saga-windows-x64-extracted"
           Expand-Archive -LiteralPath $archive -DestinationPath $extracted -Force
           python "$env:REPO_PATH\.github\ci\smoke.py" --platform windows-x64 --directory $extracted --qpa-platform windows --require-startup
           if ($LASTEXITCODE -ne 0) { throw "Windows startup smoke failed" }
@@ -1007,8 +1015,8 @@ jobs:
         run: |
           python .github/ci/update_package.py pack `
             --platform windows-x64 --packer out/Release/Packer.exe --keys "$env:RUNNER_TEMP\update-keys" `
-            --stage "$env:RUNNER_TEMP\sleepygram-windows-x64" --output "$env:RUNNER_TEMP" `
-            --archive "$env:RUNNER_TEMP\SleepyGram-windows-x64.zip"
+            --stage "$env:RUNNER_TEMP\saga-windows-x64" --output "$env:RUNNER_TEMP" `
+            --archive "$env:RUNNER_TEMP\SAGA-windows-x64.zip"
           exit $LASTEXITCODE
 
       - name: Upload artifact
@@ -1017,9 +1025,9 @@ jobs:
         with:
           name: package-windows-x64
           path: |
-            ${{ runner.temp }}\SleepyGram-windows-x64.zip
-            ${{ runner.temp }}\SleepyGram-update-windows-x64.tdup.unsigned
-            ${{ runner.temp }}\SleepyGram-update-windows-x64.tdup.signing-input
+            ${{ runner.temp }}\SAGA-windows-x64.zip
+            ${{ runner.temp }}\SAGA-update-windows-x64.tdup.unsigned
+            ${{ runner.temp }}\SAGA-update-windows-x64.tdup.signing-input
           if-no-files-found: error
           compression-level: 0
 
@@ -1060,7 +1068,7 @@ jobs:
       contents: write
     environment: sleepygram-release
     concurrency:
-      group: sleepygram-stable-release
+      group: saga-stable-release
       cancel-in-progress: false
     env:
       TDESKTOP_API_ID: ""
@@ -1080,7 +1088,7 @@ jobs:
 
       - name: Verify artifact source, version, and update bytes
         env:
-          SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE: ${{ vars.SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE }}
+          SAGA_UPDATE_PUBLIC_BUNDLE: ${{ vars.SAGA_UPDATE_PUBLIC_BUNDLE }}
         run: |
           set -euo pipefail
           keys="$RUNNER_TEMP/update-keys"
@@ -1101,7 +1109,7 @@ jobs:
 
       - name: Sign and verify with the client verifier
         env:
-          SLEEPYGRAM_UPDATE_STABLE_KEY_PEM: ${{ secrets.SLEEPYGRAM_UPDATE_STABLE_KEY_PEM }}
+          SAGA_UPDATE_STABLE_KEY_PEM: ${{ secrets.SLEEPYGRAM_UPDATE_STABLE_KEY_PEM }}
         run: |
           python3 .github/ci/update_release.py sign --directory release-assets \
             --keys "$RUNNER_TEMP/update-keys" --packer "$RUNNER_TEMP/update-native/Packer"

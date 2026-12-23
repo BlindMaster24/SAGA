@@ -12,17 +12,17 @@ import tempfile
 import time
 from pathlib import Path
 
-RELEASES = "https://github.com/slpkbt/SleepyGram/releases/download"
+RELEASES = "https://github.com/BlindMaster24/SAGA/releases/download"
 OLD_ZIP = (
-    "v7.4.4/SleepyGram-macos-arm64.zip",
+    "v7.4.4/SAGA-macos-arm64.zip",
     "33c779ddeac5dda42635588d24872e11064df1dbcdcae86ebc4f69ef624a92f7",
 )
 NEW_ZIP = (
-    "v7.5.1/SleepyGram-macos-arm64.zip",
+    "v7.5.1/SAGA-macos-arm64.zip",
     "86c4016a5ef7d124082c8b7569588e3f59d2777290bbb73a83a4604bd2f4e4e8",
 )
 NEW_TDUP = (
-    "v7.5.1/SleepyGram-update-macos-arm64.tdup",
+    "v7.5.1/SAGA-update-macos-arm64.tdup",
     "bf5d67b6ebad1f7441a70fcd1a7e340eadc33a251cae22c90a8b877e588cc9c8",
 )
 
@@ -45,7 +45,7 @@ def fetch(spec: tuple[str, str], destination: Path) -> None:
 def bundle_version(app: Path) -> str:
     with (app / "Contents/Info.plist").open("rb") as handle:
         info = plistlib.load(handle)
-    if info.get("CFBundleIdentifier") != "com.sleepygram.desktop":
+    if info.get("CFBundleIdentifier") != "com.blindmaster24.saga":
         raise RuntimeError("Unexpected published bundle identifier.")
     return info["CFBundleVersion"]
 
@@ -83,7 +83,7 @@ def launched_profile_pid(executable: Path, profile: Path) -> int | None:
 def main() -> None:
     if (platform.system(), platform.machine()) != ("Darwin", "arm64"):
         raise RuntimeError("Run the published updater rehearsal on macOS arm64.")
-    with tempfile.TemporaryDirectory(prefix="sleepygram-published-update-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="saga-published-update-") as temporary:
         root = Path(temporary).resolve()
         archive = root / "old.zip"
         package = root / "update.tdup"
@@ -94,13 +94,13 @@ def main() -> None:
         install = root / "install"
         install.mkdir()
         subprocess.run(["/usr/bin/ditto", "-x", "-k", str(archive), str(install)], check=True)
-        app = install / "SleepyGram.app"
-        executable = app / "Contents/MacOS/SleepyGram"
+        app = install / "SAGA.app"
+        executable = app / "Contents/MacOS/SAGA"
         published = root / "published"
         published.mkdir()
         # Compare the actual executable; both releases shipped stale plist versions.
         subprocess.run(["/usr/bin/ditto", "-x", "-k", str(published_zip), str(published)], check=True)
-        expected = file_hash(published / "SleepyGram.app/Contents/MacOS/SleepyGram")
+        expected = file_hash(published / "SAGA.app/Contents/MacOS/SAGA")
         if file_hash(executable) == expected:
             raise RuntimeError("Starting executable already matches the target release.")
         subprocess.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(app)], check=True)
@@ -131,7 +131,7 @@ def main() -> None:
                 raise RuntimeError("Published upgrade did not install 7.5.1.")
             if sentinel.read_bytes() != b"untouched":
                 raise RuntimeError("Published upgrade touched isolated profile data.")
-            if (install / ".sleepy-update" / "transaction").exists():
+            if (install / ".saga-update" / "transaction").exists():
                 raise RuntimeError("Published upgrade did not retire its journal.")
             subprocess.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(app)], check=True)
             assessment(app, "updated to v7.5.1")

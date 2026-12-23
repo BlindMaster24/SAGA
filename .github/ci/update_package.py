@@ -19,12 +19,12 @@ from build_artifact import PLATFORMS, safe_member
 
 TRUST_FILES = ("root-public.pem", "manifest.min.json", "manifest.sig")
 UPSTREAM_TRUST_DIR = "Telegram/Resources/update"
-TEST_TRUST_DIR = f"{UPSTREAM_TRUST_DIR}/sleepygram-test"
+TEST_TRUST_DIR = f"{UPSTREAM_TRUST_DIR}/saga-test"
 ED25519_PUBLIC_PREFIX = bytes.fromhex("302a300506032b6570032100")
 TARGETS = {
     "linux-x64": (2, 1, "linux-x64", (), "Updater"),
     "macos-arm64": (1, 2, "mac-arm", ("-arch", "arm64"),
-                    "SleepyGram.app/Contents/Frameworks/Updater"),
+                    "SAGA.app/Contents/Frameworks/Updater"),
     "windows-x64": (0, 1, "win-x64", ("-target", "win64"), "Updater.exe"),
 }
 TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})")
@@ -63,7 +63,7 @@ def public_der(pem: bytes) -> bytes:
 
 def trust_bundle(repo: Path, output: Path, required: bool) -> None:
     fixtures = repo / TEST_TRUST_DIR
-    bundle = os.environ.get("SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE", "")
+    bundle = os.environ.get("SAGA_UPDATE_PUBLIC_BUNDLE", "")
     if bundle:
         values = json.loads(bundle)
         if not isinstance(values, dict) or set(values) != set(TRUST_FILES):
@@ -85,7 +85,7 @@ def trust_bundle(repo: Path, output: Path, required: bool) -> None:
         if len(files["manifest.sig"]) != 64:
             raise ValueError("Expected a raw 64-byte Ed25519 manifest signature.")
     elif required:
-        raise ValueError("Set the SLEEPYGRAM_UPDATE_PUBLIC_BUNDLE repository variable before publishing.")
+        raise ValueError("Set the SAGA_UPDATE_PUBLIC_BUNDLE repository variable before publishing.")
     else:
         files = {name: (fixtures / name).read_bytes() for name in TRUST_FILES}
     output.mkdir(parents=True, exist_ok=True)
@@ -94,7 +94,7 @@ def trust_bundle(repo: Path, output: Path, required: bool) -> None:
 
 
 def asset_name(platform: str) -> str:
-    return f"SleepyGram-update-{platform}.tdup"
+    return f"SAGA-update-{platform}.tdup"
 
 
 def pack(args: argparse.Namespace) -> None:
@@ -268,7 +268,7 @@ def verify(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Prepare SleepyGram TDUP candidates.")
+    parser = argparse.ArgumentParser(description="Prepare SAGA TDUP candidates.")
     sub = parser.add_subparsers(required=True, dest="command")
     trust = sub.add_parser("trust")
     trust.add_argument("--output", type=Path, required=True)

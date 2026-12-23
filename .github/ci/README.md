@@ -1,8 +1,10 @@
 # CI package checks
 
+Every test file under `.github/ci/test_*.py`, `tools/tests/test_*`, and `Telegram/build/test_*.py` must be invoked by a workflow; `test_saga_project.py` enforces that wiring together with English issue-form structure, repository links, agent skills, clean SAGA identity identifiers, workflow defaults, and the public mission docs.
+
 On build failure, `build_diagnostics.py` adds the first compiler or linker
-errors to the job's check annotations. Read them in the job's Annotations
-section or with `gh api repos/slpkbt/SleepyGram/check-runs/JOB_ID/annotations`.
+errors to each job's check annotations. Read them in the job's Annotations
+section or with `gh api repos/BlindMaster24/SAGA/check-runs/JOB_ID/annotations`.
 
 The platform jobs package with `tar`, `Compress-Archive`, and `ditto` and use
 `build_artifact.py` to write or verify a safe `build-manifest.json` in each
@@ -24,31 +26,45 @@ uploading a package. The startup check uses a disposable profile without
 signing in or exercising account features.
 
 Each platform prepares an unsigned TDUP from the files in its manual archive.
-Release publishing requires a manual dispatch with all three platforms on
-protected `dev` and approval in the release environment. See the
+Release publishing requires a manual dispatch on `dev` with all three
+platforms, `publish_release=true`, and `ci_only=false`, plus approval in the
+`sleepygram-release` environment. See the
 [stable release and key setup guide](../../docs/signed-updates.md).
 
 ## Build modes
 
-Pushes to `dev` and PRs targeting `dev` always run source preflight. Shared
-client source changes build Linux. Platform-specific source changes also
-select their platform. Shared headers, build configuration, submodules, and
-CI changes select all three platforms. Documentation-only changes skip the
+Pushes to `dev` and PRs targeting `dev` always run source preflight. Pushes to
+`dev` build all three platforms whenever a build input changes;
+documentation-only pushes skip the platform jobs. PRs select platforms from
+their changed paths: shared client source changes build Linux, platform-specific
+source changes select their platform, and shared headers, build configuration,
+submodules, or CI changes select all three. Documentation-only PRs skip the
 platform jobs. The Windows SDK version in `docs/building-win.md` selects Windows.
 
 Manual runs build and upload the selected packages by default. Select `all`
 with `publish_release=false` to also verify that the three packages and
 unsigned updates came from this run. Select `ci_only=true` to run the platform
-checks without uploading successful packages. Fast CI stops Ninja at the
-first failure and accepts `build_jobs` values of 2, 3, or 4.
+checks without uploading successful packages.
 
-Linux fast CI mounts a 1,500 MB ccache in the build container and uses the
-public API defaults. The build step reports compiler hits and misses, cache
-footprint, and executable link time. PRs restore existing caches. Pushes to
-`dev` and manual fast runs can prime a weekly compiler cache scoped to their
-ref. Manual package builds and stable releases use the original precompiled
-header and never restore the compiler cache. The dependency caches are saved
-on `dev`. Manual runs can opt in to dependency saves for their own ref with
-`save_dependency_cache=true`. macOS restores or builds its dependencies in the
-same job as the client and saves them after the existing build-intermediate
-cleanup.
+Fast CI runs on pushes, PRs, and manual `ci_only=true` dispatches. It uses the
+configured `build_jobs` (2, 3, or 4) and stops Ninja at the first failure.
+Ordinary package builds keep `-k 0` to collect complete failure diagnostics.
+The macOS runner defaults to the GitHub-hosted `macos-15` arm64 image and can
+be switched to `macos-26` with the manual `macos_runner` input.
+
+Linux always mounts and enables a 1,500 MB ccache in the build container. Its
+key includes the dependency/toolchain cache fingerprint, a compiler hash, and
+the UTC ISO week, with weekly prefix fallback. Successful non-PR runs save the
+compiler cache when the exact weekly key was not already present. The Docker
+Buildx layer cache is saved on `dev` pushes and opted-in manual runs when the
+dependency cache misses. The build step reports compiler hits and misses,
+cache footprint, and executable link time.
+
+Windows caches `ThirdParty` and `Libraries/win64` with exact keys that include
+the runner image, MSVC and CMake versions, Qt version, Windows SDK, build
+scripts, patches, and submodule fingerprints. macOS caches `Libraries` and
+`ThirdParty` with the same fingerprint inputs; on a cache miss it restores or
+builds its dependencies in the same job after pruning Qt build sources, then
+saves the cleaned tree. Dependency caches are saved on `dev` pushes and when a
+manual run sets `save_dependency_cache=true`. Generated dependency caches are
+not restored from pull-request saves, and exact hits skip the dependency build.

@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+"""Repository contracts for SAGA Desktop.
+
+Stdlib-only checks that run in the lightweight source preflight.
+"""
+from __future__ import annotations
+
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CYRILLIC = re.compile(r"[\u0400-\u04ff]")
+CANONICAL_REPO = "https://github.com/BlindMaster24/SAGA"
+OLD_REPO = "github.com/BlindMaster24/SleepyGram"
+
+
+def read(relative: str) -> str:
+    return (ROOT / relative).read_text(encoding="utf-8")
+
+
+class ProjectContractTests(unittest.TestCase):
+    def test_canonical_repository_links(self) -> None:
+        self.assertNotIn(OLD_REPO, read("README.md"))
+        self.assertNotIn(OLD_REPO, read("README-RU.md"))
+        self.assertNotIn(OLD_REPO, read(".github/CONTRIBUTING.md"))
+        self.assertIn(CANONICAL_REPO, read("README.md"))
+        self.assertIn(CANONICAL_REPO, read("README-RU.md"))
+        config = read(".github/ISSUE_TEMPLATE/config.yml")
+        for relative in re.findall(
+            r"https://github\.com/BlindMaster24/SAGA/blob/dev/([^\s)\"']+)",
+            config,
+        ):
+            self.assertTrue(
+                (ROOT / relative).is_file(),
+                f"missing linked file: {relative}",
+            )
+        for path in sorted((ROOT / ".github").rglob("*.yml")):
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn(OLD_REPO, text, str(path.relative_to(ROOT)))
+
+    def test_public_mission_and_template_language(self) -> None:
+        readme = read("README.md")
+        readme_ru = read("README-RU.md")
+        for phrase in ("blind", "low-vision", "Unigram", "MCP", "disabled by default"):
+            self.assertIn(phrase, readme)
+        for phrase in ("незряч", "слабовидящ", "Unigram", "MCP", "отключена по умолчанию"):
+            self.assertIn(phrase, readme_ru)
+        for relative in (
+            ".github/ISSUE_TEMPLATE/BUG_REPORT.yml",
+            ".github/ISSUE_TEMPLATE/FEATURE_REQUEST.yml",
+            ".github/ISSUE_TEMPLATE/config.yml",
+            ".github/ISSUE_TEMPLATE/ACCESSIBILITY_REPORT.md",
+            ".github/CONTRIBUTING.md",
+            ".github/PULL_REQUEST_TEMPLATE.md",
+            ".github/SECURITY.md",
+            ".github/SUPPORT.md",
+            ".github/CODE_OF_CONDUCT.md",
+        ):
+            text = read(relative)
+            self.assertIsNone(CYRILLIC.search(text), f"English required: {relative}")
+        for path in (ROOT / ".github" / "workflows").glob("*.yml"):
+            self.assertIsNone(
+                CYRILLIC.search(path.read_text(encoding="utf-8")),
+                str(path),
+            )
+
+    def test_issue_forms_modern_structure(self) -> None:
+        for name, marker in (
+            ("BUG_REPORT.yml", "accessibility"),
+            ("FEATURE_REQUEST.yml", "data_impact"),
+        ):
+            text = read(f".github/ISSUE_TEMPLATE/{name}")
+            self.assertIn("name:", text)
+            self.assertIn("description:", text)
+            self.assertIn("body:", text)
+            self.assertIn("validations:", text)
+            self.assertIn("required: true", text)
+            self.assertIn(marker, text)
+            ids = re.findall(r"^\s+id:\s*(\S+)\s*$", text, re.MULTILINE)
+            self.assertGreaterEqual(len(ids), 5, name)
+            self.assertEqual(len(ids), len(set(ids)), f"duplicate ids in {name}")
+        config = read(".github/ISSUE_TEMPLATE/config.yml")
+        self.assertIn("blank_issues_enabled: false", config)
+        self.assertIn("contact_links:", config)
+        self.assertIn(CANONICAL_REPO, config)
+
+    def test_pull_request_template_contract(self) -> None:
+        text = read(".github/PULL_REQUEST_TEMPLATE.md")
+        for phrase in ("Summary", "Testing", "Accessibility", "Identity", "AI"):
+            self.assertIn(phrase, text)
+        self.assertGreater(len(text), 400)
+
+    def test_skills_commands_and_agents(self) -> None:
+        self.assertFalse((ROOT / ".agents").exists())
+        skills = sorted((ROOT / ".opencode" / "skills").glob("*/SKILL.md"))
+        skill_ids = {path.parent.name for path in skills}
+        self.assertTrue({"telegram-accessibility", "saga-release"}.issubset(skill_ids))
+        for path in skills:
+            text = path.read_text(encoding="utf-8")
+            self.assertTrue(text.startswith("---\n"), str(path))
+            header = text.split("---", 2)[1]
+            self.assertIn("name:", header)
+            self.assertIn("description:", header)
+            self.assertGreater(len(text), 300)
+        commands = list((ROOT / ".opencode" / "commands").glob("*.md"))
+        self.assertGreaterEqual(len(commands), 2)
+        for path in commands:
+            self.assertGreater(len(path.read_text(encoding="utf-8")), 120)
+        agents = read("AGENTS.md")
+        self.assertIn(".opencode/skills/telegram-accessibility/SKILL.md", agents)
+        for relative in ("AGENTS.md", "README.md", "README-RU.md", ".github/CONTRIBUTING.md"):
+            self.assertNotIn(".agents/skills", read(relative))
+
+    def test_workflow_and_release_contract(self) -> None:
+        workflow = read(".github/workflows/build.yml")
+        self.assertIn("default: macos-15", workflow)
+        self.assertIn("|| 'macos-15'", workflow)
+        self.assertIn("macos-26", workflow)
+        self.assertIn(
+            "SAGA_UPDATE_STABLE_KEY_PEM: ${{ secrets.SLEEPYGRAM_UPDATE_STABLE_KEY_PEM }}",
+            workflow,
+        )
+        self.assertIn(
+            "SAGA_UPDATE_PUBLIC_BUNDLE: ${{ vars.SAGA_UPDATE_PUBLIC_BUNDLE }}",
+            workflow,
+        )
+        self.assertIn("environment: sleepygram-release", workflow)
+        self.assertIn("test_ayu_languages.py", workflow)
+        self.assertIn("ayu_languages.py --root .", workflow)
+        self.assertIn("test_saga_project.py", workflow)
+        self.assertIn("SAGA_CI_CCACHE", workflow)
+        self.assertIn("SAGA_MAC_TG_OWT_ARM64_RELEASE", workflow)
+        self.assertNotIn("SLEEPYGRAM_CI_CCACHE", workflow)
+        self.assertNotIn("SLEEPYGRAM_MAC_TG_OWT_ARM64_RELEASE", workflow)
+        self.assertNotIn("test_saga_migration.cpp", workflow)
+        self.assertNotIn("Telegram/ThirdParty/GSL", workflow)
+        self.assertIn("persist-credentials: false", workflow)
+
+    def test_clean_saga_identity_contract(self) -> None:
+        version = read("Telegram/SourceFiles/core/version.h")
+        self.assertIn('AppId = "{C36DD448-0DD7-4EEF-B2AB-EE4DD490D378}"_cs', version)
+        self.assertIn('AppName = "SAGA Desktop"_cs', version)
+        self.assertIn('AppFile = "SAGA"_cs', version)
+        self.assertIn('AppDataName = "SAGA Desktop"_cs', version)
+        self.assertNotIn("AppDataNameOld", version)
+        self.assertNotIn("AppNameOld", version)
+        self.assertNotIn("09F8EFBD-99A0-4326-9A2F-2694574B75CB", version)
+        self.assertFalse((ROOT / "Telegram/SourceFiles/core/saga_data_migration.cpp").exists())
+        self.assertFalse((ROOT / "Telegram/SourceFiles/core/saga_data_migration.h").exists())
+        self.assertFalse((ROOT / "tools/tests/test_saga_migration.cpp").exists())
+        logs = read("Telegram/SourceFiles/logs.cpp")
+        self.assertNotIn("SagaMigration", logs)
+        self.assertNotIn("MoveOldDataFiles", logs)
+        self.assertNotIn("psAppDataPathOld", logs)
+        setup = read("Telegram/build/setup.iss")
+        self.assertIn("C36DD448-0DD7-4EEF-B2AB-EE4DD490D378", setup)
+        self.assertNotIn("09F8EFBD-99A0-4326-9A2F-2694574B75CB", setup)
+        self.assertIn("UsePreviousAppDir=no", setup)
+        self.assertIn("SAGA Desktop", setup)
+        cmake = read("Telegram/CMakeLists.txt")
+        self.assertIn('set(bundle_identifier "com.blindmaster24.saga")', cmake)
+        self.assertNotIn("com.sleepygram.desktop", cmake)
+        for name in ("desktop", "service", "metainfo.xml"):
+            self.assertTrue((ROOT / f"lib/xdg/com.blindmaster24.saga.{name}").is_file())
+        url = read("Telegram/SourceFiles/core/local_url_handlers.cpp")
+        self.assertIn("^sagasettings", url)
+        self.assertIn("^sagaSettings", url)
+        for legacy in ("sleepysettings", "ayusettings", "exteraSettings"):
+            self.assertNotIn(legacy, url)
+        settings = read("Telegram/SourceFiles/ayu/ayu_settings.cpp")
+        self.assertIn('bundle.at("format") != "SAGA.settings"', settings)
+        self.assertNotIn("SleepyGram.settings", settings)
+        updater = read("tools/tests/test_saga_updater.py")
+        self.assertIn("com.blindmaster24.saga", updater)
+        self.assertIn(".saga-update", updater)
+        for relative, phrases in (
+            (
+                "README.md",
+                (
+                    "com.blindmaster24.saga",
+                    "BlindMaster24.SAGA",
+                    "SAGA Desktop",
+                    "saga.*",
+                    ".saga-update",
+                    "tg://sagasettings",
+                    "SAGA.settings",
+                    "No migration",
+                ),
+            ),
+            (
+                "README-RU.md",
+                (
+                    "com.blindmaster24.saga",
+                    "BlindMaster24.SAGA",
+                    "SAGA Desktop",
+                    "saga.*",
+                    ".saga-update",
+                    "tg://sagasettings",
+                    "SAGA.settings",
+                    "Никакой миграции",
+                ),
+            ),
+        ):
+            text = read(relative)
+            for phrase in phrases:
+                self.assertIn(phrase, text, f"{relative}: {phrase}")
+            self.assertNotIn("sleepysettings", text)
+            self.assertNotIn("ayusettings", text)
+            self.assertNotIn("sleepygram.", text)
+        self.assertNotIn("com.sleepygram.desktop", read("README.md"))
+        self.assertNotIn("SleepyGram.SleepyGramDesktop", read("README.md"))
+
+    def test_markdown_relative_links_exist(self) -> None:
+        files = [
+            ROOT / "README.md",
+            ROOT / "README-RU.md",
+            ROOT / "AGENTS.md",
+            *sorted((ROOT / ".github").rglob("*.md")),
+            *sorted((ROOT / ".opencode").rglob("*.md")),
+            *sorted((ROOT / "docs").glob("*.md")),
+        ]
+        checked = 0
+        for path in files:
+            text = path.read_text(encoding="utf-8")
+            text = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+            text = re.sub(r"`[^`\n]*`", "", text)
+            for match in re.finditer(r"(?<!!)\[[^\]]*\]\(([^)]+)\)", text):
+                target = match.group(1).strip()
+                if not target or target.startswith(("http://", "https://", "mailto:", "#")):
+                    continue
+                clean = target.split("#", 1)[0].split(" ", 1)[0]
+                if not clean or clean.startswith("../Telegram/"):
+                    continue
+                checked += 1
+                self.assertTrue(
+                    (path.parent / clean).exists(),
+                    f"broken relative link in {path.relative_to(ROOT)}: {target}",
+                )
+        self.assertGreater(checked, 20)
+
+    def test_every_test_is_used_by_workflows(self) -> None:
+        workflows = "\n".join(
+            path.read_text(encoding="utf-8")
+            for path in sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+        )
+        files = []
+        for pattern in (
+            ".github/ci/test_*.py",
+            "tools/tests/test_*",
+            "Telegram/build/test_*.py",
+        ):
+            files.extend(
+                path for path in sorted(ROOT.glob(pattern))
+                if path.is_file()
+            )
+        self.assertGreater(len(files), 10)
+        for path in files:
+            self.assertIn(
+                path.name,
+                workflows,
+                f"test is not wired into CI: {path.relative_to(ROOT)}",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

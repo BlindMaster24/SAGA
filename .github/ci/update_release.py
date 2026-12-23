@@ -18,7 +18,7 @@ def stable_key_id(keys: Path, pem: Path) -> str:
     manifest = json.loads((keys / "manifest.min.json").read_bytes())
     groups = manifest["channels"]["stable"]
     if len(groups) != 1 or not groups[0]:
-        raise ValueError("The SleepyGram signing job requires one stable key group.")
+        raise ValueError("The SAGA signing job requires one stable key group.")
     result = subprocess.run([
         "openssl", "pkey", "-in", pem, "-pubout", "-outform", "DER", "-passin", "pass:",
     ], capture_output=True, check=True)
@@ -38,9 +38,9 @@ def stable_key_id(keys: Path, pem: Path) -> str:
 
 
 def sign(args: argparse.Namespace) -> None:
-    secret = os.environ.pop("SLEEPYGRAM_UPDATE_STABLE_KEY_PEM", "")
+    secret = os.environ.pop("SAGA_UPDATE_STABLE_KEY_PEM", "")
     if not secret.strip():
-        raise ValueError("SLEEPYGRAM_UPDATE_STABLE_KEY_PEM is missing from the release environment.")
+        raise ValueError("SAGA_UPDATE_STABLE_KEY_PEM is missing from the release environment.")
     with tempfile.TemporaryDirectory() as temp_dir:
         pem = Path(temp_dir) / "stable-key.pem"
         descriptor = os.open(pem, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -145,7 +145,7 @@ def publish(args: argparse.Namespace) -> None:
     body = f"{body}\n\n{build}" if body else build
     api_id = gh_api(repo, "releases", "--method", "POST", "-f", f"tag_name={tag}",
                     "-f", f"target_commitish={sha}", "-F", "draft=true", "-F", "prerelease=false",
-                    "-f", f"name=SleepyGram {tag}", "-f", f"body={body}")["id"]
+                    "-f", f"name=SAGA {tag}", "-f", f"body={body}")["id"]
     print(f"Created draft release {tag} (ID {api_id}).", flush=True)
     subprocess.run(["gh", "release", "upload", tag, "--repo", repo, *assets.values()], check=True)
     check_uploaded_assets(list_release_items(repo, f"releases/{api_id}/assets"), assets)
@@ -171,7 +171,7 @@ def publish(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Sign or publish a stable SleepyGram build.")
+    parser = argparse.ArgumentParser(description="Sign or publish a stable SAGA build.")
     sub = parser.add_subparsers(required=True, dest="command")
     signing = sub.add_parser("sign")
     signing.add_argument("--keys", type=Path, required=True)

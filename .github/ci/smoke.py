@@ -127,7 +127,7 @@ def mac_update_probe(
     """Exercise the real packaged cocoa binary's updater handshake."""
     if environment["QT_QPA_PLATFORM"] != "cocoa":
         raise RuntimeError("The native macOS probe requires the cocoa platform.")
-    state = app.parent / ".sleepy-update"
+    state = app.parent / ".saga-update"
     journal = state / "transaction"
     state.mkdir(mode=0o700)
     try:
@@ -145,8 +145,8 @@ def mac_update_probe(
         with log.open("wb") as output:
             process = subprocess.Popen(
                 [
-                    str(executable), "-workdir", str(profile), "-sleepy-update-probe",
-                    str(journal), "--sleepy-update-expected-version", str(version),
+                    str(executable), "-workdir", str(profile), "-saga-update-probe",
+                    str(journal), "--saga-update-expected-version", str(version),
                 ],
                 cwd=profile,
                 env=environment,
@@ -197,10 +197,10 @@ def main(argv: list[str] | None = None) -> int:
     qpa_platform = args.qpa_platform or NATIVE_QPA[args.platform]
     package = args.directory.resolve()
 
-    with tempfile.TemporaryDirectory(prefix="sleepygram-smoke-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="saga-smoke-") as temporary:
         root = Path(temporary).resolve()
         if args.platform == "macos-arm64":
-            app = package / "SleepyGram.app"
+            app = package / "SAGA.app"
             info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
             if (number := args.macos_update_probe_version) is not None:
                 version = f"{number // 1_000_000}.{number // 1000 % 1000}.{number % 1000}"
@@ -212,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
             executable = app / "Contents" / "MacOS" / name
         else:
             app = package
-            name = "SleepyGram.exe" if args.platform == "windows-x64" else "SleepyGram"
+            name = "SAGA.exe" if args.platform == "windows-x64" else "SAGA"
             executable = app / name
         if not executable.is_file():
             raise RuntimeError(f"Missing smoke executable: {executable.name}")

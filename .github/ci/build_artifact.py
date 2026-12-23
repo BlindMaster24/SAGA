@@ -18,11 +18,11 @@ import zipfile
 
 
 MANIFEST = "build-manifest.json"
-MACOS_INSTALLER = "SleepyGram-macos-arm64.dmg"
+MACOS_INSTALLER = "SAGA-macos-arm64.dmg"
 PLATFORMS = {
-    "linux-x64": ("SleepyGram-linux-x64.tar.xz", "tar.xz"),
-    "macos-arm64": ("SleepyGram-macos-arm64.zip", "zip"),
-    "windows-x64": ("SleepyGram-windows-x64.zip", "zip"),
+    "linux-x64": ("SAGA-linux-x64.tar.xz", "tar.xz"),
+    "macos-arm64": ("SAGA-macos-arm64.zip", "zip"),
+    "windows-x64": ("SAGA-windows-x64.zip", "zip"),
 }
 MAX_MANIFEST_SIZE = 1024 * 1024
 OPTIONAL_UNINITIALIZED_SUBMODULES = {
@@ -252,8 +252,8 @@ def create_manifest(args: argparse.Namespace) -> None:
     output = args.output.resolve()
     if args.macos_bundle is not None:
         bundle = args.macos_bundle.resolve()
-        if args.platform != "macos-arm64" or bundle.name != "SleepyGram.app":
-            raise RuntimeError("Expected a macOS SleepyGram bundle for the removal inventory.")
+        if args.platform != "macos-arm64" or bundle.name != "SAGA.app":
+            raise RuntimeError("Expected a macOS SAGA bundle for the removal inventory.")
         contents = bundle / "Contents"
         if output != contents / "Resources" / "BuildManifest.json" or not contents.is_dir():
             raise RuntimeError("The removal inventory must be sealed into the bundle manifest.")
@@ -282,7 +282,7 @@ def archive_members(archive: Path, platform_name: str) -> tuple[set[str], bytes]
     if PLATFORMS[platform_name][1] == "zip":
         with zipfile.ZipFile(archive) as package:
             names = {safe_member(item.filename) for item in package.infolist() if not item.is_dir()}
-            manifest_path = "SleepyGram.app/Contents/Resources/BuildManifest.json" if platform_name == "macos-arm64" else MANIFEST
+            manifest_path = "SAGA.app/Contents/Resources/BuildManifest.json" if platform_name == "macos-arm64" else MANIFEST
             info = package.getinfo(manifest_path)
             if info.file_size > MAX_MANIFEST_SIZE:
                 raise RuntimeError("Artifact manifest exceeds the 1 MiB safety limit.")
@@ -301,7 +301,7 @@ def archive_members(archive: Path, platform_name: str) -> tuple[set[str], bytes]
 
 def verify_macos_version(archive: Path, expected: str) -> None:
     with zipfile.ZipFile(archive) as package:
-        info = package.getinfo("SleepyGram.app/Contents/Info.plist")
+        info = package.getinfo("SAGA.app/Contents/Info.plist")
         if info.file_size > MAX_MANIFEST_SIZE:
             raise RuntimeError("macOS Info.plist exceeds the 1 MiB safety limit.")
         try:
@@ -322,25 +322,25 @@ def verify_package(
         raise RuntimeError(f"Expected artifact name {PLATFORMS[platform_name][0]}.")
     names, manifest_bytes = archive_members(archive, platform_name)
     if platform_name == "linux-x64":
-        required = {"SleepyGram", "SleepyGramRemovalHelper", MANIFEST, "LICENSE-SQLCipher.txt"}
+        required = {"SAGA", "SAGARemovalHelper", MANIFEST, "LICENSE-SQLCipher.txt"}
         allowed = required | {"Updater"}
     elif platform_name == "windows-x64":
-        required = {"SleepyGram.exe", "SleepyGramRemovalHelper.exe", MANIFEST, "LICENSE-SQLCipher.txt"}
+        required = {"SAGA.exe", "SAGARemovalHelper.exe", MANIFEST, "LICENSE-SQLCipher.txt"}
         allowed = required | {"Updater.exe", "modules/x64/d3d/d3dcompiler_47.dll"}
     else:
         required = {
-            "SleepyGram.app/Contents/Info.plist",
-            "SleepyGram.app/Contents/Resources/Telegram.rcc",
-            "SleepyGram.app/Contents/Helpers/SleepyGramRemovalHelper",
-            "SleepyGram.app/Contents/Resources/SleepyGram.icns",
-            "SleepyGram.app/Contents/Resources/BuildManifest.json",
-            "SleepyGram.app/Contents/Resources/LICENSE-SQLCipher.txt",
+            "SAGA.app/Contents/Info.plist",
+            "SAGA.app/Contents/Resources/Telegram.rcc",
+            "SAGA.app/Contents/Helpers/SAGARemovalHelper",
+            "SAGA.app/Contents/Resources/SAGA.icns",
+            "SAGA.app/Contents/Resources/BuildManifest.json",
+            "SAGA.app/Contents/Resources/LICENSE-SQLCipher.txt",
         }
-        if not any(name.startswith("SleepyGram.app/Contents/MacOS/") for name in names):
+        if not any(name.startswith("SAGA.app/Contents/MacOS/") for name in names):
             raise RuntimeError("macOS archive is missing the app executable.")
         allowed = {
             name for name in names
-            if name.startswith("SleepyGram.app/") or name.startswith("__MACOSX/")
+            if name.startswith("SAGA.app/") or name.startswith("__MACOSX/")
         }
     missing = required - names
     if missing:
@@ -367,7 +367,7 @@ def verify_package(
             for file in inventory
         ):
             raise RuntimeError("Invalid removal inventory for the macOS bundle.")
-        actual = {name.removeprefix("SleepyGram.app/") for name in names if name.startswith("SleepyGram.app/")}
+        actual = {name.removeprefix("SAGA.app/") for name in names if name.startswith("SAGA.app/")}
         if len(inventory) != len(actual) or set(inventory) != actual:
             raise RuntimeError("The macOS bundle differs from its removal inventory.")
     return manifest

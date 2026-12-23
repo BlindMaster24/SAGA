@@ -20,12 +20,12 @@ class StartupSmokeTests(unittest.TestCase):
 
     def executable(self, platform):
         if platform == "macos-arm64":
-            contents = self.package / "SleepyGram.app" / "Contents"
-            executable = contents / "MacOS" / "SleepyGram"
+            contents = self.package / "SAGA.app" / "Contents"
+            executable = contents / "MacOS" / "SAGA"
             executable.parent.mkdir(parents=True)
             (contents / "Info.plist").write_bytes(plistlib.dumps({"CFBundleExecutable": executable.name}))
         else:
-            executable = self.package / ("SleepyGram.exe" if platform == "windows-x64" else "SleepyGram")
+            executable = self.package / ("SAGA.exe" if platform == "windows-x64" else "SAGA")
         executable.touch()
         return executable
 

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import sys
@@ -68,11 +69,14 @@ def prune(libraries: Path, version: str) -> bool:
     missing = [path for path in expected_files if not is_installed_file(path)]
     if missing:
         return skip("expected installed static Qt output is missing: " + ", ".join(map(str, missing)))
+    def is_tool(path: Path) -> bool:
+        if not is_installed_file(path):
+            return False
+        return os.name == "nt" or bool(path.stat().st_mode & 0o111)
+
     tool_dirs = (installed / "libexec", installed / "bin")
     if not any(
-        all(
-            is_installed_file(path) and (path.stat().st_mode & 0o111)
-            for path in (tool_dir / name for name in ("moc", "rcc", "uic")))
+        all(is_tool(tool_dir / name) for name in ("moc", "rcc", "uic"))
         for tool_dir in tool_dirs):
         return skip("expected installed Qt tools are missing or not executable in libexec or bin")
 

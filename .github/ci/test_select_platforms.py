@@ -40,6 +40,9 @@ class PlatformSelectionTest(unittest.TestCase):
             self.assertEqual(select("workflow_dispatch", {}, platform), {platform})
         self.assertEqual(select("push", {"before": "push-base"}, "", lambda _: None), PLATFORMS)
         self.assertEqual(select("push", {"before": "push-base"}, "", lambda base: [f"docs/{base}.md"]), set())
+        self.assertEqual(select("push", {"before": "push-base"}, "",
+                                lambda base: ["Telegram/SourceFiles/main/main_account.cpp"]), PLATFORMS)
+        self.assertEqual(select("push", {"before": "push-base"}, "", lambda base: []), PLATFORMS)
         event = {"pull_request": {"base": {"sha": "pr-base"}, "head": {"sha": "pr-head"}}}
         def diff(base):
             self.assertEqual(base, "pr-base")

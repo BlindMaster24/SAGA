@@ -80,6 +80,10 @@ def select(event_name, event, manual, diff=git_diff):
     if paths is None:
         print("::warning::Could not compare Git revisions. Running all platform checks.")
         return PLATFORMS.copy()
+    if event_name == "push":
+        if paths and not for_paths(paths):
+            return set()
+        return PLATFORMS.copy()
     return for_paths(paths)
 
 

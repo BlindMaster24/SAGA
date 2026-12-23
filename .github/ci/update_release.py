@@ -129,7 +129,7 @@ def publish(args: argparse.Namespace) -> None:
     tag, _ = stable_version(args.repo_root)
     sha = os.environ["GITHUB_SHA"]
     repo = os.environ["GITHUB_REPOSITORY"]
-    if not re.fullmatch(r"[a-f0-9]{40}", sha) or repo != "slpkbt/SleepyGram":
+    if not re.fullmatch(r"[a-f0-9]{40}", sha) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("Unexpected repository or release source SHA.")
     assets = release_assets(args.directory)
     check_release_version(list_release_items(repo, "releases"), tag)

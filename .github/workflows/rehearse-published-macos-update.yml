@@ -13,10 +13,10 @@ permissions:
 jobs:
   macos:
     if: github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - run: python3 .github/ci/rehearse_published_macos_update.py

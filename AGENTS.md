@@ -2,7 +2,7 @@
 
 This guide defines repository-wide instructions for coding agents working with the SAGA (Screen-reader Accessibility for Gram Apps) Desktop codebase (a Telegram Desktop fork continuing the AyuGram/SleepyGram lineage).
 
-Before starting work, read [README.md](README.md), [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md), the relevant docs under [docs/](docs/releasing.md), and the matching skill under [.opencode/skills/](.opencode/skills/telegram-accessibility/SKILL.md). Repository rules live in this file, [REVIEW.md](REVIEW.md), and [.opencode/](.opencode/commands/ci-check.md). For CI, releases, issue templates, actions, or GitHub formats, always check the current official online documentation and re-verify assumptions instead of relying only on memory or old examples. Use modern English Markdown/YAML formats and keep docs current.
+Before starting work, read [README.md](README.md), [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md), the relevant docs under [docs/](docs/releasing.md), and the matching skill under [.opencode/skills/](.opencode/skills/telegram-accessibility/SKILL.md). Read [.opencode/README.md](.opencode/README.md) for project-local commands, skills, and the [house-rules OpenCode plugin](.opencode/plugins/house-rules.js). Repository rules live in this file, [REVIEW.md](REVIEW.md), and [.opencode/](.opencode/commands/ci-check.md). For CI, releases, issue templates, actions, or GitHub formats, always check the current official online documentation and re-verify assumptions instead of relying only on memory or old examples. Use modern English Markdown/YAML formats and keep docs current.
 
 Avoid building the project locally unless the user explicitly asks; CI is the normal validation path. Requires-privilege/system changes and heavy builds need the user's approval.
 
@@ -23,6 +23,11 @@ If you're asked to create a Pull Request, then clearly state in PR description t
 ## Task Records (tasks/)
 
 Before non-trivial work, read [tasks/README.md](tasks/README.md) and use the [saga-tasks skill](.opencode/skills/saga-tasks/SKILL.md). Create `tasks/YYYY/MM/DD/short-kebab-title.md` from [tasks/TEMPLATE.md](tasks/TEMPLATE.md) when a change needs durable investigation notes, cross-component reasoning, a data/format/security/accessibility/algorithm decision, performance or CI evidence, or a record of rejected alternatives and follow-ups. Skip a task file for small localized fixes whose commit and tests already explain the change. There is no Slack or external tracker dependency: GitHub Issues is the actionable backlog, while `tasks/` stores durable investigation/decision records; never turn `tasks/` into a backlog and never put secrets, tokens, private keys, or private user data in them. Link the task in the PR description and use a `Task: tasks/YYYY/MM/DD/slug.md` commit trailer when practical.
+
+
+### OpenCode house-rules hook
+
+OpenCode loads `.opencode/plugins/house-rules.js`, which mirrors the Claude Code `PostToolUse` hook in `.claude/settings.json`. After OpenCode `edit`, `write`, or `patch` changes a `.cpp`, `.h`, `.mm`, or `.cxx` file, it runs the existing `tools/rules/hook.py` and appends any violation message to the tool result. Fix reported violations immediately; do not duplicate the rule logic in the plugin. Python must be available (`SAGA_RULES_PYTHON` can override the interpreter). Changing the plugin or hook requires running `node .opencode/tests/house-rules.test.mjs` and the Python `tools/rules/test_hook.py` tests; preflight also runs the JS test.
 
 ## Build System Structure
 

@@ -290,6 +290,26 @@ class ProjectContractTests(unittest.TestCase):
         self.assertTrue((ROOT / "tasks/TEMPLATE.md").is_file())
         self.assertTrue((ROOT / ".opencode/skills/saga-tasks/SKILL.md").is_file())
 
+    def test_opencode_house_rules_plugin(self) -> None:
+        plugin = read(".opencode/plugins/house-rules.js")
+        tests = read(".opencode/tests/house-rules.test.mjs")
+        guide = read(".opencode/README.md")
+        claude = read(".claude/settings.json")
+        workflow = read(".github/workflows/build.yml")
+        agents = read("AGENTS.md")
+        self.assertIn("saga.house-rules", plugin)
+        self.assertIn('ctx.tool.hook("execute.after"', plugin)
+        self.assertIn('"tool.execute.after"', plugin)
+        self.assertIn("tools", plugin)
+        self.assertIn("hook.py", plugin)
+        self.assertIn("@opencode/plugin", guide)
+        self.assertNotIn("@opencode/plugin", plugin)
+        self.assertIn("tools/rules/hook.py", claude)
+        self.assertIn(".opencode/tests/house-rules.test.mjs", workflow)
+        self.assertIn("house-rules", guide)
+        self.assertIn(".opencode/plugins/house-rules.js", agents)
+        self.assertIn("qMin", tests)
+
     def test_markdown_relative_links_exist(self) -> None:
         files = [
             ROOT / "README.md",

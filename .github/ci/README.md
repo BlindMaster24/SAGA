@@ -80,3 +80,21 @@ python3 tools/ci/watch_ci.py --repo BlindMaster24/SAGA --workflow build.yml --br
 The watcher polls the latest run (or `--run-id`), follows its jobs, and only auto-reruns jobs whose GitHub annotations prove a hosted-runner capacity failure (for example `The job was not acquired by Runner of type hosted` or `Due to capacity constraints`). Real compile/test failures are never auto-rerun: the script saves `gh run view --log-failed` to `out/ci-watch/run-<id>-failed.log` and exits nonzero so a person or agent can fix the code. Cancellations caused by a newer push/concurrency are never retried.
 
 The `CI Watch` workflow (`.github/workflows/ci-watch.yml`) runs the same logic on `workflow_run: completed` for trusted `dev` Build SAGA runs. It can rerun only runner-capacity-cancelled jobs, up to the run's third attempt (two automatic retries). It checks out trusted `dev` tooling with `persist-credentials: false`, requests only `actions: write`, `checks: read`, and `contents: read`, and refuses real failures. The unit tests for the pure decision logic are in `tools/tests/test_ci_watch.py` and run in preflight.
+
+## Cache budget and cleanup
+
+GitHub Actions keeps up to 10 GiB of caches per repository. When the limit is exceeded, entries are evicted least-recently-used first; entries not used for 7 days also expire, and caches written on feature branches are not visible to `dev`. We therefore prune deliberately rather than relying on eviction:
+
+- **Windows**: keep one current `windows-x64-libraries-v2-*` (~4.95 GB) and one `windows-x64-third-party-*` (~414 MB); older dependency/toolchain keys are deleted. Every dependency change that creates a new key should be followed by a cache-maintenance run.
+- **Linux**: keep one `linux-x64-buildx-*` (~1.52 GB) and up to two fresh `linux-x64-ccache-v1-*` weekly periods (max age 14 days; each period is bounded by `CCACHE_MAXSIZE=1500M`). Older Docker keys are obsolete immediately because the workflow restores by exact key.
+- **macOS**: keep one newest `macos-arm64-libraries-v3-*` cache when a macOS run actually succeeds; capacity-cancelled jobs save nothing.
+- **Other refs**: caches on non-dev refs older than 7 days are deleted; active branch caches are left alone. Unknown cache families on dev are kept.
+- **Manual/dry run**:
+
+  ```bash
+  python3 tools/ci/prune_caches.py --repo BlindMaster24/SAGA --dry-run
+  python3 tools/ci/prune_caches.py --repo BlindMaster24/SAGA
+  ```
+
+- **Automation**: `.github/workflows/cache-maintenance.yml` runs the same script every Monday at 03:23 UTC and on manual `workflow_dispatch`, with only `actions: write` and `contents: read`, checking out trusted `dev` tooling without persisted credentials. The pure selection logic is tested in `tools/tests/test_prune_caches.py` during preflight.
+- **Budget guardrail**: the current four dev caches total ~6.64 GiB; the Windows pair stays first priority, the single buildx cache and two ccache periods fit under 10 GiB, and a macOS library cache must be checked against actual size before keeping more than one. Never run `gh cache delete --all` casually; delete by ID/key with the policy above and verify with `gh cache list`.

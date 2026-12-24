@@ -1,0 +1,25 @@
+name: Cache Maintenance
+
+on:
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  prune:
+    name: Prune stale GitHub Actions caches
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout trusted dev tooling
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: dev
+          persist-credentials: false
+      - name: Prune stale caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/ci/prune_caches.py --repo "${{ github.repository }}"

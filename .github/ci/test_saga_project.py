@@ -316,6 +316,22 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn(".opencode/plugins/house-rules.js", agents)
         self.assertIn("qMin", tests)
 
+    def test_cache_maintenance_contract(self) -> None:
+        script = read("tools/ci/prune_caches.py")
+        tests = read("tools/tests/test_prune_caches.py")
+        workflow = read(".github/workflows/cache-maintenance.yml")
+        build = read(".github/workflows/build.yml")
+        guide = read(".github/ci/README.md")
+        for phrase in ("windows-x64-libraries-v2-", "linux-x64-buildx-", "linux-x64-ccache-v1-", "macos-arm64-libraries-v3-"):
+            self.assertIn(phrase, script)
+        for phrase in ("schedule:", "workflow_dispatch:", "actions: write", "tools/ci/prune_caches.py", "persist-credentials: false"):
+            self.assertIn(phrase, workflow)
+        self.assertIn("test_prune_caches.py", build)
+        self.assertIn("prune_caches.py", tests)
+        self.assertIn("Cache budget and cleanup", guide)
+        self.assertIn("10 GiB", guide)
+        self.assertIn("--dry-run", guide)
+
     def test_markdown_relative_links_exist(self) -> None:
         files = [
             ROOT / "README.md",

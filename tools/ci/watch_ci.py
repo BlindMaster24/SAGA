@@ -254,6 +254,12 @@ def watch(args: argparse.Namespace) -> int:
                 return 2
             failures = rerun_jobs(args.repo, run_id, buckets["capacity_cancelled"])
             if failures:
+                time.sleep(max(args.interval, 15))
+                current = get_run(args.repo, run_id)
+                current_attempt = int(current.get("run_attempt") or 1)
+                if str(current.get("status") or "").lower() != "completed" or current_attempt > attempt:
+                    last_summary = ""
+                    continue
                 return 2
             if args.heal_only:
                 return 0

@@ -28,7 +28,7 @@ signing in or exercising account features.
 Each platform prepares an unsigned TDUP from the files in its manual archive.
 Release publishing requires a manual dispatch on `dev` with all three
 platforms, `publish_release=true`, and `ci_only=false`, plus approval in the
-`sleepygram-release` environment. See the
+`saga-release` environment. See the
 [stable release and key setup guide](../../docs/signed-updates.md).
 
 ## Build modes

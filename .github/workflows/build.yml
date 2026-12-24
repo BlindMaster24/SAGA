@@ -1077,7 +1077,7 @@ jobs:
       && github.ref == 'refs/heads/dev' && needs.preflight.outputs.production-update == 'true'
     permissions:
       contents: write
-    environment: sleepygram-release
+    environment: saga-release
     concurrency:
       group: saga-stable-release
       cancel-in-progress: false
@@ -1120,7 +1120,7 @@ jobs:
 
       - name: Sign and verify with the client verifier
         env:
-          SAGA_UPDATE_STABLE_KEY_PEM: ${{ secrets.SLEEPYGRAM_UPDATE_STABLE_KEY_PEM }}
+          SAGA_UPDATE_STABLE_KEY_PEM: ${{ secrets.SAGA_UPDATE_STABLE_KEY_PEM }}
         run: |
           python3 .github/ci/update_release.py sign --directory release-assets \
             --keys "$RUNNER_TEMP/update-keys" --packer "$RUNNER_TEMP/update-native/Packer"

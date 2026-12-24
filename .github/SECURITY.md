@@ -28,4 +28,4 @@ Security fixes target the latest `dev` and the latest published release. Older b
 
 ## Signing keys and secrets
 
-The stable update signing key belongs only in the protected environment secret `SLEEPYGRAM_UPDATE_STABLE_KEY_PEM` in the `sleepygram-release` environment. Release configuration and rotation steps are documented in [docs/releasing.md](../docs/releasing.md) and [docs/signed-updates.md](../docs/signed-updates.md).
+The stable update signing key belongs only in the protected environment secret `SAGA_UPDATE_STABLE_KEY_PEM` in the `saga-release` environment. Release configuration and rotation steps are documented in [docs/releasing.md](../docs/releasing.md) and [docs/signed-updates.md](../docs/signed-updates.md).

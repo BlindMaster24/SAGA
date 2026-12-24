@@ -30,7 +30,7 @@ Main jobs:
 - macos-arm64: builds Libraries/ThirdParty natively, restores macOS dependency caches, prunes unneeded Qt sources, and packages the arm64 application. Default runner image is macos-15; macos-26 remains manual opt-in.
 - windows-x64: prepares ThirdParty/Libraries and builds with MSBuild/Ninja according to the project configuration; cache paths and keys are defined in the workflow.
 - package uploads (artifact packaging jobs) run after platform builds; fast CI skips heavy packaging unless required for a release.
-- publish-release (ubuntu-24.04): needs all three platform builds and preflight. Runs only on manual dispatch from dev, platform=all, !ci_only, publish_release=true, and preflight production trust. Uses the existing GitHub environment sleepygram-release (legacy name retained for the signing secret) and contents: write to upload signed release assets.
+- publish-release (ubuntu-24.04): needs all three platform builds and preflight. Runs only on manual dispatch from dev, platform=all, !ci_only, publish_release=true, and preflight production trust. Uses the protected GitHub environment saga-release (deployment restricted to dev) and contents: write to upload signed release assets.
 
 Fast vs full build contract:
 - FAST_CI is true for push/PR and when manual ci_only=true. It uses parallel=2 and keeps Linux/Windows build-step errors visible; packaging is skipped when not needed.
@@ -52,11 +52,11 @@ Cache rules are encoded in build.yml and .github/ci/. Read the workflow before c
 These settings are required in repository Settings (or with gh) in addition to committing workflow files:
 
 1. Actions permissions: allow repository Actions and let the workflow use its declared permissions. Repository default token permissions should stay read; the publish job requests contents: write explicitly.
-2. Release environment: the repository uses the existing sleepygram-release environment so the write-only signing secret keeps working. Restrict deployment branches to dev (and optionally require a reviewer) so releases cannot be approved from arbitrary branches. Renaming this external environment and secret to saga-release/SAGA_UPDATE_STABLE_KEY_PEM requires re-uploading the stable signing key; SAGA itself retains migration and data compatibility for SleepyGram and AyuGram profiles.
+2. Release environment: the repository uses the protected saga-release environment. Restrict deployment branches to dev (and optionally require a reviewer) so releases cannot be approved from arbitrary branches. SAGA retains migration and data compatibility for SleepyGram and AyuGram profiles.
 3. Repository variable: SAGA_UPDATE_PUBLIC_BUNDLE. It holds the public update trust bundle used to verify signed manifests and production updates. Without it, production trust check is false and publish-release is skipped. Set it at repository variables level:
    gh variable set SAGA_UPDATE_PUBLIC_BUNDLE --repo BlindMaster24/SAGA --body "$(cat path/to/public-bundle.txt)"
-4. Environment secret: SLEEPYGRAM_UPDATE_STABLE_KEY_PEM in the sleepygram-release environment. It is the stable signing key used by the release script (the workflow maps it to the script variable SAGA_UPDATE_STABLE_KEY_PEM). Store it only in environment secrets, never in repository files, workflow logs, artifacts, or issue reports.
-   gh secret set SLEEPYGRAM_UPDATE_STABLE_KEY_PEM --repo BlindMaster24/SAGA --env sleepygram-release < path/to/stable-key.pem
+4. Environment secret: SAGA_UPDATE_STABLE_KEY_PEM in the saga-release environment. It is the stable signing key passed directly to the release script. Store it only in environment secrets, never in repository files, workflow logs, artifacts, or issue reports.
+   gh secret set SAGA_UPDATE_STABLE_KEY_PEM --repo BlindMaster24/SAGA --env saga-release < path/to/stable-key.pem
 5. Optional Telegram API credentials for production builds (repository or environment secrets, depending on your policy): TDESKTOP_API_ID and TDESKTOP_API_HASH, with fallbacks AYUGRAM_API_ID/AYUGRAM_API_HASH, TELEGRAM_API_ID/TELEGRAM_API_HASH, API_ID/API_HASH. Public fallback values in the workflow are only for normal development/CI builds; production release dispatch prefers configured secrets.
 6. macOS/Windows optional signing credentials: follow the workflow env/secret checks at the time of release; do not add ad-hoc secrets without updating this guide and docs/signed-updates.md. Ad-hoc unsigned artifacts are acceptable for normal CI validation but not for a production signed release.
 7. Branch protection for dev: require pull request review where available, require the Build SAGA CI checks, disallow force pushes, and require linear history if your team uses squash merges. Do not enable branch protection that blocks maintainers from emergency release fixes without a documented bypass policy.
@@ -84,7 +84,7 @@ Steps:
 2. Decide the new version/tag policy in docs/signed-updates.md and Telegram/build/version.html (version and build number). Keep SAGA identity artifacts, updater identity, and legacy migration compatibility unchanged unless a tested versioned migration is planned.
 3. Run the release workflow manually from dev with all platforms and publish enabled:
    gh workflow run build.yml --repo BlindMaster24/SAGA --ref dev -f platform=all -f ci_only=false -f publish_release=true -f build_jobs=2
-4. Approve the sleepygram-release environment deployment if configured with required reviewers.
+4. Approve the saga-release environment deployment if configured with required reviewers.
 5. Watch preflight, linux-x64, macos-arm64, windows-x64, packaging, and publish-release:
    gh run watch $(gh run list --repo BlindMaster24/SAGA --workflow build.yml --limit 1 --json databaseId --jq ".[0].databaseId") --repo BlindMaster24/SAGA
 6. Verify release assets and signed update metadata:

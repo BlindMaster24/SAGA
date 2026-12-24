@@ -9,7 +9,7 @@ Read AGENTS.md, CONTRIBUTING.md, docs/releasing.md, docs/signed-updates.md, and 
 
 ## Rules
 
-- Never expose secrets, signing keys, tokens, or private data in files, logs, issues, or commits. Signing key lives only in environment secret SLEEPYGRAM_UPDATE_STABLE_KEY_PEM in environment sleepygram-release (legacy names retained because GitHub secrets are write-only; the workflow maps it to the script variable SAGA_UPDATE_STABLE_KEY_PEM); trust bundle lives in repository variable SAGA_UPDATE_PUBLIC_BUNDLE.
+- Never expose secrets, signing keys, tokens, or private data in files, logs, issues, or commits. Signing key lives only in environment secret SAGA_UPDATE_STABLE_KEY_PEM in environment saga-release; trust bundle lives in repository variable SAGA_UPDATE_PUBLIC_BUNDLE.
 - Do not claim a release succeeded until publish-release is green and gh release view/download shows the signed assets.
 - Do not cancel a cold dev CI run casually; it may be saving dependency caches. Pushing to dev cancels older in-progress dev runs via concurrency. To test a workflow change, use a branch via workflow_dispatch when possible.
 - Validate YAML, Python CI tests, shell syntax, and docs every time. Check current online GitHub/Actions docs or action release tags when updating action versions or workflows.
@@ -42,9 +42,9 @@ gh workflow run build.yml --repo BlindMaster24/SAGA --ref dev -f platform=all -f
 
 ## One-time configuration
 
-- Environment sleepygram-release: restrict to dev; require reviewers if team policy requires (the legacy name is retained for the write-only signing secret).
+- Environment saga-release: restrict to dev; require reviewers if team policy requires.
 - Variable SAGA_UPDATE_PUBLIC_BUNDLE (public trust bundle).
-- Secret SLEEPYGRAM_UPDATE_STABLE_KEY_PEM scoped to sleepygram-release (mapped to the script's SAGA_UPDATE_STABLE_KEY_PEM).
+- Secret SAGA_UPDATE_STABLE_KEY_PEM scoped to saga-release.
 - Optional API build secrets: TDESKTOP_API_ID/HASH with AYUGRAM_/TELEGRAM_/API_ fallbacks.
 - Enable Actions with read default token; publish job requests contents: write itself.
 - Enable release immutability where available; never edit published artifacts.

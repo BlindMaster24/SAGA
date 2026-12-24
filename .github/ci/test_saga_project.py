@@ -118,14 +118,16 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn("|| 'macos-15'", workflow)
         self.assertIn("macos-26", workflow)
         self.assertIn(
-            "SAGA_UPDATE_STABLE_KEY_PEM: ${{ secrets.SLEEPYGRAM_UPDATE_STABLE_KEY_PEM }}",
+            "SAGA_UPDATE_STABLE_KEY_PEM: ${{ secrets.SAGA_UPDATE_STABLE_KEY_PEM }}",
             workflow,
         )
         self.assertIn(
             "SAGA_UPDATE_PUBLIC_BUNDLE: ${{ vars.SAGA_UPDATE_PUBLIC_BUNDLE }}",
             workflow,
         )
-        self.assertIn("environment: sleepygram-release", workflow)
+        self.assertIn("environment: saga-release", workflow)
+        self.assertNotIn("sleepygram-release", workflow)
+        self.assertNotIn("SLEEPYGRAM_UPDATE_STABLE_KEY_PEM", workflow)
         self.assertIn("test_ayu_languages.py", workflow)
         self.assertIn("ayu_languages.py --root .", workflow)
         self.assertIn("test_saga_project.py", workflow)

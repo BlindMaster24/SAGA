@@ -21,7 +21,7 @@ feed. The workflow rejects these keys for publication.
 Protect the `dev` branch with reviewed changes when you want a review gate;
 the workflow itself only accepts manual release dispatches made directly on
 `refs/heads/dev` with `platform=all`, `publish_release=true`, and
-`ci_only=false`. Use the existing `sleepygram-release` environment (the legacy name is kept so the write-only signing secret does not need to be recreated) with deployment
+`ci_only=false`. Use the protected `saga-release` environment with deployment
 limited to `dev` and required approval from trusted release reviewers. The
 reviewer should inspect the exact dispatched commit and its three platform jobs
 before approving the job. Enable immutable releases in the repository so
@@ -79,7 +79,7 @@ Keep the root public key stable across versions to preserve the update path.
 
 ```bash
 gh variable set --repo BlindMaster24/SAGA SAGA_UPDATE_PUBLIC_BUNDLE < public-bundle.json
-gh secret set --repo BlindMaster24/SAGA --env sleepygram-release SLEEPYGRAM_UPDATE_STABLE_KEY_PEM < stable-private.pem
+gh secret set --repo BlindMaster24/SAGA --env saga-release SAGA_UPDATE_STABLE_KEY_PEM < stable-private.pem
 ```
 
 ## Publish the release

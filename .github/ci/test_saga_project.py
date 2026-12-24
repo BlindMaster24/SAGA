@@ -83,6 +83,8 @@ class ProjectContractTests(unittest.TestCase):
         config = read(".github/ISSUE_TEMPLATE/config.yml")
         self.assertIn("blank_issues_enabled: false", config)
         self.assertIn("contact_links:", config)
+        self.assertNotIn("Report a security vulnerability", config)  # GitHub adds the native entry when private reporting is enabled
+        self.assertIn("security/advisories/new", read(".github/SECURITY.md"))
         self.assertIn(CANONICAL_REPO, config)
 
     def test_pull_request_template_contract(self) -> None:

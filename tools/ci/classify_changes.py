@@ -246,7 +246,7 @@ def discover_build_scope(repo_root: Path) -> BuildScope:
                 if expanded is None:
                     continue
                 expanded = expanded.strip()
-                if not expanded or (expanded in {".", ".."} and "/" not in expanded):
+                if not expanded or any(ch.isspace() for ch in expanded) or ";" in expanded:
                     continue
                 if any(ch in expanded for ch in "*?["):
                     rel = normalize_path(repo_root, file.parent, expanded)
@@ -256,7 +256,11 @@ def discover_build_scope(repo_root: Path) -> BuildScope:
                 rel = normalize_path(repo_root, file.parent, expanded)
                 if rel is None or rel == "":
                     continue
-                if (repo_root / rel).is_dir():
+                try:
+                    is_dir = (repo_root / rel).is_dir()
+                except OSError:
+                    is_dir = False
+                if is_dir:
                     scope.directories.add(rel)
                     continue
                 scope.files.add(rel)

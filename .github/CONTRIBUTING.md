@@ -26,7 +26,7 @@ Keep pull requests small and thematic. Split unrelated refactors, formatting chu
 
 For non-trivial engineering work, keep a dated record under `tasks/` as described in [tasks/README.md](../tasks/README.md) and start from [tasks/TEMPLATE.md](../tasks/TEMPLATE.md). Create one when the change needs root-cause investigation across components, a data/format/protocol/migration or security decision, accessible UX reasoning, performance or CI evidence, an algorithm derivation, or a durable list of alternatives and follow-ups. Small localized fixes, typos, and routine dependency updates do not need one — explain them in the PR.
 
-Task records are not an issue tracker or backlog: use GitHub Issues for planned work, PRs for review, tests for behavior, and `tasks/` for the reasoning and evidence that should remain findable after the PR. Follow the naming `tasks/YYYY/MM/DD/short-kebab-title.md`, never include secrets or private user data, and link the record from the PR. Agents should also follow the [saga-tasks skill](../.opencode/skills/saga-tasks/SKILL.md).
+There is no Slack or external tracker dependency: GitHub Issues is the actionable intake/backlog, PRs handle review, tests lock behavior, and `tasks/` keeps the reasoning and evidence that should remain findable after the PR. Never use `tasks/` as a backlog. Follow the naming `tasks/YYYY/MM/DD/short-kebab-title.md`, never include secrets or private user data, and link the record from the PR. Agents should also follow the [saga-tasks skill](../.opencode/skills/saga-tasks/SKILL.md).
 ## Compatibility and migration rules
 
 SAGA keeps its own identifiers while preserving migrations for existing users:

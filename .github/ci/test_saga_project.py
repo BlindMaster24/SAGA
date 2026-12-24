@@ -255,7 +255,7 @@ class ProjectContractTests(unittest.TestCase):
         skill = read(".opencode/skills/saga-tasks/SKILL.md")
         agents = read("AGENTS.md")
         contributing = read(".github/CONTRIBUTING.md")
-        for phrase in ("## When to create a task record", "## Where and how to store it", "## What a useful record contains", "tasks/YYYY/MM/DD/short-kebab-title.md", "Do not commit large raw logs", "secrets, tokens, private keys"):
+        for phrase in ("## When to create a task record", "## SAGA operating model: no Slack or external task tracker required", "## Decision rule: create, extend, or skip", "## Where and how to store it", "## What a useful record contains", "tasks/YYYY/MM/DD/short-kebab-title.md", "Do not commit large raw logs", "secrets, tokens, private keys"):
             self.assertIn(phrase, guide)
         self.assertIn("## Decision and alternatives", template)
         self.assertIn("## Verification", template)

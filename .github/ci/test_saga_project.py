@@ -46,6 +46,25 @@ class ProjectContractTests(unittest.TestCase):
             self.assertIn(phrase, readme)
         for phrase in ("незряч", "слабовидящ", "Unigram", "MCP", "отключена по умолчанию"):
             self.assertIn(phrase, readme_ru)
+        self.assertIn("more than an accessibility project", readme)
+        self.assertIn("больше, чем проект доступности", readme_ru)
+        self.assertIn("docs/features.md", readme)
+        self.assertIn("docs/features.md", readme_ru)
+        feature_guide = read("docs/features.md")
+        for phrase in (
+            "more than an accessibility project",
+            "Ghost Mode",
+            "Save Deleted Messages",
+            "Reply Later",
+            "SendGuard",
+            "NotifyBatch",
+            "shadow ban",
+            "Message Shot",
+            "Double Bottom",
+        ):
+            self.assertIn(phrase, feature_guide)
+        for guide in ("AGENTS.md", ".github/CONTRIBUTING.md"):
+            self.assertIn("docs/features.md", read(guide))
         for relative in (
             ".github/ISSUE_TEMPLATE/BUG_REPORT.yml",
             ".github/ISSUE_TEMPLATE/FEATURE_REQUEST.yml",

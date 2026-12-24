@@ -4,8 +4,8 @@
   <h1>SAGA Desktop</h1>
 
   <p>
-    <strong>An accessibility-first, privacy-focused Telegram Desktop client built with and for blind and low-vision users.</strong><br />
-    Everyday Telegram with NVDA, JAWS, and Narrator support, optional Ghost Mode and local tools, and a customizable interface for everyone.
+    <strong>An accessibility-first, privacy-focused Telegram Desktop client for blind, low-vision, and sighted people.</strong><br />
+    Screen-reader-native UI (NVDA, JAWS, Narrator), Ghost Mode with exceptions, a local anti-recall archive, Reply Later reminders, SendGuard, message filters, protected profiles, translations, and deep customization.
   </p>
 
   <p>
@@ -31,11 +31,22 @@
 
 **SAGA is a community-built, accessibility-first Telegram Desktop client, created with and for blind and low-vision users as well as sighted people.** It is not a stripped-down "blind mode" client: it is a full desktop Telegram client where NVDA, JAWS, Windows Narrator, keyboard navigation, and everyday Telegram workflows work out of the box, while remaining comfortable and private for everyone.
 
+**SAGA is more than an accessibility project.** Accessibility is our foundation, not the whole product. SAGA is also a privacy-, archive-, and productivity-focused Telegram Desktop fork: Ghost Mode with per-chat and folder exceptions, a local anti-recall archive with encrypted backups and account transfer, Reply Later reminders, SendGuard, regex message filters and shadow bans, notification batching, chat PIN locks, streamer mode, protected profiles with emergency rules, auto-updated community translations, message shots, and deep interface customization. All of it sits on the full Telegram Desktop client, and none of it is required to use SAGA. See the [feature tour](#features) below and the [feature guide](docs/features.md).
+
+### More than accessibility: the other pillars
+
+- **Privacy and Ghost Mode** - hide receipts, stories, online status, typing and upload activity; send through Schedule Messages without appearing online; and keep normal receipts only where you choose with per-chat and folder exceptions.
+- **Local memory and anti-recall** - keep deleted messages and edit revisions, search the local archive, export encrypted backups, read offline history snapshots, and move settings plus archive to a new PC with Account Transfer (login credentials are never exported).
+- **Everyday focus tools** - Reply Later reminders, SendGuard account labels and work-chat confirmations, notification batching, regex/shared filters, shadow bans, chat PIN locks, and Streamer Mode.
+- **Account protection and portability** - optional Double Bottom protected profiles with encrypted vaults, master/set passcodes, emergency rules, and QR-based re-login plus archive import on a new computer.
+- **Translations, rendering, and customization** - message translation providers, auto-updated SAGA locale packs, Message Shot, download organization by topic/type, wide message layout, fonts, menu and tray controls, reactions, and dozens of quality-of-life toggles.
+- **Accessibility as the baseline** - NVDA/JAWS/Narrator semantics and keyboard navigation reach across all of these tools; they are not a separate "blind mode".
+
 SAGA is built on [Telegram Desktop](https://github.com/telegramdesktop/tdesktop) and continues the SleepyGram/AyuGram lineage. Our goal is parity in independence: features in the official Telegram Desktop client, including the newest official-only additions, should actually work with a screen reader in SAGA too: controls, labels, states, focus movement, and actions must be operable, not merely listed in the menu. We also learn from modern clients such as [Unigram](https://github.com/UnigramDev/Unigram), while keeping Telegram Desktop as the technical foundation. SAGA is independent and unofficial and is not affiliated with Telegram or Unigram. Blind and low-vision contributors use modern AI-assisted development where it helps us audit Telegram Desktop, close accessibility gaps, write tests, and ship features faster, while people review and verify the results.
 
 ### Why SAGA is a fork, not only upstream pull requests
 
-Official Telegram Desktop is developed by Telegram on its own roadmap and does not include SAGA's features. Ghost Mode with per-chat and folder exceptions, the local anti-recall archive, Reply Later reminders, auto-updated community translations, and the client accessibility Provider layer for painted lists and menus are not in the official client and are not planned to appear there. If official Telegram already provided them, this fork would make no sense. The author does not send changes upstream and does not wait for upstream review. SAGA develops, tests, and ships these optional features independently. Example: a focused accessibility fix or privacy option reaches users here now instead of waiting for an upstream PR that is not part of the plan.
+Official Telegram Desktop is developed by Telegram on its own roadmap and does not include SAGA's features. Ghost Mode with per-chat and folder exceptions, the local anti-recall archive with encrypted backups and account transfer, Reply Later reminders, SendGuard, regex message filters and shadow bans, protected profiles with emergency rules, auto-updated community translations, and the client accessibility Provider layer for painted lists and menus are not in the official client and are not planned to appear there. If official Telegram already provided them, this fork would make no sense. The author does not send changes upstream and does not wait for upstream review. SAGA develops, tests, and ships these optional features independently. Example: a focused accessibility fix, privacy option, or productivity tool reaches users here now instead of waiting for an upstream PR that is not part of the plan.
 
 **Accessibility is the baseline; everything else is optional.** Extra features such as Ghost Mode, Reply Later, local history, own translations, and future AI-agent/MCP automation are opt-in or easy to ignore. No one is forced to use extra features. If you do not want an integration, leave it off: planned MCP support, if it is added, will be **disabled by default** and require explicit permission so blind users can automate routine work while staying in control.
 

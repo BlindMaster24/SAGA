@@ -1,6 +1,6 @@
 # Agent Guide for SAGA Desktop
 
-This guide defines repository-wide instructions for coding agents working with the SAGA Desktop codebase (a Telegram Desktop fork continuing the AyuGram/SleepyGram lineage).
+This guide defines repository-wide instructions for coding agents working with the SAGA (Screen-reader Accessibility for Gram Apps) Desktop codebase (a Telegram Desktop fork continuing the AyuGram/SleepyGram lineage).
 
 Before starting work, read [README.md](README.md), [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md), the relevant docs under [docs/](docs/releasing.md), and the matching skill under [.opencode/skills/](.opencode/skills/telegram-accessibility/SKILL.md). Repository rules live in this file, [REVIEW.md](REVIEW.md), and [.opencode/](.opencode/commands/ci-check.md). For CI, releases, issue templates, actions, or GitHub formats, always check the current official online documentation and re-verify assumptions instead of relying only on memory or old examples. Use modern English Markdown/YAML formats and keep docs current.
 
@@ -19,6 +19,10 @@ the [telegram-accessibility skill](.opencode/skills/telegram-accessibility/SKILL
 under [docs/accessibility-plan.md](docs/accessibility-plan.md) first.
 
 If you're asked to create a Pull Request, then clearly state in PR description that it was AI generated.
+
+## Task Records (tasks/)
+
+Before non-trivial work, read [tasks/README.md](tasks/README.md) and use the [saga-tasks skill](.opencode/skills/saga-tasks/SKILL.md). Create `tasks/YYYY/MM/DD/short-kebab-title.md` from [tasks/TEMPLATE.md](tasks/TEMPLATE.md) when a change needs durable investigation notes, cross-component reasoning, a data/format/security/accessibility/algorithm decision, performance or CI evidence, or a record of rejected alternatives and follow-ups. Skip a task file for small localized fixes whose commit and tests already explain the change. Task records never replace issues, PRs, tests, or code comments; never put secrets, tokens, private keys, or private user data in them. Link the task in the PR description and use a `Task: tasks/YYYY/MM/DD/slug.md` commit trailer when practical.
 
 ## Build System Structure
 

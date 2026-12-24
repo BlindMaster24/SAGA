@@ -27,6 +27,8 @@
 
 ## About SAGA
 
+**SAGA** stands for **Screen-reader Accessibility for Gram Apps**.
+
 **SAGA is a community-built, accessibility-first Telegram Desktop client, created with and for blind and low-vision users as well as sighted people.** It is not a stripped-down "blind mode" client: it is a full desktop Telegram client where NVDA, JAWS, Windows Narrator, keyboard navigation, and everyday Telegram workflows work out of the box, while remaining comfortable and private for everyone.
 
 SAGA is built on [Telegram Desktop](https://github.com/telegramdesktop/tdesktop) and continues the SleepyGram/AyuGram lineage. Our goal is parity in independence: features in the official Telegram Desktop client, including the newest official-only additions, should actually work with a screen reader in SAGA too: controls, labels, states, focus movement, and actions must be operable, not merely listed in the menu. We also learn from modern clients such as [Unigram](https://github.com/UnigramDev/Unigram), while keeping Telegram Desktop as the technical foundation. SAGA is independent and unofficial and is not affiliated with Telegram or Unigram. Blind and low-vision contributors use modern AI-assisted development where it helps us audit Telegram Desktop, close accessibility gaps, write tests, and ship features faster, while people review and verify the results.
@@ -104,6 +106,7 @@ Project-local agent instructions live in [AGENTS.md](AGENTS.md), reusable skills
 
 - Use the [accessibility skill](.opencode/skills/telegram-accessibility/SKILL.md) for any keyboard, screen-reader or UI Automation work.
 - Use the [release skill](.opencode/skills/saga-release/SKILL.md) before touching versions, workflows, signing or releases.
+- Use the [task-records guide](tasks/README.md) and [task workflow skill](.opencode/skills/saga-tasks/SKILL.md) for non-trivial investigations and features, and record evidence in `tasks/YYYY/MM/DD/slug.md`.
 - **Always verify external facts online** - current dependency versions, action tags, GitHub/Apple/Qt/TL documentation, and issue/PR status change often. Re-check before relying on memory, and record sources in the task report.
 
 ## Acknowledgements and license

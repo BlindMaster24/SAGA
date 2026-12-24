@@ -249,6 +249,40 @@ class ProjectContractTests(unittest.TestCase):
         self.assertNotIn("com.sleepygram.desktop", read("README.md"))
         self.assertNotIn("SleepyGram.SleepyGramDesktop", read("README.md"))
 
+    def test_task_record_contract(self) -> None:
+        guide = read("tasks/README.md")
+        template = read("tasks/TEMPLATE.md")
+        skill = read(".opencode/skills/saga-tasks/SKILL.md")
+        agents = read("AGENTS.md")
+        contributing = read(".github/CONTRIBUTING.md")
+        for phrase in ("## When to create a task record", "## Where and how to store it", "## What a useful record contains", "tasks/YYYY/MM/DD/short-kebab-title.md", "Do not commit large raw logs", "secrets, tokens, private keys"):
+            self.assertIn(phrase, guide)
+        self.assertIn("## Decision and alternatives", template)
+        self.assertIn("## Verification", template)
+        self.assertIn("saga-tasks", skill)
+        self.assertIn("tasks/README.md", agents)
+        self.assertIn("tasks/README.md", contributing)
+        self.assertIn("tasks/TEMPLATE.md", contributing)
+        self.assertIn("Task record:", read(".github/PULL_REQUEST_TEMPLATE.md"))
+        for relative in ("README.md", "README-RU.md"):
+            text = read(relative)
+            self.assertIn("Screen-reader Accessibility for Gram Apps", text, relative)
+        self.assertIn("**SAGA** stands for", read("README.md"))
+        self.assertIn("расшифровывается", read("README-RU.md"))
+        tasks = [
+            path for path in sorted((ROOT / "tasks").rglob("*.md"))
+            if path.name not in ("README.md", "TEMPLATE.md")
+        ]
+        self.assertTrue(tasks)
+        pattern = re.compile(r"^tasks/[0-9]{4}/[0-9]{2}/[0-9]{2}/[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
+        for path in tasks:
+            rel = path.relative_to(ROOT).as_posix()
+            self.assertRegex(rel, pattern)
+            body = path.read_text(encoding="utf-8")
+            self.assertTrue(body.startswith("# "), rel)
+        self.assertTrue((ROOT / "tasks/TEMPLATE.md").is_file())
+        self.assertTrue((ROOT / ".opencode/skills/saga-tasks/SKILL.md").is_file())
+
     def test_markdown_relative_links_exist(self) -> None:
         files = [
             ROOT / "README.md",
@@ -257,6 +291,7 @@ class ProjectContractTests(unittest.TestCase):
             *sorted((ROOT / ".github").rglob("*.md")),
             *sorted((ROOT / ".opencode").rglob("*.md")),
             *sorted((ROOT / "docs").glob("*.md")),
+            *sorted((ROOT / "tasks").rglob("*.md")),
         ]
         checked = 0
         for path in files:

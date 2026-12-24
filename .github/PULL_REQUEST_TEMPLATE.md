@@ -4,6 +4,8 @@
 
 Closes #
 
+Task record: <!-- tasks/YYYY/MM/DD/slug.md for non-trivial work, or why none is needed -->
+
 ## Testing
 
 <!-- Exact commands, platforms, and results. Say what you could not test. -->

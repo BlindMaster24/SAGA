@@ -1,6 +1,6 @@
 # Contributing to SAGA Desktop
 
-Thank you for helping improve SAGA. The project is a privacy- and accessibility-focused Telegram Desktop fork with its own SAGA application identity while migrating SleepyGram and AyuGram profiles and preserving their settings, links, and data compatibility.
+Thank you for helping improve SAGA (Screen-reader Accessibility for Gram Apps). The project is a privacy- and accessibility-focused Telegram Desktop fork with its own SAGA application identity while migrating SleepyGram and AyuGram profiles and preserving their settings, links, and data compatibility.
 
 SAGA is built with and for blind, low-vision, screen-reader, and sighted users. Core Telegram features should be as usable with NVDA, JAWS, Windows Narrator, and a keyboard as they are in official Telegram Desktop; we also learn from other clients such as Unigram while keeping Telegram Desktop as the foundation. Accessibility is the baseline, and every extra feature (Ghost Mode, local history, translations, and future AI-agent/MCP automation) is optional. Any future MCP integration must stay off by default and require explicit user permission. We welcome contributions from blind and low-vision users, sighted developers and testers, and AI-assisted contributors; disclose AI assistance and verify the result.
 
@@ -22,6 +22,11 @@ Focused bug fixes, build and CI improvements, documentation, translations, acces
 
 Keep pull requests small and thematic. Split unrelated refactors, formatting churn, branding changes, and behavior changes into separate pull requests. Do not combine a feature with an unrelated dependency update or CI rewrite unless the PR cannot work without it.
 
+## Task records for non-trivial work
+
+For non-trivial engineering work, keep a dated record under `tasks/` as described in [tasks/README.md](../tasks/README.md) and start from [tasks/TEMPLATE.md](../tasks/TEMPLATE.md). Create one when the change needs root-cause investigation across components, a data/format/protocol/migration or security decision, accessible UX reasoning, performance or CI evidence, an algorithm derivation, or a durable list of alternatives and follow-ups. Small localized fixes, typos, and routine dependency updates do not need one — explain them in the PR.
+
+Task records are not an issue tracker or backlog: use GitHub Issues for planned work, PRs for review, tests for behavior, and `tasks/` for the reasoning and evidence that should remain findable after the PR. Follow the naming `tasks/YYYY/MM/DD/short-kebab-title.md`, never include secrets or private user data, and link the record from the PR. Agents should also follow the [saga-tasks skill](../.opencode/skills/saga-tasks/SKILL.md).
 ## Compatibility and migration rules
 
 SAGA keeps its own identifiers while preserving migrations for existing users:

@@ -20,7 +20,7 @@ Triggers:
    - platform: all (default), linux-x64, macos-arm64, windows-x64, linux-macos, macos-windows.
    - macos_runner: macos-15 (default) or macos-26. Keep macos-15 as the reliable GitHub-hosted fallback because macos-26 capacity can queue for a long time.
    - ci_only: run preflight + fast platform checks without packaging/release.
-   - build_jobs: 2 (default), 3, or 4. Keep 2 on standard runners to avoid memory exhaustion in C++ links.
+   - build_jobs: 4 (default), 3, or 2 for Linux and Windows (4 matches their 4-vCPU/16 GB runners and was verified on Windows fast CI). macOS is always capped at 2 for its 3-vCPU/7 GB arm64 runners. Lower manually to 2 or 3 if a runner shows memory pressure.
    - save_dependency_cache: allow a non-dev manual dispatch (for example a maintenance branch) to save dependency caches for its own ref; normal dev pushes already save on dev.
    - publish_release: sign and publish the stable release. Only valid on a manual dispatch from dev with platform=all, ci_only=false, and publish_release=true after production trust verification.
 
@@ -33,9 +33,9 @@ Main jobs:
 - publish-release (ubuntu-24.04): needs all three platform builds and preflight. Runs only on manual dispatch from dev, platform=all, !ci_only, publish_release=true, and preflight production trust. Uses the protected GitHub environment saga-release (deployment restricted to dev) and contents: write to upload signed release assets.
 
 Fast vs full build contract:
-- FAST_CI is true for push/PR and when manual ci_only=true. It uses parallel=2 and keeps Linux/Windows build-step errors visible; packaging is skipped when not needed.
+- FAST_CI is true for push/PR and when manual ci_only=true. It uses the configured build_jobs (default 4 on Linux/Windows, capped at 2 on macOS) and keeps Linux/Windows build-step errors visible; packaging is skipped when not needed.
 - On manual non-ci_only runs, FAST_CI is false; full dependencies and release artifacts are produced. The fork keeps full manual dispatch available for validating artifacts before a release.
-- Do not lower compiler parallelism blindly. The Windows linker can exhaust commit memory on 16 GB machines; build_jobs=2 is the safe default, and users should close heavy apps or increase pagefile before local links.
+- Compiler parallelism follows runner resources: 4 jobs matches the 4 vCPU and 16 GB of Linux/Windows runners, while macOS stays at 2 on its 3 vCPU and 7 GB. The Windows linker can still exhaust commit memory under pressure; if a job reports memory failures, retry with build_jobs=2 or 3. For local Windows links keep the conservative manual default of 2 and close heavy apps before linking.
 
 ## Dependency and compiler caches
 
@@ -83,7 +83,7 @@ Steps:
    gh run list --repo BlindMaster24/SAGA --workflow build.yml --branch dev --limit 5
 2. Decide the new version/tag policy in docs/signed-updates.md and Telegram/build/version.html (version and build number). Keep SAGA identity artifacts, updater identity, and legacy migration compatibility unchanged unless a tested versioned migration is planned.
 3. Run the release workflow manually from dev with all platforms and publish enabled:
-   gh workflow run build.yml --repo BlindMaster24/SAGA --ref dev -f platform=all -f ci_only=false -f publish_release=true -f build_jobs=2
+   gh workflow run build.yml --repo BlindMaster24/SAGA --ref dev -f platform=all -f ci_only=false -f publish_release=true -f build_jobs=4
 4. Approve the saga-release environment deployment if configured with required reviewers.
 5. Watch preflight, linux-x64, macos-arm64, windows-x64, packaging, and publish-release:
    gh run watch $(gh run list --repo BlindMaster24/SAGA --workflow build.yml --limit 1 --json databaseId --jq ".[0].databaseId") --repo BlindMaster24/SAGA

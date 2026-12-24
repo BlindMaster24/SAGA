@@ -21,7 +21,7 @@ Read AGENTS.md, CONTRIBUTING.md, docs/releasing.md, docs/signed-updates.md, and 
 - platform: all, linux-x64, macos-arm64, windows-x64, linux-macos, macos-windows.
 - macos_runner: macos-15 (safe default/fallback) or macos-26 (may queue due runner availability).
 - ci_only: fast validation without release packaging.
-- build_jobs: 2 default; avoid higher values on memory-constrained Windows.
+- build_jobs: 4 default (options 2/3/4) for Linux/Windows 4-vCPU/16 GB runners; macOS is always capped at 2 for its 3-vCPU/7 GB runner. Lower manually if a runner shows memory pressure; local Windows links stay at 2.
 - save_dependency_cache: enable cache saving for non-dev manual runs.
 - publish_release: release only from dev, platform=all, ci_only=false, with production trust verified.
 
@@ -37,7 +37,7 @@ gh run view RUN_ID --repo BlindMaster24/SAGA --log-failed
 Signed release:
 
 ~~~powershell
-gh workflow run build.yml --repo BlindMaster24/SAGA --ref dev -f platform=all -f ci_only=false -f publish_release=true -f build_jobs=2
+gh workflow run build.yml --repo BlindMaster24/SAGA --ref dev -f platform=all -f ci_only=false -f publish_release=true -f build_jobs=4
 ~~~
 
 ## One-time configuration

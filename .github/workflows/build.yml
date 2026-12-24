@@ -27,9 +27,9 @@ on:
         type: boolean
         default: false
       build_jobs:
-        description: Parallel compile jobs in fast CI
+        description: Parallel compile jobs (Linux/Windows; macOS uses 2)
         type: choice
-        default: '2'
+        default: '4'
         options:
           - '2'
           - '3'
@@ -290,7 +290,7 @@ jobs:
         id: build
         env:
           PRODUCTION_UPDATE: ${{ needs.preflight.outputs.production-update }}
-          BUILD_JOBS: ${{ inputs.build_jobs || '2' }}
+          BUILD_JOBS: ${{ inputs.build_jobs || '4' }}
         run: |
           docker_args=(
             -v "$RUNNER_TEMP/linux-ccache:/var/cache/ccache"
@@ -621,9 +621,9 @@ jobs:
         working-directory: tdesktop
         env:
           QT: ${{ env.CI_QT_VERSION }}
-          BUILD_JOBS: ${{ inputs.build_jobs || '2' }}
+          BUILD_JOBS: '2'
         run: |
-          flags=(--parallel 2 -- -k 0)
+          flags=(--parallel "$BUILD_JOBS" -- -k 0)
           if [[ "$FAST_CI" == true ]]; then
             flags=(--parallel "$BUILD_JOBS")
           fi
@@ -951,9 +951,9 @@ jobs:
       - name: Build
         id: build
         env:
-          BUILD_JOBS: ${{ inputs.build_jobs || '2' }}
+          BUILD_JOBS: ${{ inputs.build_jobs || '4' }}
         run: |
-          $flags = if ($env:FAST_CI -eq 'true') { @('--parallel', $env:BUILD_JOBS) } else { @('--parallel', '2', '--', '-k', '0') }
+          $flags = if ($env:FAST_CI -eq 'true') { @('--parallel', $env:BUILD_JOBS) } else { @('--parallel', $env:BUILD_JOBS, '--', '-k', '0') }
           python "$env:REPO_PATH\.github\ci\build_diagnostics.py" `
             --log-file "$env:RUNNER_TEMP\windows-x64-build.log" -- `
             cmake --build "$env:REPO_PATH\out" --config Release @flags

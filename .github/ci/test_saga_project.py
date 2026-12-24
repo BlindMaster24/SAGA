@@ -121,6 +121,12 @@ class ProjectContractTests(unittest.TestCase):
             "SAGA_UPDATE_STABLE_KEY_PEM: ${{ secrets.SAGA_UPDATE_STABLE_KEY_PEM }}",
             workflow,
         )
+        self.assertIn("description: Parallel compile jobs (Linux/Windows; macOS uses 2)", workflow)
+        self.assertIn("default: '4'", workflow)
+        self.assertIn("BUILD_JOBS: ${{ inputs.build_jobs || '4' }}", workflow)
+        self.assertIn("BUILD_JOBS: '2'", workflow)
+        self.assertIn("--parallel \"$BUILD_JOBS\" -- -k 0", workflow)
+        self.assertIn("$env:BUILD_JOBS, '--', '-k', '0'", workflow)
         self.assertIn(
             "SAGA_UPDATE_PUBLIC_BUNDLE: ${{ vars.SAGA_UPDATE_PUBLIC_BUNDLE }}",
             workflow,

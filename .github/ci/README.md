@@ -47,7 +47,7 @@ unsigned updates came from this run. Select `ci_only=true` to run the platform
 checks without uploading successful packages.
 
 Fast CI runs on pushes, PRs, and manual `ci_only=true` dispatches. It uses the
-configured `build_jobs` (2, 3, or 4) and stops Ninja at the first failure.
+configured `build_jobs` (default 4 for Linux/Windows, options 2/3/4; macOS is always capped at 2) and stops Ninja at the first failure.
 Ordinary package builds keep `-k 0` to collect complete failure diagnostics.
 The macOS runner defaults to the GitHub-hosted `macos-15` arm64 image and can
 be switched to `macos-26` with the manual `macos_runner` input.

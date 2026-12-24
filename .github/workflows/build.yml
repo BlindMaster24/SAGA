@@ -74,6 +74,7 @@ jobs:
       linux-x64: ${{ steps.platforms.outputs.linux-x64 }}
       macos-arm64: ${{ steps.platforms.outputs.macos-arm64 }}
       windows-x64: ${{ steps.platforms.outputs.windows-x64 }}
+      client-build: ${{ steps.changes.outputs.client-build }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -86,6 +87,13 @@ jobs:
         run: python3 .github/ci/select_platforms.py
       - name: Test platform selection
         run: python3 .github/ci/test_select_platforms.py
+      - name: Detect client build scope
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 tools/ci/classify_changes.py --event-name "$EVENT_NAME" --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA"
       - name: Check update trust and release request
         id: trust
         shell: bash
@@ -171,12 +179,14 @@ jobs:
         run: node .opencode/tests/house-rules.test.mjs
       - name: Test SAGA cache maintenance
         run: python3 tools/tests/test_prune_caches.py
+      - name: Test changed-path build scope
+        run: python3 tools/tests/test_classify_changes.py
 
   linux-x64:
     name: linux-x64
     runs-on: ubuntu-24.04
     needs: preflight
-    if: needs.preflight.outputs.linux-x64 == 'true'
+    if: needs.preflight.outputs.linux-x64 == 'true' && needs.preflight.outputs.client-build == 'true'
     env:
       IMAGE_TAG: saga:centos_env
     steps:
@@ -478,7 +488,7 @@ jobs:
     runs-on: ${{ inputs.macos_runner || 'macos-15' }}
     timeout-minutes: 360
     needs: preflight
-    if: needs.preflight.outputs.macos-arm64 == 'true'
+    if: needs.preflight.outputs.macos-arm64 == 'true' && needs.preflight.outputs.client-build == 'true'
     steps:
       - name: Verify Apple Silicon runner
         run: |
@@ -767,7 +777,7 @@ jobs:
     name: windows-x64
     runs-on: windows-2022
     needs: preflight
-    if: needs.preflight.outputs.windows-x64 == 'true'
+    if: needs.preflight.outputs.windows-x64 == 'true' && needs.preflight.outputs.client-build == 'true'
     defaults:
       run:
         shell: pwsh

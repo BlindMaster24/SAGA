@@ -98,3 +98,9 @@ GitHub Actions keeps up to 10 GiB of caches per repository. When the limit is ex
 
 - **Automation**: `.github/workflows/cache-maintenance.yml` runs the same script every Monday at 03:23 UTC and on manual `workflow_dispatch`, with only `actions: write` and `contents: read`, checking out trusted `dev` tooling without persisted credentials. The pure selection logic is tested in `tools/tests/test_prune_caches.py` during preflight.
 - **Budget guardrail**: the current four dev caches total ~6.64 GiB; the Windows pair stays first priority, the single buildx cache and two ccache periods fit under 10 GiB, and a macOS library cache must be checked against actual size before keeping more than one. Never run `gh cache delete --all` casually; delete by ID/key with the policy above and verify with `gh cache list`.
+
+## When full client builds run
+
+Preflight runs on every push, PR, and manual dispatch. Native platform builds are skipped when a push or PR changes only non-client files: paths under `docs/`, `.github/`, `.opencode/`, `.claude/`, `tasks/`, `tools/`, or root files `README.md`, `README-RU.md`, `AGENTS.md`, `REVIEW.md`, `.gitignore`, and `.clang-tidy`. Any other path — including `Telegram/`, `CMakeLists.txt`, `cmake/`, `lib/`, `.gitmodules`, and unknown root files — conservatively triggers all selected client builds. A missing base commit (initial/force-pushed branch) also triggers builds. Manual `workflow_dispatch` always builds the chosen platforms.
+
+`.github/ci/classify_changes.py` decides this from the git diff and writes the `client-build` preflight output; platform jobs require both the selected-platform and `client-build` outputs to be true. Its pure path rules are unit-tested in `tools/tests/test_classify_changes.py` during preflight. This keeps docs, CI tooling, agent skills, and policy commits at ~1–2 minutes instead of cancelling/rebuilding 4–5 hour client jobs, while still running every validation test and skipping no code changes.

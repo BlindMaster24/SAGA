@@ -165,6 +165,8 @@ jobs:
           python3 Telegram/build/ayu_languages.py --root .
       - name: Test SAGA project contracts and public docs
         run: python3 .github/ci/test_saga_project.py
+      - name: Test SAGA CI watcher
+        run: python3 tools/tests/test_ci_watch.py
 
   linux-x64:
     name: linux-x64

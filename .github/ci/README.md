@@ -68,3 +68,15 @@ builds its dependencies in the same job after pruning Qt build sources, then
 saves the cleaned tree. Dependency caches are saved on `dev` pushes and when a
 manual run sets `save_dependency_cache=true`. Generated dependency caches are
 not restored from pull-request saves, and exact hits skip the dependency build.
+
+## Watching CI and automatic runner-capacity heal
+
+Use the conservative watcher locally when a run is in progress or failed:
+
+```bash
+python3 tools/ci/watch_ci.py --repo BlindMaster24/SAGA --workflow build.yml --branch dev --interval 30 --auto-rerun-cancelled
+```
+
+The watcher polls the latest run (or `--run-id`), follows its jobs, and only auto-reruns jobs whose GitHub annotations prove a hosted-runner capacity failure (for example `The job was not acquired by Runner of type hosted` or `Due to capacity constraints`). Real compile/test failures are never auto-rerun: the script saves `gh run view --log-failed` to `out/ci-watch/run-<id>-failed.log` and exits nonzero so a person or agent can fix the code. Cancellations caused by a newer push/concurrency are never retried.
+
+The `CI Watch` workflow (`.github/workflows/ci-watch.yml`) runs the same logic on `workflow_run: completed` for trusted `dev` Build SAGA runs. It can rerun only runner-capacity-cancelled jobs, up to the run's third attempt (two automatic retries). It checks out trusted `dev` tooling with `persist-credentials: false`, requests only `actions: write`, `checks: read`, and `contents: read`, and refuses real failures. The unit tests for the pure decision logic are in `tools/tests/test_ci_watch.py` and run in preflight.

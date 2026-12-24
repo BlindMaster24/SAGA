@@ -53,7 +53,7 @@ gh workflow run build.yml --repo BlindMaster24/SAGA --ref dev -f platform=all -f
 
 1. Preflight failure: run the failing Python/C++ test locally and fix the source/test.
 2. Prepare libraries failure: inspect Telegram/build/prepare and Rust patches; apply or validate upstream cold-build fixes rather than bypassing checks.
-3. macOS runner queued/canceled: check annotation; pick macos_runner=macos-15 or retry.
+3. macOS runner queued/canceled: check annotation; pick macos_runner=macos-15. CI Watch (`workflow_run` on trusted dev, bounded to attempt 3) and `tools/ci/watch_ci.py --auto-rerun-cancelled` rerun only runner-capacity-cancelled jobs; real failures are never auto-rerun and log to `out/ci-watch/run-<id>-failed.log`.
 4. Cache warning/miss: verify dependency hash inputs and restore/save conditions; do not wipe caches.
 5. Windows link OOM: close heavy apps/running app, use x64 native tools, keep build_jobs=2, never local Release.
 6. Release skipped: check publish_release, ci_only, platform=all, ref dev, environment approval, and preflight production trust output.

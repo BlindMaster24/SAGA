@@ -45,7 +45,7 @@ body:
     attributes:
       label: SAGA version
       description: Find it in Settings > About or Settings > Version and Updates.
-      placeholder: "7.5.3"
+      placeholder: "8.0.0"
     validations:
       required: true
   - type: dropdown

@@ -1,3 +1,13 @@
+8.0.0 (24.12.26)
+
+- First independent SAGA Desktop release with its own application identity, updater and release pipeline.
+- Screen-reader accessibility layer and keyboard workflows for painted Telegram controls (NVDA, JAWS, Windows Narrator).
+- Ghost Mode with per-chat and folder exceptions, per-chat read receipt policies, scheduled messages, Read on Interact, and Send Without Sound.
+- Local anti-recall archive and edit history, local archive search, encrypted archive backup/import, Account Transfer wizard, and offline history.
+- Reply Later reminders, SendGuard account labels and work-chat confirmations, notification batching, regex/shared filters and shadow bans, chat PIN lock, Streamer Mode, translators, Message Shot, download organization, and interface customization.
+- Own validated translations with auto-updated packs; automatic SleepyGram/AyuGram profile migration with legacy preferences, links, archives and settings compatibility.
+- CI caching and change-scope classification, cache maintenance, runner-capacity watcher, OpenCode house-rules plugin, and refreshed documentation.
+
 7.4.3 (12.11.26)
 
 - Bug fixes and other minor improvements.

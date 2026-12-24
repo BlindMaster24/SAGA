@@ -10,7 +10,7 @@
   <Identity Name="BlindMaster24.SAGA"
     ProcessorArchitecture="ARCHITECTURE"
     Publisher="CN=536BC709-8EE1-4478-AF22-F0F0F26FF64A"
-    Version="7.4.3.0" />
+    Version="8.0.0.0" />
   <Properties>
     <DisplayName>SAGA Desktop</DisplayName>
     <PublisherDisplayName>SAGA</PublisherDisplayName>

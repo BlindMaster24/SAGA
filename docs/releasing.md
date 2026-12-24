@@ -82,7 +82,7 @@ Preconditions: clean dev contains merged changes and passing fast CI; version/bu
 Steps:
 1. Ensure dev is green:
    gh run list --repo BlindMaster24/SAGA --workflow build.yml --branch dev --limit 5
-2. Decide the new version/tag policy in docs/signed-updates.md and Telegram/build/version.html (version and build number). Keep SAGA identity artifacts, updater identity, and legacy migration compatibility unchanged unless a tested versioned migration is planned.
+2. Decide the new version/tag policy in docs/signed-updates.md and Telegram/build/version (version and build number). Keep SAGA identity artifacts, updater identity, and legacy migration compatibility unchanged unless a tested versioned migration is planned.
 3. Run the release workflow manually from dev with all platforms and publish enabled:
    gh workflow run build.yml --repo BlindMaster24/SAGA --ref dev -f platform=all -f ci_only=false -f publish_release=true -f build_jobs=4
 4. Approve the saga-release environment deployment if configured with required reviewers.

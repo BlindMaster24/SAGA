@@ -190,9 +190,9 @@ SAGA is open to everyone who wants to make Telegram more usable and accessible. 
 3. Open pull requests against dev and describe how you tested the change. Accessibility checks belong with new UI features.
 4. Keep the SAGA identifiers and migration compatibility listed above intact and do not make visible UI changes for accessibility without discussing them first.
 
-## For AI agents and maintainers
+## For AI agents and contributors
 
-Project-local agent instructions live in [AGENTS.md](AGENTS.md), reusable skills in [.opencode/skills/](.opencode/skills/telegram-accessibility/SKILL.md), and project commands in [.opencode/commands/](.opencode/commands/ci-check.md).
+Project-local agent instructions live in [AGENTS.md](AGENTS.md), reusable skills in [.opencode/skills/](.opencode/skills/telegram-accessibility/SKILL.md), and project commands in [.opencode/commands/](.opencode/commands/ci-check.md). Anyone contributing can use them; maintainer-only release/signing actions still require repository admin access and the protected release environment.
 
 - Use the [accessibility skill](.opencode/skills/telegram-accessibility/SKILL.md) for any keyboard, screen-reader or UI Automation work.
 - Use the [release skill](.opencode/skills/saga-release/SKILL.md) before touching versions, workflows, signing or releases.

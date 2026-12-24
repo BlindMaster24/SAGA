@@ -42,6 +42,11 @@ class ProjectContractTests(unittest.TestCase):
     def test_public_mission_and_template_language(self) -> None:
         readme = read("README.md")
         readme_ru = read("README-RU.md")
+        self.assertNotIn("sleepy_gram", readme)
+        self.assertNotIn("sleepy_gram", readme_ru)
+        settings_main = read("Telegram/SourceFiles/ayu/ui/settings/settings_main.cpp")
+        self.assertIn('u"saga/releases"_q', settings_main)
+        self.assertNotIn("sleepy_gram", settings_main)
         for phrase in ("blind", "low-vision", "Unigram", "MCP", "disabled by default"):
             self.assertIn(phrase, readme)
         for phrase in ("незряч", "слабовидящ", "Unigram", "MCP", "отключена по умолчанию"):

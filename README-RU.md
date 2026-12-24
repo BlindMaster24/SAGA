@@ -145,7 +145,7 @@ SAGA - это полноценный клиент Telegram Desktop, а не от
 
 ## Загрузка
 
-Готовые сборки публикуются на странице [**Releases**](https://github.com/BlindMaster24/SAGA/releases). Новости и релизы публикуются в [канале SAGA / SleepyGram](https://t.me/sleepy_gram).
+Готовые сборки, описания релизов и файлы для скачивания публикуются на странице [**Releases**](https://github.com/BlindMaster24/SAGA/releases).
 
 | Платформа | Архитектура | Пакет |
 | :--- | :--- | :--- |

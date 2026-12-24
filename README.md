@@ -145,7 +145,7 @@ Telegram login, messages, calls, media, folders, and the normal Telegram Desktop
 
 ## Downloads
 
-Prebuilt binaries are published on the [**Releases**](https://github.com/BlindMaster24/SAGA/releases) page. Follow release news in the [SAGA / SleepyGram channel](https://t.me/sleepy_gram).
+Prebuilt binaries, release notes, and downloads are published on the [**Releases**](https://github.com/BlindMaster24/SAGA/releases) page.
 
 | Platform | Architecture | Package |
 | :--- | :--- | :--- |

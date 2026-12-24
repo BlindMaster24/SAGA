@@ -27,7 +27,6 @@
 #include "ui/widgets/labels.h"
 #include "ui/wrap/vertical_layout.h"
 #include "window/window_session_controller.h"
-#include "window/window_session_controller_link_info.h"
 
 #include <QDesktopServices>
 
@@ -133,17 +132,13 @@ void BuildLinks(SectionBuilder &builder) {
 
 	builder.addSubsectionTitle(tr::ayu_LinksHeader());
 
-	const auto controller = builder.controller();
-
 	builder.addButton({
-		.id = u"ayu/channel"_q,
-		.title = tr::ayu_LinksChannel(),
-		.icon = { &st::menuIconChannel },
-		.label = rpl::single(u"@sleepy_gram"_q),
-		.onClick = [=] {
-			controller->showPeerByLink(Window::PeerByLinkInfo{
-				.usernameOrId = u"sleepy_gram"_q,
-			});
+		.id = u"saga/releases"_q,
+		.title = tr::lng_saga_releases(),
+		.icon = { &st::menuIconDownload },
+		.onClick = [] {
+			QDesktopServices::openUrl(
+				QUrl(u"https://github.com/BlindMaster24/SAGA/releases"_q));
 		},
 	});
 	builder.addButton({

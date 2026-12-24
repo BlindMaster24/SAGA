@@ -89,11 +89,28 @@ jobs:
         run: python3 .github/ci/test_select_platforms.py
       - name: Detect client build scope
         id: changes
+        shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.sha }}
-        run: python3 tools/ci/classify_changes.py --event-name "$EVENT_NAME" --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA"
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" != "push" && "$EVENT_NAME" != "pull_request" ]]; then
+            python3 tools/ci/classify_changes.py --repo-root . --force-build
+            exit 0
+          fi
+          if [[ ! "$BASE_SHA" =~ ^[0-9a-f]{40}$ || "$BASE_SHA" =~ ^0+$ ]]; then
+            python3 tools/ci/classify_changes.py --repo-root . --force-build
+            exit 0
+          fi
+          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            if ! git fetch --no-tags --depth=1 origin "$BASE_SHA" >/dev/null 2>&1; then
+              python3 tools/ci/classify_changes.py --repo-root . --force-build
+              exit 0
+            fi
+          fi
+          git diff --name-only "$BASE_SHA" "$HEAD_SHA" | python3 tools/ci/classify_changes.py --repo-root .
       - name: Check update trust and release request
         id: trust
         shell: bash

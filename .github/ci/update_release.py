@@ -127,7 +127,7 @@ def check_uploaded_assets(uploaded: list[dict], assets: dict[str, Path]) -> None
 
 def publish(args: argparse.Namespace) -> None:
     tag, _ = stable_version(args.repo_root)
-    sha = os.environ["GITHUB_SHA"]
+    sha = getattr(args, "source_sha", None) or os.environ["GITHUB_SHA"]
     repo = os.environ["GITHUB_REPOSITORY"]
     if not re.fullmatch(r"[a-f0-9]{40}", sha) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("Unexpected repository or release source SHA.")
@@ -138,7 +138,7 @@ def publish(args: argparse.Namespace) -> None:
         raise ValueError(f"Tag {tag} points at a different commit.")
     notes = args.repo_root / "docs" / "releases" / f"{tag}.md"
     body = notes.read_text(encoding="utf-8").strip() if notes.is_file() else ""
-    run_id = os.environ["GITHUB_RUN_ID"]
+    run_id = getattr(args, "run_id", None) or os.environ["GITHUB_RUN_ID"]
     if not run_id.isdecimal():
         raise ValueError("Invalid release workflow run ID.")
     build = f"[`{sha[:10]}` · GitHub Actions](https://github.com/{repo}/actions/runs/{run_id})"
@@ -178,6 +178,8 @@ def main() -> None:
     signing.add_argument("--packer", type=Path, required=True)
     release = sub.add_parser("publish")
     release.add_argument("--repo-root", type=Path, default=Path.cwd())
+    release.add_argument("--source-sha", default=None)
+    release.add_argument("--run-id", default=None)
     for command in (signing, release):
         command.add_argument("--directory", type=Path, required=True)
     args = parser.parse_args()

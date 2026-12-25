@@ -96,6 +96,8 @@ Steps:
 
 If any step fails, do not manually upload unsigned or partially signed files to a release. Fix dev, run fast CI, and dispatch again.
 
+If all three platform builds succeeded in a retried run (for example after macOS runner-capacity retries) but the final `Sign and publish stable release` job failed while verifying the artifacts, do not rebuild from scratch and do not upload unsigned files. Dispatch **Publish Existing Release Artifacts** (`.github/workflows/publish-existing-release.yml`) with the source run ID, its final attempt number, and the exact commit SHA. The verifier accepts artifacts from earlier attempts of the same run and commit; the repair job re-checks packages and update bytes, builds the standalone Packer, signs with the protected `saga-release` secret, and publishes the verified release.
+
 ## Recovering from a failed or slow run
 
 1. Inspect job status and annotations:

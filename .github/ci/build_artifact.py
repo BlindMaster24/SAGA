@@ -382,10 +382,12 @@ def verify_release(args: argparse.Namespace) -> None:
     by_name = {path.name: path for path in archives}
     if len(by_name) != len(archives):
         raise RuntimeError("Duplicate platform archive found in downloaded artifacts.")
+    if not str(args.run_attempt).isdecimal() or int(args.run_attempt) < 1:
+        raise RuntimeError("Release run attempt must be a positive integer.")
+    current_attempt = int(args.run_attempt)
     expected = {
         "commit": args.source_sha,
         "workflow_run_id": str(args.run_id),
-        "workflow_run_attempt": str(args.run_attempt),
     }
     for platform_name, (filename, _kind) in PLATFORMS.items():
         if filename not in by_name:
@@ -395,6 +397,10 @@ def verify_release(args: argparse.Namespace) -> None:
         for key, value in expected.items():
             if str(source.get(key, "")) != value:
                 raise RuntimeError(f"{filename} does not match this run's {key}.")
+        attempt = source.get("workflow_run_attempt", "")
+        if (not str(attempt).isdecimal()
+                or not 1 <= int(attempt) <= current_attempt):
+            raise RuntimeError(f"{filename} does not match this run's workflow_run_attempt.")
     macos_package = by_name[PLATFORMS["macos-arm64"][0]].parent
     installer = macos_package / MACOS_INSTALLER
     checksum = macos_package / f"{MACOS_INSTALLER}.sha256"

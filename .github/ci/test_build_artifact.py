@@ -104,6 +104,36 @@ class ReleaseInstallerTests(unittest.TestCase):
                     verify_release(args)
 
 
+    def test_release_accepts_artifacts_from_earlier_attempts_of_same_run(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for filename, _ in PLATFORMS.values():
+                (root / filename).touch()
+            installer = root / MACOS_INSTALLER
+            installer.write_bytes(b"verified disk image")
+            (root / f"{MACOS_INSTALLER}.sha256").write_text(
+                sha256(installer.read_bytes()).hexdigest() + "\n",
+            )
+            base = {"commit": "a" * 40, "workflow_run_id": "42"}
+            args = Namespace(
+                directory=root,
+                source_sha=base["commit"],
+                run_id="42",
+                run_attempt="6",
+            )
+            with patch(
+                "build_artifact.verify_package",
+                return_value={"source": {**base, "workflow_run_attempt": "1"}},
+            ):
+                verify_release(args)
+            with patch(
+                "build_artifact.verify_package",
+                return_value={"source": {**base, "workflow_run_attempt": "7"}},
+            ):
+                with self.assertRaisesRegex(RuntimeError, "workflow_run_attempt"):
+                    verify_release(args)
+
+
 class SubmoduleRevisionTests(unittest.TestCase):
     def test_parses_paths_with_spaces_and_parentheses_from_nul_records(self):
         sha = b"1" * 40

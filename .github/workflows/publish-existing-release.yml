@@ -1,0 +1,97 @@
+name: Publish Existing Release Artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Build SAGA run ID containing the package artifacts
+        required: true
+        type: string
+      source_run_attempt:
+        description: Verified attempt number of the source run
+        required: true
+        type: string
+      source_sha:
+        description: Full commit SHA that built the artifacts
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    name: Sign and publish verified artifacts
+    runs-on: ubuntu-24.04
+    environment: saga-release
+    concurrency:
+      group: saga-stable-release
+      cancel-in-progress: false
+    steps:
+      - name: Checkout release tooling
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate source inputs and version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "${{ inputs.source_run_id }}" =~ ^[0-9]+$ ]]
+          [[ "${{ inputs.source_run_attempt }}" =~ ^[0-9]+$ ]]
+          [[ "${{ inputs.source_sha }}" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/${{ github.repository }}/contents/Telegram/build/version?ref=${{ inputs.source_sha }}" \
+            -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/source-version"
+          diff -u "$RUNNER_TEMP/source-version" Telegram/build/version
+          tag="v$(awk '$1 == "AppVersionStr" { print $2 }' Telegram/build/version)"
+          test -f "docs/releases/${tag}.md"
+          gh api "repos/${{ github.repository }}/contents/docs/releases/${tag}.md?ref=${{ inputs.source_sha }}" \
+            -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/source-notes"
+          diff -u "$RUNNER_TEMP/source-notes" "docs/releases/${tag}.md"
+
+      - name: Download artifacts from source run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rm -rf release-assets
+          gh run download "${{ inputs.source_run_id }}" --repo "${{ github.repository }}" \
+            --pattern 'package-*' --dir release-assets
+          find release-assets -maxdepth 2 -type f | sort
+
+      - name: Verify artifact source, version, and update bytes
+        env:
+          SAGA_UPDATE_PUBLIC_BUNDLE: ${{ vars.SAGA_UPDATE_PUBLIC_BUNDLE }}
+        run: |
+          set -euo pipefail
+          keys="$RUNNER_TEMP/update-keys"
+          python3 .github/ci/update_package.py trust --output "$keys" --require-production
+          python3 .github/ci/build_artifact.py verify-release \
+            --directory release-assets --source-sha "${{ inputs.source_sha }}" \
+            --run-id "${{ inputs.source_run_id }}" --run-attempt "${{ inputs.source_run_attempt }}"
+          python3 .github/ci/update_package.py verify --directory release-assets --keys "$keys"
+
+      - name: Compile standalone Packer from release commit
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends qt6-base-dev liblzma-dev zlib1g-dev libssl-dev
+          cmake -S .github/ci/update-native -B "$RUNNER_TEMP/update-native" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/update-native" --parallel 2 --target Packer
+          python3 .github/ci/update_test.py --packer "$RUNNER_TEMP/update-native/Packer"
+
+      - name: Sign and verify with the client verifier
+        env:
+          SAGA_UPDATE_STABLE_KEY_PEM: ${{ secrets.SAGA_UPDATE_STABLE_KEY_PEM }}
+        run: |
+          python3 .github/ci/update_release.py sign --directory release-assets \
+            --keys "$RUNNER_TEMP/update-keys" --packer "$RUNNER_TEMP/update-native/Packer"
+
+      - name: Upload to draft, verify assets, and publish as latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/ci/update_release.py publish --directory release-assets \
+            --source-sha "${{ inputs.source_sha }}" --run-id "${{ inputs.source_run_id }}"

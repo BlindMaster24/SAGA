@@ -101,7 +101,6 @@ If all three platform builds succeeded in a retried run (for example after macOS
 ## Release notes policy
 
 - Write **only what is new since the previous release**: new features, user-visible improvements, fixes, security/privacy changes, migration or upgrade actions, and known limitations. Do not repeat the full feature catalogue or unchanged features from `docs/features.md`; link to the feature guide instead.
-- For the first stable release after a baseline, a concise grouped highlights overview is allowed, but it must still describe what is new in that release rather than enumerating every setting and feature.
 - Store notes in `docs/releases/v<version>.md`. The release publisher embeds this file into the GitHub release body.
 - Keep notes bilingual with **English first, Russian second** (`## Русский` after the English sections), matching section structure and meaning. Put concrete user impact, upgrade steps and known limitations above marketing wording.
 - Omit empty sections; never list something as new if it already existed unchanged in the previous release.

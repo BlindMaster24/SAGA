@@ -14,6 +14,7 @@ Read AGENTS.md, CONTRIBUTING.md, docs/releasing.md, docs/signed-updates.md, and 
 - Do not cancel a cold dev CI run casually; it may be saving dependency caches. Pushing to dev cancels older in-progress dev runs via concurrency. To test a workflow change, use a branch via workflow_dispatch when possible.
 - Validate YAML, Python CI tests, shell syntax, and docs every time. Check current online GitHub/Actions docs or action release tags when updating action versions or workflows.
 - Keep SAGA identity and compatibility rules from AGENTS.md, CONTRIBUTING.md, and README.md: preserve stable SAGA IDs, SleepyGram/AyuGram profile migration, legacy preference and encryption formats, settings-import formats, and link aliases; run the migration and project contract tests for releases.
+- Delta-only release notes: list only what changed since the previous release (new features, improvements, fixes, upgrade/migration actions, known limitations); never repeat the full feature catalogue, link `docs/features.md` instead. Keep notes bilingual with English first and Russian under `## Русский`, structured in `docs/releases/v<version>.md`.
 - No subagents unless the user explicitly requests them. User tests everything before push; honor local build pauses.
 
 ## Workflow inputs

@@ -369,6 +369,20 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn("10 GiB", guide)
         self.assertIn("--dry-run", guide)
 
+    def test_release_notes_policy(self) -> None:
+        releasing = read("docs/releasing.md")
+        skill = read(".opencode/skills/saga-release/SKILL.md")
+        command = read(".opencode/commands/release-check.md")
+        for text, name in ((releasing, "docs/releasing.md"), (skill, "saga-release skill"), (command, "release-check command")):
+            self.assertIn("delta-only", text.lower(), name)
+            self.assertIn("docs/features.md", text, name)
+        self.assertIn("English first, Russian second", releasing)
+        self.assertIn("what is new since the previous release", releasing.lower())
+        notes = read("docs/releases/v8.0.0.md")
+        self.assertTrue(notes.lstrip().startswith("SAGA 8.0.0 is the first stable release"))
+        self.assertIn("## Русский", notes)
+        self.assertLess(notes.index("## Русский"), notes.index("### Что нового в 8.0.0"))
+
     def test_markdown_relative_links_exist(self) -> None:
         files = [
             ROOT / "README.md",

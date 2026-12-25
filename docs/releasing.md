@@ -82,7 +82,7 @@ Preconditions: clean dev contains merged changes and passing fast CI; version/bu
 Steps:
 1. Ensure dev is green:
    gh run list --repo BlindMaster24/SAGA --workflow build.yml --branch dev --limit 5
-2. Decide the new version/tag policy in docs/signed-updates.md and Telegram/build/version (version and build number). Keep SAGA identity artifacts, updater identity, and legacy migration compatibility unchanged unless a tested versioned migration is planned.
+2. Decide the new version/tag policy in docs/signed-updates.md and Telegram/build/version (version and build number). Update docs/releases/v<version>.md with delta-only notes for what changed since the previous release (English first, Russian second). Keep SAGA identity artifacts, updater identity, and legacy migration compatibility unchanged unless a tested versioned migration is planned.
 3. Run the release workflow manually from dev with all platforms and publish enabled:
    gh workflow run build.yml --repo BlindMaster24/SAGA --ref dev -f platform=all -f ci_only=false -f publish_release=true -f build_jobs=4
 4. Approve the saga-release environment deployment if configured with required reviewers.
@@ -97,6 +97,14 @@ Steps:
 If any step fails, do not manually upload unsigned or partially signed files to a release. Fix dev, run fast CI, and dispatch again.
 
 If all three platform builds succeeded in a retried run (for example after macOS runner-capacity retries) but the final `Sign and publish stable release` job failed while verifying the artifacts, do not rebuild from scratch and do not upload unsigned files. Dispatch **Publish Existing Release Artifacts** (`.github/workflows/publish-existing-release.yml`) with the source run ID, its final attempt number, and the exact commit SHA. The verifier accepts artifacts from earlier attempts of the same run and commit; the repair job re-checks packages and update bytes, builds the standalone Packer, signs with the protected `saga-release` secret, and publishes the verified release.
+
+## Release notes policy
+
+- Write **only what is new since the previous release**: new features, user-visible improvements, fixes, security/privacy changes, migration or upgrade actions, and known limitations. Do not repeat the full feature catalogue or unchanged features from `docs/features.md`; link to the feature guide instead.
+- For the first stable release after a baseline, a concise grouped highlights overview is allowed, but it must still describe what is new in that release rather than enumerating every setting and feature.
+- Store notes in `docs/releases/v<version>.md`. The release publisher embeds this file into the GitHub release body.
+- Keep notes bilingual with **English first, Russian second** (`## Русский` after the English sections), matching section structure and meaning. Put concrete user impact, upgrade steps and known limitations above marketing wording.
+- Omit empty sections; never list something as new if it already existed unchanged in the previous release.
 
 ## Recovering from a failed or slow run
 

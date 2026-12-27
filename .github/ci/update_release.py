@@ -10,7 +10,7 @@ import sys
 import tempfile
 import time
 
-from build_artifact import MACOS_INSTALLER, PLATFORMS
+from build_artifact import MACOS_DSYM, MACOS_INSTALLER, PLATFORMS
 from update_package import ED25519_PUBLIC_PREFIX, MAX_DOWNLOAD, TAG, asset_name, digest_stream, stable_version
 
 
@@ -105,6 +105,7 @@ def release_assets(directory: Path) -> dict[str, Path]:
         names = [archive, asset_name(platform)]
         if platform == "macos-arm64":
             names.append(MACOS_INSTALLER)
+            names.append(MACOS_DSYM)
         for name in names:
             path = directory / f"package-{platform}" / name
             if not path.is_file() or not path.stat().st_size:

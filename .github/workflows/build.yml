@@ -622,6 +622,7 @@ jobs:
             echo "::error::xcrun did not resolve usable Clang compilers and a macOS SDK."
             exit 1
           fi
+          release_flags="-O3 -DNDEBUG -gline-tables-only -fdebug-prefix-map=$GITHUB_WORKSPACE=/build"
           cmake --version
           ninja --version
           "$clang" --version
@@ -637,6 +638,10 @@ jobs:
             -DCMAKE_OSX_SYSROOT="$sdk" \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET="$CI_MACOS_MINIMUM" \
+            -DCMAKE_C_FLAGS_RELEASE="$release_flags" \
+            -DCMAKE_CXX_FLAGS_RELEASE="$release_flags" \
+            -DCMAKE_OBJC_FLAGS_RELEASE="$release_flags" \
+            -DCMAKE_OBJCXX_FLAGS_RELEASE="$release_flags" \
             -DTDESKTOP_API_ID="$TDESKTOP_API_ID" \
             -DTDESKTOP_API_HASH="$TDESKTOP_API_HASH" \
             -DDESKTOP_APP_DISABLE_AUTOUPDATE=OFF \
@@ -731,6 +736,8 @@ jobs:
             exit 1
           fi
           cp tdesktop/Telegram/SourceFiles/ayu/libs/sqlite/LICENSE-SQLCipher.txt "$app/Contents/Resources/"
+          bash tdesktop/.github/ci/package_macos_dsym.sh \
+            "$app" "$RUNNER_TEMP/SAGA-macos-arm64-dSYM.zip"
           strip -S -x "$main"
           python3 tdesktop/.github/ci/build_artifact.py create \
             --platform macos-arm64 \
@@ -785,6 +792,8 @@ jobs:
             ${{ runner.temp }}/SAGA-macos-arm64.zip
             ${{ runner.temp }}/SAGA-macos-arm64.dmg
             ${{ runner.temp }}/SAGA-macos-arm64.dmg.sha256
+            ${{ runner.temp }}/SAGA-macos-arm64-dSYM.zip
+            ${{ runner.temp }}/SAGA-macos-arm64-dSYM.zip.sha256
             ${{ runner.temp }}/SAGA-update-macos-arm64.tdup.unsigned
             ${{ runner.temp }}/SAGA-update-macos-arm64.tdup.signing-input
           if-no-files-found: error

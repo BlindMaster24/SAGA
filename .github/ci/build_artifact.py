@@ -19,6 +19,7 @@ import zipfile
 
 MANIFEST = "build-manifest.json"
 MACOS_INSTALLER = "SAGA-macos-arm64.dmg"
+MACOS_DSYM = "SAGA-macos-arm64-dSYM.zip"
 PLATFORMS = {
     "linux-x64": ("SAGA-linux-x64.tar.xz", "tar.xz"),
     "macos-arm64": ("SAGA-macos-arm64.zip", "zip"),
@@ -373,6 +374,93 @@ def verify_package(
     return manifest
 
 
+def macho_uuids(data: bytes) -> set[str]:
+    if len(data) < 28:
+        return set()
+    slices = []
+    if data[:4] in (b"\xce\xfa\xed\xfe", b"\xcf\xfa\xed\xfe"):
+        slices.append((data, "little"))
+    elif data[:4] in (b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf"):
+        slices.append((data, "big"))
+    elif data[:4] in (b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf"):
+        fat64 = data[:4] == b"\xca\xfe\xba\xbf"
+        count = int.from_bytes(data[4:8], "big")
+        if count > 64:
+            return set()
+        offset = 8
+        entry_size = 32 if fat64 else 20
+        for _ in range(count):
+            if offset + entry_size > len(data):
+                return set()
+            if fat64:
+                start = int.from_bytes(data[offset + 8:offset + 16], "big")
+                size = int.from_bytes(data[offset + 16:offset + 24], "big")
+            else:
+                start = int.from_bytes(data[offset + 8:offset + 12], "big")
+                size = int.from_bytes(data[offset + 12:offset + 16], "big")
+            if start + size > len(data):
+                return set()
+            slices.append((data[start:start + size], "little"))
+            offset += entry_size
+    else:
+        return set()
+    result = set()
+    for chunk, byteorder in slices:
+        if len(chunk) < 28:
+            continue
+        magic = int.from_bytes(chunk[:4], byteorder)
+        if magic not in (0xfeedface, 0xfeedfacf):
+            continue
+        header_size = 32 if magic == 0xfeedfacf else 28
+        if len(chunk) < header_size:
+            continue
+        commands = int.from_bytes(chunk[16:20], byteorder)
+        offset = header_size
+        for _ in range(commands):
+            if offset + 8 > len(chunk):
+                break
+            command = int.from_bytes(chunk[offset:offset + 4], byteorder)
+            command_size = int.from_bytes(chunk[offset + 4:offset + 8], byteorder)
+            if command_size < 8 or offset + command_size > len(chunk):
+                break
+            if command == 0x1b and command_size >= 24:
+                result.add(chunk[offset + 8:offset + 24].hex().upper())
+            offset += command_size
+    return result
+
+
+def verify_macos_dsym(app_archive: Path, dsym_archive: Path, checksum_path: Path) -> None:
+    if not dsym_archive.is_file() or not dsym_archive.stat().st_size:
+        raise RuntimeError(f"Release artifact is missing: {MACOS_DSYM}")
+    digest = hashlib.sha256()
+    with dsym_archive.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    if not checksum_path.is_file() or checksum_path.read_text(encoding="ascii").strip() != digest.hexdigest():
+        raise RuntimeError("The macOS dSYM archive does not match the checksum from the build job.")
+    with zipfile.ZipFile(app_archive) as package:
+        try:
+            executable = package.read("SAGA.app/Contents/MacOS/SAGA")
+        except KeyError as error:
+            raise RuntimeError("The macOS package is missing its executable.") from error
+    expected = macho_uuids(executable)
+    if not expected:
+        raise RuntimeError("Could not read a UUID from the macOS executable.")
+    dwarf_member = "SAGA.app.dSYM/Contents/Resources/DWARF/SAGA"
+    with zipfile.ZipFile(dsym_archive) as package:
+        names = set()
+        for info in package.infolist():
+            if info.is_dir():
+                continue
+            if not safe_member(info.filename):
+                raise RuntimeError("The macOS dSYM archive contains an unsafe path.")
+            names.add(info.filename)
+        if "SAGA.app.dSYM/Contents/Info.plist" not in names or dwarf_member not in names:
+            raise RuntimeError("The macOS dSYM archive is missing its dSYM bundle.")
+        if macho_uuids(package.read(dwarf_member)) & expected == set():
+            raise RuntimeError("The macOS dSYM does not match the built executable UUID.")
+
+
 def verify_release(args: argparse.Namespace) -> None:
     archives = [path for path in args.directory.resolve().rglob("*") if path.is_file() and path.name in {
         spec[0] for spec in PLATFORMS.values()
@@ -410,6 +498,11 @@ def verify_release(args: argparse.Namespace) -> None:
             digest.update(block)
     if checksum.read_text(encoding="ascii").strip() != digest.hexdigest():
         raise RuntimeError("The macOS installer does not match the checksum from the build job.")
+    verify_macos_dsym(
+        by_name[PLATFORMS["macos-arm64"][0]],
+        macos_package / MACOS_DSYM,
+        macos_package / f"{MACOS_DSYM}.sha256",
+    )
     print("Verified all three packages came from this workflow run and source SHA.")
 
 

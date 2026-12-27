@@ -10,14 +10,33 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from build_artifact import (
+    MACOS_DSYM,
     MACOS_INSTALLER,
     PLATFORMS,
     _parse_gitlinks,
+    macho_uuids,
     submodule_revisions,
+    verify_macos_dsym,
     verify_macos_version,
     verify_package,
     verify_release,
 )
+
+
+def _macho(uuid_bytes: bytes) -> bytes:
+    header = (0xfeedfacf).to_bytes(4, "little") + bytes(12) + (1).to_bytes(4, "little")
+    header += (24).to_bytes(4, "little") + bytes(8)
+    command = (0x1b).to_bytes(4, "little") + (24).to_bytes(4, "little") + uuid_bytes
+    return header + command
+
+
+def _write_dsym_fixture(path: Path, uuid_bytes: bytes) -> None:
+    with ZipFile(path, "w") as package:
+        package.writestr("SAGA.app.dSYM/Contents/Info.plist", b"plist")
+        package.writestr(
+            "SAGA.app.dSYM/Contents/Resources/DWARF/SAGA",
+            _macho(uuid_bytes),
+        )
 
 
 class ReleaseInstallerTests(unittest.TestCase):
@@ -82,12 +101,16 @@ class ReleaseInstallerTests(unittest.TestCase):
                     verify_macos_version(archive, "7.5.2")
 
     def test_requires_the_dmg_verified_by_the_mac_build(self):
+        uuid_bytes = bytes(range(16))
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             source = {"commit": "a" * 40, "workflow_run_id": "42", "workflow_run_attempt": "1"}
             args = Namespace(directory=root, source_sha=source["commit"], run_id="42", run_attempt="1")
             for filename, _ in PLATFORMS.values():
                 (root / filename).touch()
+            macos_archive = root / PLATFORMS["macos-arm64"][0]
+            with ZipFile(macos_archive, "w") as package:
+                package.writestr("SAGA.app/Contents/MacOS/SAGA", _macho(uuid_bytes))
             with patch("build_artifact.verify_package", return_value={"source": source}):
                 with self.assertRaises(FileNotFoundError):
                     verify_release(args)
@@ -97,22 +120,56 @@ class ReleaseInstallerTests(unittest.TestCase):
                 (root / f"{MACOS_INSTALLER}.sha256").write_text(
                     sha256(installer.read_bytes()).hexdigest() + "\n",
                 )
+                dsym = root / MACOS_DSYM
+                _write_dsym_fixture(dsym, uuid_bytes)
+                (root / f"{MACOS_DSYM}.sha256").write_text(
+                    sha256(dsym.read_bytes()).hexdigest() + "\n",
+                )
                 verify_release(args)
 
                 installer.write_bytes(b"different disk image")
                 with self.assertRaisesRegex(RuntimeError, "does not match the checksum"):
                     verify_release(args)
 
+    def test_requires_macos_dsym_matching_the_executable_uuid(self):
+        self.assertEqual({bytes(range(16)).hex().upper()}, macho_uuids(_macho(bytes(range(16)))))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive = root / PLATFORMS["macos-arm64"][0]
+            with ZipFile(archive, "w") as package:
+                package.writestr("SAGA.app/Contents/MacOS/SAGA", _macho(bytes(range(16))))
+            dsym = root / MACOS_DSYM
+            checksum = root / f"{MACOS_DSYM}.sha256"
+            _write_dsym_fixture(dsym, bytes(range(1, 17)))
+            checksum.write_text(sha256(dsym.read_bytes()).hexdigest() + "\n")
+            with self.assertRaisesRegex(RuntimeError, "does not match the built executable UUID"):
+                verify_macos_dsym(archive, dsym, checksum)
+            _write_dsym_fixture(dsym, bytes(range(16)))
+            checksum.write_text(sha256(dsym.read_bytes()).hexdigest() + "\n")
+            verify_macos_dsym(archive, dsym, checksum)
+            checksum.write_text(("0" * 64) + "\n")
+            with self.assertRaisesRegex(RuntimeError, "does not match the checksum"):
+                verify_macos_dsym(archive, dsym, checksum)
+
 
     def test_release_accepts_artifacts_from_earlier_attempts_of_same_run(self):
+        uuid_bytes = bytes(range(16))
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             for filename, _ in PLATFORMS.values():
                 (root / filename).touch()
+            macos_archive = root / PLATFORMS["macos-arm64"][0]
+            with ZipFile(macos_archive, "w") as package:
+                package.writestr("SAGA.app/Contents/MacOS/SAGA", _macho(uuid_bytes))
             installer = root / MACOS_INSTALLER
             installer.write_bytes(b"verified disk image")
             (root / f"{MACOS_INSTALLER}.sha256").write_text(
                 sha256(installer.read_bytes()).hexdigest() + "\n",
+            )
+            dsym = root / MACOS_DSYM
+            _write_dsym_fixture(dsym, uuid_bytes)
+            (root / f"{MACOS_DSYM}.sha256").write_text(
+                sha256(dsym.read_bytes()).hexdigest() + "\n",
             )
             base = {"commit": "a" * 40, "workflow_run_id": "42"}
             args = Namespace(

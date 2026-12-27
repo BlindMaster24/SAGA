@@ -1,8 +1,11 @@
 from argparse import Namespace
 from hashlib import sha256
+import io
 import json
 import plistlib
+import struct
 import subprocess
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,16 +13,23 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from build_artifact import (
+    LINUX_SYMBOLS,
     MACOS_DSYM,
     MACOS_INSTALLER,
     PLATFORMS,
+    WINDOWS_SYMBOLS,
     _parse_gitlinks,
+    elf_build_id,
     macho_uuids,
+    pdb_guid_age,
+    pe_codeview,
     submodule_revisions,
+    verify_linux_symbols,
     verify_macos_dsym,
     verify_macos_version,
     verify_package,
     verify_release,
+    verify_windows_symbols,
 )
 
 
@@ -37,6 +47,105 @@ def _write_dsym_fixture(path: Path, uuid_bytes: bytes) -> None:
             "SAGA.app.dSYM/Contents/Resources/DWARF/SAGA",
             _macho(uuid_bytes),
         )
+
+
+def _elf(build_id: bytes) -> bytes:
+    note = struct.pack("<III", 4, len(build_id), 3) + b"GNU\0" + build_id
+    note += bytes((-len(note)) % 4)
+    shoff = 64 + len(note)
+    header = bytearray(64)
+    header[:4] = b"\x7fELF"
+    header[4] = 2
+    header[5] = 1
+    header[6] = 1
+    header[40:48] = shoff.to_bytes(8, "little")
+    header[58:60] = (64).to_bytes(2, "little")
+    header[60:62] = (2).to_bytes(2, "little")
+    sections = bytearray(128)
+    sections[64 + 4:64 + 8] = (7).to_bytes(4, "little")
+    sections[64 + 24:64 + 32] = (64).to_bytes(8, "little")
+    sections[64 + 32:64 + 40] = (len(note)).to_bytes(8, "little")
+    return bytes(header) + note + bytes(sections)
+
+
+def _pe(guid_bytes: bytes, age: int) -> bytes:
+    optional_size = 240
+    coff = struct.pack("<HHIIIHH", 0x8664, 1, 0, 0, 0, optional_size, 0x22)
+    optional = bytearray(optional_size)
+    optional[0:2] = (0x20b).to_bytes(2, "little")
+    optional[112 + 48:112 + 52] = (0x2000).to_bytes(4, "little")
+    optional[112 + 52:112 + 56] = (28).to_bytes(4, "little")
+    section = bytearray(40)
+    section[8:12] = (0x3000).to_bytes(4, "little")
+    section[12:16] = (0x1000).to_bytes(4, "little")
+    section[16:20] = (0x1200).to_bytes(4, "little")
+    section[20:24] = (0x200).to_bytes(4, "little")
+    data = bytearray(b"MZ" + bytes(0x3e))
+    data[0x3c:0x40] = (0x40).to_bytes(4, "little")
+    data.extend(b"PE\0\0" + coff + optional + section)
+    data.extend(bytes(0x200 - len(data)))
+    debug = bytearray(28)
+    debug[12:16] = (2).to_bytes(4, "little")
+    debug[16:20] = (24).to_bytes(4, "little")
+    debug[20:24] = (0x2100).to_bytes(4, "little")
+    debug[24:28] = (0x1300).to_bytes(4, "little")
+    data.extend(bytes(0x1200 - len(data)))
+    data.extend(debug)
+    data.extend(bytes(0x1300 - len(data)))
+    data.extend(b"RSDS" + guid_bytes + age.to_bytes(4, "little"))
+    return bytes(data)
+
+
+def _pdb(guid_bytes: bytes, age: int) -> bytes:
+    block = 4096
+    data = bytearray(block * 4)
+    data[:32] = b"Microsoft C/C++ MSF 7.00\r\n\x1aDS\0\0\0"
+    data[32:36] = block.to_bytes(4, "little")
+    data[36:40] = (1).to_bytes(4, "little")
+    data[40:44] = (4).to_bytes(4, "little")
+    data[44:48] = (16).to_bytes(4, "little")
+    data[52:56] = (3).to_bytes(4, "little")
+    directory = (2).to_bytes(4, "little") + (0).to_bytes(4, "little") + (28).to_bytes(4, "little") + (2).to_bytes(4, "little")
+    data[block:block + len(directory)] = directory
+    stream = (0).to_bytes(4, "little") + (0).to_bytes(4, "little") + age.to_bytes(4, "little") + guid_bytes
+    data[block * 2:block * 2 + len(stream)] = stream
+    data[block * 3:block * 3 + 4] = (1).to_bytes(4, "little")
+    return bytes(data)
+
+
+def _tar_xz(path: Path, files: dict[str, bytes]) -> None:
+    with tarfile.open(path, "w:xz") as archive:
+        for name, content in files.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(content)
+            archive.addfile(info, io.BytesIO(content))
+
+
+def _hash_file(path: Path) -> None:
+    (path.parent / f"{path.name}.sha256").write_text(sha256(path.read_bytes()).hexdigest() + "\n")
+
+
+def _write_release_fixtures(root: Path) -> None:
+    executable_id = bytes(range(16))
+    debug_id = bytes(range(1, 17))
+    macos_archive = root / PLATFORMS["macos-arm64"][0]
+    with ZipFile(macos_archive, "w") as package:
+        package.writestr("SAGA.app/Contents/MacOS/SAGA", _macho(executable_id))
+    dsym = root / MACOS_DSYM
+    _write_dsym_fixture(dsym, executable_id)
+    _hash_file(dsym)
+    linux_archive = root / PLATFORMS["linux-x64"][0]
+    _tar_xz(linux_archive, {name: _elf(debug_id) for name in ("SAGA", "SAGARemovalHelper", "Updater")})
+    linux_symbols = root / LINUX_SYMBOLS
+    _tar_xz(linux_symbols, {f"{name}.debug": _elf(debug_id) for name in ("SAGA", "SAGARemovalHelper", "Updater")})
+    _hash_file(linux_symbols)
+    windows_archive = root / PLATFORMS["windows-x64"][0]
+    with ZipFile(windows_archive, "w") as package:
+        package.writestr("SAGA.exe", _pe(executable_id, 3))
+    windows_symbols = root / WINDOWS_SYMBOLS
+    with ZipFile(windows_symbols, "w") as package:
+        package.writestr("SAGA.pdb", _pdb(executable_id, 3))
+    _hash_file(windows_symbols)
 
 
 class ReleaseInstallerTests(unittest.TestCase):
@@ -101,16 +210,11 @@ class ReleaseInstallerTests(unittest.TestCase):
                     verify_macos_version(archive, "7.5.2")
 
     def test_requires_the_dmg_verified_by_the_mac_build(self):
-        uuid_bytes = bytes(range(16))
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             source = {"commit": "a" * 40, "workflow_run_id": "42", "workflow_run_attempt": "1"}
             args = Namespace(directory=root, source_sha=source["commit"], run_id="42", run_attempt="1")
-            for filename, _ in PLATFORMS.values():
-                (root / filename).touch()
-            macos_archive = root / PLATFORMS["macos-arm64"][0]
-            with ZipFile(macos_archive, "w") as package:
-                package.writestr("SAGA.app/Contents/MacOS/SAGA", _macho(uuid_bytes))
+            _write_release_fixtures(root)
             with patch("build_artifact.verify_package", return_value={"source": source}):
                 with self.assertRaises(FileNotFoundError):
                     verify_release(args)
@@ -119,11 +223,6 @@ class ReleaseInstallerTests(unittest.TestCase):
                 installer.write_bytes(b"verified disk image")
                 (root / f"{MACOS_INSTALLER}.sha256").write_text(
                     sha256(installer.read_bytes()).hexdigest() + "\n",
-                )
-                dsym = root / MACOS_DSYM
-                _write_dsym_fixture(dsym, uuid_bytes)
-                (root / f"{MACOS_DSYM}.sha256").write_text(
-                    sha256(dsym.read_bytes()).hexdigest() + "\n",
                 )
                 verify_release(args)
 
@@ -153,23 +252,13 @@ class ReleaseInstallerTests(unittest.TestCase):
 
 
     def test_release_accepts_artifacts_from_earlier_attempts_of_same_run(self):
-        uuid_bytes = bytes(range(16))
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            for filename, _ in PLATFORMS.values():
-                (root / filename).touch()
-            macos_archive = root / PLATFORMS["macos-arm64"][0]
-            with ZipFile(macos_archive, "w") as package:
-                package.writestr("SAGA.app/Contents/MacOS/SAGA", _macho(uuid_bytes))
+            _write_release_fixtures(root)
             installer = root / MACOS_INSTALLER
             installer.write_bytes(b"verified disk image")
             (root / f"{MACOS_INSTALLER}.sha256").write_text(
                 sha256(installer.read_bytes()).hexdigest() + "\n",
-            )
-            dsym = root / MACOS_DSYM
-            _write_dsym_fixture(dsym, uuid_bytes)
-            (root / f"{MACOS_DSYM}.sha256").write_text(
-                sha256(dsym.read_bytes()).hexdigest() + "\n",
             )
             base = {"commit": "a" * 40, "workflow_run_id": "42"}
             args = Namespace(
@@ -189,6 +278,42 @@ class ReleaseInstallerTests(unittest.TestCase):
             ):
                 with self.assertRaisesRegex(RuntimeError, "workflow_run_attempt"):
                     verify_release(args)
+
+
+    def test_linux_and_windows_symbols_must_match_binaries(self):
+        build_id = bytes(range(16))
+        self.assertEqual(build_id.hex().upper(), elf_build_id(_elf(build_id)))
+        self.assertEqual(("00112233445566778899AABBCCDDEEFF", 3), pe_codeview(_pe(bytes.fromhex("00112233445566778899aabbccddeeff"), 3)))
+        self.assertEqual(("00112233445566778899AABBCCDDEEFF", 3), pdb_guid_age(_pdb(bytes.fromhex("00112233445566778899aabbccddeeff"), 3)))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            app = root / PLATFORMS["linux-x64"][0]
+            _tar_xz(app, {name: _elf(build_id) for name in ("SAGA", "SAGARemovalHelper", "Updater")})
+            symbols = root / LINUX_SYMBOLS
+            wrong = bytes(range(1, 17))
+            _tar_xz(symbols, {f"{name}.debug": _elf(wrong) for name in ("SAGA", "SAGARemovalHelper", "Updater")})
+            _hash_file(symbols)
+            checksum = root / f"{LINUX_SYMBOLS}.sha256"
+            with self.assertRaisesRegex(RuntimeError, "Linux debug symbols for SAGA"):
+                verify_linux_symbols(app, symbols, checksum)
+            _tar_xz(symbols, {f"{name}.debug": _elf(build_id) for name in ("SAGA", "SAGARemovalHelper", "Updater")})
+            _hash_file(symbols)
+            verify_linux_symbols(app, symbols, checksum)
+
+            windows_app = root / PLATFORMS["windows-x64"][0]
+            with ZipFile(windows_app, "w") as package:
+                package.writestr("SAGA.exe", _pe(build_id, 3))
+            pdb = root / WINDOWS_SYMBOLS
+            with ZipFile(pdb, "w") as package:
+                package.writestr("SAGA.pdb", _pdb(wrong, 3))
+            _hash_file(pdb)
+            pdb_checksum = root / f"{WINDOWS_SYMBOLS}.sha256"
+            with self.assertRaisesRegex(RuntimeError, "does not match SAGA.exe"):
+                verify_windows_symbols(windows_app, pdb, pdb_checksum)
+            with ZipFile(pdb, "w") as package:
+                package.writestr("SAGA.pdb", _pdb(build_id, 3))
+            _hash_file(pdb)
+            verify_windows_symbols(windows_app, pdb, pdb_checksum)
 
 
 class SubmoduleRevisionTests(unittest.TestCase):

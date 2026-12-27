@@ -20,6 +20,8 @@ import zipfile
 MANIFEST = "build-manifest.json"
 MACOS_INSTALLER = "SAGA-macos-arm64.dmg"
 MACOS_DSYM = "SAGA-macos-arm64-dSYM.zip"
+WINDOWS_SYMBOLS = "SAGA-windows-x64-pdb.zip"
+LINUX_SYMBOLS = "SAGA-linux-x64-symbols.tar.xz"
 PLATFORMS = {
     "linux-x64": ("SAGA-linux-x64.tar.xz", "tar.xz"),
     "macos-arm64": ("SAGA-macos-arm64.zip", "zip"),
@@ -461,6 +463,236 @@ def verify_macos_dsym(app_archive: Path, dsym_archive: Path, checksum_path: Path
             raise RuntimeError("The macOS dSYM does not match the built executable UUID.")
 
 
+def _verify_symbol_checksum(archive: Path, checksum_path: Path, label: str) -> None:
+    if not archive.is_file() or not archive.stat().st_size:
+        raise RuntimeError(f"Release artifact is missing: {archive.name}")
+    digest = hashlib.sha256()
+    with archive.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    if not checksum_path.is_file() or checksum_path.read_text(encoding="ascii").strip() != digest.hexdigest():
+        raise RuntimeError(f"The {label} archive does not match the checksum from the build job.")
+
+
+def _zip_read_basename(path: Path, basename: str) -> bytes:
+    with zipfile.ZipFile(path) as package:
+        matches = []
+        for info in package.infolist():
+            if info.is_dir():
+                continue
+            if not safe_member(info.filename):
+                raise RuntimeError("The archive contains an unsafe path.")
+            if info.filename.rsplit("/", 1)[-1] == basename:
+                matches.append(info)
+        if len(matches) != 1:
+            raise RuntimeError(f"The archive must contain exactly one {basename}.")
+        return package.read(matches[0])
+
+
+def _tar_read_basename(path: Path, basename: str) -> bytes:
+    with tarfile.open(path, "r:xz") as package:
+        matches = []
+        for member in package.getmembers():
+            if not member.isfile():
+                continue
+            safe_member(member.name)
+            if member.name.rsplit("/", 1)[-1] == basename:
+                matches.append(member)
+        if len(matches) != 1:
+            raise RuntimeError(f"The archive must contain exactly one {basename}.")
+        file = package.extractfile(matches[0])
+        if file is None:
+            raise RuntimeError(f"Could not read {basename} from the archive.")
+        return file.read()
+
+
+def elf_build_id(data: bytes) -> str:
+    if len(data) < 64 or data[:4] != b"\x7fELF" or data[4] != 2 or data[5] not in (1, 2):
+        return ""
+    byteorder = "little" if data[5] == 1 else "big"
+    shoff = int.from_bytes(data[40:48], byteorder)
+    shentsize = int.from_bytes(data[58:60], byteorder)
+    shnum = int.from_bytes(data[60:62], byteorder)
+    if shentsize < 64 or shoff + shnum * shentsize > len(data):
+        return ""
+    for index in range(shnum):
+        base = shoff + index * shentsize
+        if int.from_bytes(data[base + 4:base + 8], byteorder) != 7:
+            continue
+        offset = int.from_bytes(data[base + 24:base + 32], byteorder)
+        size = int.from_bytes(data[base + 32:base + 40], byteorder)
+        if offset + size > len(data):
+            continue
+        notes = data[offset:offset + size]
+        position = 0
+        while position + 12 <= len(notes):
+            namesz = int.from_bytes(notes[position:position + 4], byteorder)
+            descsz = int.from_bytes(notes[position + 4:position + 8], byteorder)
+            kind = int.from_bytes(notes[position + 8:position + 12], byteorder)
+            position += 12
+            name_end = position + namesz
+            desc_start = (name_end + 3) & ~3
+            desc_end = desc_start + descsz
+            if desc_end > len(notes):
+                break
+            name = notes[position:name_end].rstrip(b"\0")
+            if kind == 3 and name == b"GNU":
+                return notes[desc_start:desc_end].hex().upper()
+            position = (desc_end + 3) & ~3
+    return ""
+
+
+def pe_codeview(data: bytes) -> tuple[str, int] | None:
+    if len(data) < 64 or data[:2] != b"MZ":
+        return None
+    pe_offset = int.from_bytes(data[0x3c:0x40], "little")
+    if pe_offset + 24 > len(data) or data[pe_offset:pe_offset + 4] != b"PE\0\0":
+        return None
+    coff = pe_offset + 4
+    sections_count = int.from_bytes(data[coff + 2:coff + 4], "little")
+    optional_size = int.from_bytes(data[coff + 16:coff + 18], "little")
+    optional = coff + 20
+    if optional + optional_size > len(data):
+        return None
+    magic = int.from_bytes(data[optional:optional + 2], "little")
+    if magic == 0x20b:
+        directories = optional + 112
+    elif magic == 0x10b:
+        directories = optional + 96
+    else:
+        return None
+    if directories + 7 * 8 > optional + optional_size:
+        return None
+    debug_rva = int.from_bytes(data[directories + 48:directories + 52], "little")
+    debug_size = int.from_bytes(data[directories + 52:directories + 56], "little")
+    if not debug_rva or debug_size < 28:
+        return None
+    sections = []
+    table = optional + optional_size
+    for index in range(sections_count):
+        base = table + index * 40
+        if base + 40 > len(data):
+            return None
+        virtual_size = int.from_bytes(data[base + 8:base + 12], "little")
+        virtual_address = int.from_bytes(data[base + 12:base + 16], "little")
+        raw_size = int.from_bytes(data[base + 16:base + 20], "little")
+        raw_offset = int.from_bytes(data[base + 20:base + 24], "little")
+        sections.append((virtual_address, max(virtual_size, raw_size), raw_offset))
+    debug_offset = None
+    for virtual_address, size, raw_offset in sections:
+        if virtual_address <= debug_rva < virtual_address + size:
+            debug_offset = raw_offset + (debug_rva - virtual_address)
+            break
+    if debug_offset is None:
+        return None
+    for index in range(debug_size // 28):
+        base = debug_offset + index * 28
+        if base + 28 > len(data):
+            break
+        kind = int.from_bytes(data[base + 12:base + 16], "little")
+        size = int.from_bytes(data[base + 16:base + 20], "little")
+        pointer = int.from_bytes(data[base + 24:base + 28], "little")
+        if (kind == 2 and pointer and size >= 24
+                and pointer + size <= len(data)
+                and data[pointer:pointer + 4] == b"RSDS"):
+            guid = data[pointer + 4:pointer + 20].hex().upper()
+            age = int.from_bytes(data[pointer + 20:pointer + 24], "little")
+            return guid, age
+    return None
+
+
+def pdb_guid_age(data: bytes) -> tuple[str, int] | None:
+    magic = b"Microsoft C/C++ MSF 7.00\r\n\x1aDS\0\0\0"
+    if len(data) < 60 or data[:len(magic)] != magic:
+        return None
+    block_size = int.from_bytes(data[32:36], "little")
+    num_blocks = int.from_bytes(data[40:44], "little")
+    directory_bytes = int.from_bytes(data[44:48], "little")
+    block_map = int.from_bytes(data[52:56], "little")
+    if block_size < 512 or block_size > (1 << 20) or num_blocks == 0:
+        return None
+    directory_block_count = (directory_bytes + block_size - 1) // block_size
+    if directory_block_count == 0 or directory_block_count * 4 > block_size:
+        return None
+    if (block_map + 1) * block_size > len(data):
+        return None
+    map_offset = block_map * block_size
+    directory_blocks = [
+        int.from_bytes(data[map_offset + 4 * index:map_offset + 4 * index + 4], "little")
+        for index in range(directory_block_count)
+    ]
+    if any(block >= num_blocks for block in directory_blocks):
+        return None
+    directory = bytearray()
+    for block in directory_blocks:
+        start = block * block_size
+        if start + block_size > len(data):
+            return None
+        directory.extend(data[start:start + block_size])
+    directory = bytes(directory[:directory_bytes])
+    if len(directory) < 8:
+        return None
+    streams = int.from_bytes(directory[:4], "little")
+    if streams < 2:
+        return None
+    position = 4
+    if position + streams * 4 > len(directory):
+        return None
+    sizes = [
+        int.from_bytes(directory[position + 4 * index:position + 4 * index + 4], "little")
+        for index in range(streams)
+    ]
+    position += streams * 4
+    block_counts = [
+        (size + block_size - 1) // block_size if size else 0
+        for size in sizes
+    ]
+    if position + 4 * sum(block_counts[:2]) > len(directory):
+        return None
+    position += 4 * block_counts[0]
+    stream_blocks = [
+        int.from_bytes(directory[position + 4 * index:position + 4 * index + 4], "little")
+        for index in range(block_counts[1])
+    ]
+    if any(block >= num_blocks for block in stream_blocks):
+        return None
+    stream = bytearray()
+    for block in stream_blocks:
+        start = block * block_size
+        if start + block_size > len(data):
+            return None
+        stream.extend(data[start:start + block_size])
+    stream = bytes(stream[:sizes[1]])
+    if len(stream) < 28:
+        return None
+    age = int.from_bytes(stream[8:12], "little")
+    guid = stream[12:28].hex().upper()
+    return guid, age
+
+
+def verify_linux_symbols(app_archive: Path, symbols_archive: Path, checksum_path: Path) -> None:
+    _verify_symbol_checksum(symbols_archive, checksum_path, "symbols")
+    names = ("SAGA", "SAGARemovalHelper", "Updater")
+    for name in names:
+        executable = _tar_read_basename(app_archive, name)
+        debug = _tar_read_basename(symbols_archive, f"{name}.debug")
+        executable_id = elf_build_id(executable)
+        if not executable_id or executable_id != elf_build_id(debug):
+            raise RuntimeError(f"The Linux debug symbols for {name} do not match the built executable.")
+
+
+def verify_windows_symbols(app_archive: Path, symbols_archive: Path, checksum_path: Path) -> None:
+    _verify_symbol_checksum(symbols_archive, checksum_path, "symbols")
+    executable = pe_codeview(_zip_read_basename(app_archive, "SAGA.exe"))
+    if executable is None:
+        raise RuntimeError("Could not read the CodeView record from SAGA.exe.")
+    symbols = pdb_guid_age(_zip_read_basename(symbols_archive, "SAGA.pdb"))
+    if symbols is None:
+        raise RuntimeError("Could not read the PDB stream from SAGA.pdb.")
+    if executable != symbols:
+        raise RuntimeError("SAGA.pdb does not match SAGA.exe.")
+
+
 def verify_release(args: argparse.Namespace) -> None:
     archives = [path for path in args.directory.resolve().rglob("*") if path.is_file() and path.name in {
         spec[0] for spec in PLATFORMS.values()
@@ -502,6 +734,18 @@ def verify_release(args: argparse.Namespace) -> None:
         by_name[PLATFORMS["macos-arm64"][0]],
         macos_package / MACOS_DSYM,
         macos_package / f"{MACOS_DSYM}.sha256",
+    )
+    linux_package = by_name[PLATFORMS["linux-x64"][0]].parent
+    verify_linux_symbols(
+        by_name[PLATFORMS["linux-x64"][0]],
+        linux_package / LINUX_SYMBOLS,
+        linux_package / f"{LINUX_SYMBOLS}.sha256",
+    )
+    windows_package = by_name[PLATFORMS["windows-x64"][0]].parent
+    verify_windows_symbols(
+        by_name[PLATFORMS["windows-x64"][0]],
+        windows_package / WINDOWS_SYMBOLS,
+        windows_package / f"{WINDOWS_SYMBOLS}.sha256",
     )
     print("Verified all three packages came from this workflow run and source SHA.")
 

@@ -349,6 +349,8 @@ jobs:
               -D Python3_EXECUTABLE=/usr/bin/python3.11 \
               -D TDESKTOP_API_ID="$TDESKTOP_API_ID" \
               -D TDESKTOP_API_HASH="$TDESKTOP_API_HASH" \
+              -D CMAKE_C_FLAGS_RELEASE="-O3 -DNDEBUG -g1 -fdebug-prefix-map=/usr/src/tdesktop=/build" \
+              -D CMAKE_CXX_FLAGS_RELEASE="-O3 -DNDEBUG -g1 -fdebug-prefix-map=/usr/src/tdesktop=/build" \
               -D DESKTOP_APP_DISABLE_AUTOUPDATE=OFF \
               -D SAGA_ENABLE_RELEASE_UPDATE=ON \
               -D TDESKTOP_BUILD_UPDATE_TESTS=ON \
@@ -401,20 +403,30 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          repo_root="$PWD"
           app="out/Release/SAGA"
           test -f "$app"
           readelf -h "$app" | grep -Eq 'Machine:.*Advanced Micro Devices X86-64' || {
             echo "::error::SAGA is not an x86_64 ELF executable"
             exit 1
           }
+          readelf -h out/Release/SAGARemovalHelper | grep -Eq 'Machine:.*Advanced Micro Devices X86-64'
+          readelf -h out/Release/Updater | grep -Eq 'Machine:.*Advanced Micro Devices X86-64'
+          symbols="$RUNNER_TEMP/saga-linux-x64-symbols"
+          mkdir -p "$symbols"
+          for name in SAGA SAGARemovalHelper Updater; do
+            objcopy --only-keep-debug "out/Release/$name" "$symbols/$name.debug"
+            test -s "$symbols/$name.debug"
+          done
+          symbols_archive="$RUNNER_TEMP/SAGA-linux-x64-symbols.tar.xz"
+          tar -C "$symbols" -cJf "$symbols_archive" SAGA.debug SAGARemovalHelper.debug Updater.debug
+          shasum -a 256 < "$symbols_archive" | cut -d ' ' -f 1 > "$symbols_archive.sha256"
           package="$RUNNER_TEMP/saga-linux-x64"
           mkdir -p "$package"
-          cp "$app" "$package/SAGA"
-          readelf -h out/Release/SAGARemovalHelper | grep -Eq 'Machine:.*Advanced Micro Devices X86-64'
-          cp out/Release/SAGARemovalHelper "$package/"
+          (cd "$symbols" && objcopy --strip-all --add-gnu-debuglink="SAGA.debug" "$repo_root/out/Release/SAGA" "$package/SAGA")
+          (cd "$symbols" && objcopy --strip-all --add-gnu-debuglink="SAGARemovalHelper.debug" "$repo_root/out/Release/SAGARemovalHelper" "$package/SAGARemovalHelper")
           cp Telegram/SourceFiles/ayu/libs/sqlite/LICENSE-SQLCipher.txt "$package/"
-          readelf -h out/Release/Updater | grep -Eq 'Machine:.*Advanced Micro Devices X86-64'
-          cp out/Release/Updater "$package/"
+          (cd "$symbols" && objcopy --strip-all --add-gnu-debuglink="Updater.debug" "$repo_root/out/Release/Updater" "$package/Updater")
           files=(SAGA SAGARemovalHelper Updater LICENSE-SQLCipher.txt)
           python3 .github/ci/build_artifact.py create \
             --platform linux-x64 \
@@ -495,6 +507,8 @@ jobs:
           name: package-linux-x64
           path: |
             ${{ runner.temp }}/SAGA-linux-x64.tar.xz
+            ${{ runner.temp }}/SAGA-linux-x64-symbols.tar.xz
+            ${{ runner.temp }}/SAGA-linux-x64-symbols.tar.xz.sha256
             ${{ runner.temp }}/SAGA-update-linux-x64.tdup.unsigned
             ${{ runner.temp }}/SAGA-update-linux-x64.tdup.signing-input
           if-no-files-found: error
@@ -966,7 +980,7 @@ jobs:
               -DTDESKTOP_BUILD_UPDATE_TESTS=ON `
               "-DSAGA_UPDATE_KEYS_DIR=$keys" `
               -DDESKTOP_APP_DISABLE_CRASH_REPORTS=ON `
-              -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=
+              -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=ProgramDatabase
             if ($LASTEXITCODE -ne 0) { throw "Windows configure failed for $directory" }
           }
           Configure-WindowsBuild 'out' $updateKeys 'windows-x64-configure.log'
@@ -1062,6 +1076,18 @@ jobs:
           Expand-Archive -LiteralPath $archive -DestinationPath $extracted -Force
           python "$env:REPO_PATH\.github\ci\smoke.py" --platform windows-x64 --directory $extracted --qpa-platform windows --require-startup
           if ($LASTEXITCODE -ne 0) { throw "Windows startup smoke failed" }
+          $pdb = "$out\SAGA.pdb"
+          if (!(Test-Path $pdb)) { throw "Build output is missing SAGA.pdb" }
+          $symbols = Join-Path $env:RUNNER_TEMP "saga-windows-x64-symbols"
+          New-Item -ItemType Directory -Force $symbols | Out-Null
+          Copy-Item $pdb $symbols
+          foreach ($extra in @("SAGARemovalHelper.pdb", "Updater.pdb")) {
+            if (Test-Path "$out\$extra") { Copy-Item "$out\$extra" $symbols }
+          }
+          $symbolsArchive = Join-Path $env:RUNNER_TEMP "SAGA-windows-x64-pdb.zip"
+          Compress-Archive -Path "$symbols\*" -DestinationPath $symbolsArchive -Force
+          $hash = (Get-FileHash -Algorithm SHA256 $symbolsArchive).Hash.ToLowerInvariant()
+          Set-Content -NoNewline -Path "$symbolsArchive.sha256" -Value $hash
 
       - name: Prepare unsigned Windows update
         working-directory: TBuild/tdesktop
@@ -1079,6 +1105,8 @@ jobs:
           name: package-windows-x64
           path: |
             ${{ runner.temp }}\SAGA-windows-x64.zip
+            ${{ runner.temp }}\SAGA-windows-x64-pdb.zip
+            ${{ runner.temp }}\SAGA-windows-x64-pdb.zip.sha256
             ${{ runner.temp }}\SAGA-update-windows-x64.tdup.unsigned
             ${{ runner.temp }}\SAGA-update-windows-x64.tdup.signing-input
           if-no-files-found: error

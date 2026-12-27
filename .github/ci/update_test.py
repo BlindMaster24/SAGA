@@ -16,7 +16,7 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from build_artifact import MACOS_INSTALLER, PLATFORMS
+from build_artifact import LINUX_SYMBOLS, MACOS_DSYM, MACOS_INSTALLER, PLATFORMS, WINDOWS_SYMBOLS
 from update_package import TARGETS, TEST_TRUST_DIR, TRUST_FILES, asset_name, pack, stable_version, trust_bundle, unpack, verify_candidate
 from update_release import check_release_version, check_uploaded_assets, publish, sign, stable_key_id
 
@@ -172,6 +172,11 @@ class SignedUpdateTests(unittest.TestCase):
             names = [archive, asset_name(platform)]
             if platform == "macos-arm64":
                 names.append(MACOS_INSTALLER)
+                names.append(MACOS_DSYM)
+            elif platform == "linux-x64":
+                names.append(LINUX_SYMBOLS)
+            elif platform == "windows-x64":
+                names.append(WINDOWS_SYMBOLS)
             for name in names:
                 content = name.encode()
                 (directory / name).write_bytes(content)
